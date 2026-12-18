@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개맹이 · 뼈대 화면</title>
+<style>
+  /* 뼈대 단계: 디자인은 mockups/ 에서 정한 뒤 옮긴다 */
+  body { font-family: system-ui, sans-serif; max-width: 880px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  section { border: 1px solid #ccc; padding: 1rem; margin-bottom: 1rem; }
+  label { display: block; margin: .3rem 0; }
+  input, textarea { width: 100%; box-sizing: border-box; }
+  pre { white-space: pre-wrap; background: #f6f6f6; padding: .5rem; }
+  .badge { font-weight: bold; padding: 0 .4rem; border: 2px solid; }
+  #mode { background: #fff3c4; padding: .3rem .6rem; display: none; }
+</style>
+</head>
+<body>
+<h1>상품 정보 → 중국어 초안 → 검수 → 승인</h1>
+<p id="mode">시연 모드: AI 대신 정해진 틀로 초안을 만듭니다.</p>
+
+<section>
+  <h2>1. 입력</h2>
+  <button id="loadDemo" type="button">시연용 데이터 불러오기</button>
+  <form id="form">
+    <label>업체명 <input name="business_name"></label>
+    <label>상품명(한국어) <input name="name_ko"></label>
+    <label>상품명(중국어, 업체 확인) <input name="name_zh"></label>
+    <label>분류 <input name="category"></label>
+    <label>판매가(원) <input name="price_krw" type="number"></label>
+    <label>용량 <input name="volume"></label>
+    <label>원재료·성분 <input name="ingredients"></label>
+    <label>보관 방법 <input name="storage"></label>
+    <label>특징(줄마다 하나) <textarea name="selling_points" rows="3"></textarea></label>
+    <button type="submit">저장하고 초안 만들기</button>
+  </form>
+</section>
+
+<section>
+  <h2>2. 초안과 검수 결과</h2>
+  <div id="drafts">아직 없음</div>
+</section>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let isDemo = false;
+
+fetch("/api/health").then(r => r.json()).then(h => { if (h.demo_mode) $("#mode").style.display = "block"; });
+
+$("#loadDemo").addEventListener("click", async () => {
+  const items = await (await fetch("/api/demo/products")).json();
+  const p = items[0];
+  for (const [k, v] of Object.entries(p)) {
+    const el = $("#form").elements[k];
+    if (el) el.value = Array.isArray(v) ? v.join("\n") : (v ?? "");
+  }
+  isDemo = true;
+});
+
+$("#form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = Object.fromEntries(f.entries());
+  body.price_krw = body.price_krw === "" ? null : Number(body.price_krw);
+  body.selling_points = body.selling_points.split("\n");
+  body.is_demo = isDemo;
+  const p = await (await fetch("/api/products", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })).json();
+  const res = await fetch(`/api/products/${p.id}/drafts`, { method: "POST" });
+  const out = await res.json();
+  if (!res.ok) { $("#drafts").textContent = "오류: " + out.detail + " (다시 시도해 주세요)"; return; }
+  render(out);
+});
+
+function render(drafts) {
+  const box = $("#drafts");
+  box.replaceChildren();
+  for (const d of drafts) {
+    const div = document.createElement("div");
+    const h = document.createElement("h3");
+    h.textContent = `${d.channel} · ${d.generated_by === "demo" ? "시연 모드 생성" : "AI 생성"} · `;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = d.status;
+    h.append(badge);
+    const pre = document.createElement("pre");
+    pre.textContent = d.text;
+    const ul = document.createElement("ul");
+    for (const i of d.issues) { const li = document.createElement("li"); li.textContent = `[${i.level}] ${i.message}`; ul.append(li); }
+    const btn = document.createElement("button");
+    btn.textContent = d.status === "막힘" ? "승인 불가(막힘)" : "사람이 확인하고 승인";
+    btn.disabled = d.status === "막힘";
+    btn.addEventListener("click", async () => {
+      const r = await fetch(`/api/drafts/${d.id}/approve`, { method: "POST" });
+      btn.textContent = r.ok ? "승인됨" : "승인 실패";
+      btn.disabled = true;
+    });
+    div.append(h, pre, ul, btn);
+    box.append(div);
+  }
+}
+</script>
+</body>
+</html>

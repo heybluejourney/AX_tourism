@@ -1,0 +1,26 @@
+[
+  {
+    "business_name": "시연용 제주 농원",
+    "name_ko": "시연용 감귤 착즙 주스",
+    "name_zh": "",
+    "category": "식음료",
+    "price_krw": 15000,
+    "volume": "500ml",
+    "ingredients": "감귤 100%",
+    "storage": "냉장 보관",
+    "selling_points": ["제주산 감귤만 사용", "설탕 무첨가"],
+    "is_demo": true
+  },
+  {
+    "business_name": "시연용 제주 공방",
+    "name_ko": "시연용 동백 핸드크림",
+    "name_zh": "",
+    "category": "뷰티",
+    "price_krw": 12000,
+    "volume": "50ml",
+    "ingredients": "동백씨 오일 외",
+    "storage": "직사광선을 피해 보관",
+    "selling_points": ["제주 동백씨 오일 함유"],
+    "is_demo": true
+  }
+]
