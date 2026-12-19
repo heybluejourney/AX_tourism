@@ -10,7 +10,11 @@
 <body>
   <header class="topbar">
     <div class="top-left">
-      <a class="brand" href="#home"><span data-i18n="brand">Jeju Wellness</span><b>AX</b></a>
+      <!-- 플랫폼 이름은 한국어·영어를 함께 표기 (언어와 상관없이 고정) -->
+      <a class="brand" href="#home" aria-label="제주 웰니스 AX · Jeju Wellness AX">
+        <span class="brand-ko" lang="ko">제주 웰니스 <b>AX</b></span>
+        <span class="brand-en" lang="en">Jeju Wellness <b>AX</b></span>
+      </a>
       <!-- 언어 전환: 플랫폼 이름 바로 오른쪽. 방문객 화면(홈·2·3번 탭)에서만 보인다.
            한국어는 입점한 제주 업체가 방문객 화면을 확인할 때 쓴다. -->
       <div class="lang-switch" role="group" aria-label="Language">
@@ -21,20 +25,20 @@
       </div>
     </div>
     <span class="tagline" data-i18n="tagline"></span>
+    <!-- 탭: PC에서는 머리글 안 소개 문구 오른쪽, 휴대폰에서는 아래 고정 줄 -->
+    <nav class="tabbar" aria-label="Main">
+      <a href="#home" data-tab="home"><span class="tab-icon">⌂</span><span data-i18n="tab_home"></span></a>
+      <a href="#packages" data-tab="packages"><span class="tab-icon">▦</span><span data-i18n="tab_packages"></span></a>
+      <a href="#recommend" data-tab="recommend"><span class="tab-icon">✦</span><span data-i18n="tab_recommend"></span></a>
+      <!-- 4번 탭은 제주 업체용이라 이름도 한국어로 고정 -->
+      <a href="#partner" data-tab="partner"><span class="tab-icon">✎</span><span>업체 입점</span></a>
+    </nav>
     <div class="top-right">
       <!-- 시연용 표시: 모든 화면에서 항상 보인다. 휴대폰 폭에서는 앞부분(시연용)만 보인다 -->
       <span class="demo-pill"><span class="demo-main">시연용</span><span class="demo-sub"> · 가상 데이터</span></span>
     </div>
   </header>
 
-  <!-- 휴대폰에서는 아래 고정 탭, PC에서는 위쪽 탭 -->
-  <nav class="tabbar" aria-label="Main">
-    <a href="#home" data-tab="home"><span class="tab-icon">⌂</span><span data-i18n="tab_home"></span></a>
-    <a href="#packages" data-tab="packages"><span class="tab-icon">▦</span><span data-i18n="tab_packages"></span></a>
-    <a href="#recommend" data-tab="recommend"><span class="tab-icon">✦</span><span data-i18n="tab_recommend"></span></a>
-    <!-- 4번 탭은 제주 업체용이라 이름도 한국어로 고정 -->
-    <a href="#partner" data-tab="partner"><span class="tab-icon">✎</span><span>업체 입점</span></a>
-  </nav>
 
   <main id="view" class="view" aria-live="polite"></main>
 
