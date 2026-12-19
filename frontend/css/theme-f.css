@@ -1529,3 +1529,21 @@ a.biz-card:hover::after { background-color: var(--color-primary-soft) !important
   .ps-thumbs::-webkit-scrollbar { display: none; }
   .ps-thumb { flex: 0 0 210px; scroll-snap-align: start; }
 }
+
+/* =========================================================
+   F-19 · 실제 장소 슬라이드·무료 자연 코스(main PR #22)를 사이트 톤으로
+   ========================================================= */
+/* 코스 순서: 왼쪽 주황 띠 대신 번호 점 색으로만 '걷기' 구분, 모서리 12·8 */
+.course-step { border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; }
+.course-step.walk { border-left: 1px solid var(--color-border) !important; }
+.course-step .num-dot { background: var(--color-primary) !important; }
+.course-step.walk .num-dot { background: #8f4413 !important; }
+.course-thumb { border-radius: var(--radius-s) !important; }
+.course-gallery > * { border-radius: var(--radius-m); overflow: hidden; }
+/* 색: 무료 표시·맞춤 배지는 사이트 초록, 실제 장소 배지는 F-14 색 */
+.course-card .price { color: var(--color-primary-strong) !important; }
+.badge.course-fit { background: var(--color-primary-soft) !important; color: var(--color-primary-strong) !important; }
+.view > .card-top .badge.vj-badge, .course-step .badge.vj-badge { background: #fbece1 !important; color: #8f4413 !important; }
+/* 글자 단계 */
+.course-reason p { font-size: var(--fs-small) !important; }
+.rec-courses { margin-top: var(--space-6) !important; }

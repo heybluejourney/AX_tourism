@@ -179,3 +179,82 @@ def test_every_result_has_an_image():
             for x in r["results"]:
                 assert x["images"] and all(u.startswith("/media/") for u in x["images"])
                 assert c.get(x["images"][0]).status_code == 200
+
+
+def _course_data(tmp_path, monkeypatch):
+    """비짓제주 장소 3곳과 자연 코스 3개를 작은 가짜 파일로 (실제 파일이 있든 없든 같은 결과)."""
+    import json
+    from app.services import visitjeju_service as vj
+
+    def place(pid, cat, lat, lng, title):
+        return {"id": pid, "category": cat, "category_label": {"ko": cat}, "region": "", "lat": lat, "lng": lng,
+                "photo": f"https://img/{pid}.jpg", "thumb": "", "title": {"ko": title, "zh-CN": title, "en": title},
+                "intro": {"ko": ""}, "address": {"ko": "제주시"}, "tags": {"ko": ""}}
+    places = [place("near-sea", "c1", 33.4975, 126.4530, "가까운 바다"),       # 신제주에서 약 3km
+              place("far-forest", "c1", 33.4180, 126.6535, "먼 숲길"),       # 약 17km
+              place("far-oreum", "c1", 33.3672, 126.3571, "먼 오름")]        # 약 18km
+    courses = [
+        {"id": "sea", "walk": ["near-sea"], "purposes": ["rest", "health"], "climb": True, "activities": ["surf"],
+         "title": {"ko": "바다", "zh": "海", "en": "Sea"}, "summary": {"ko": "바다", "zh": "海", "en": "Sea"}},
+        {"id": "forest", "walk": ["far-forest"], "purposes": ["rest", "recovery"], "climb": False, "activities": ["gotjawal"],
+         "title": {"ko": "숲", "zh": "林", "en": "Forest"}, "summary": {"ko": "숲", "zh": "林", "en": "Forest"}},
+        {"id": "oreum", "walk": ["far-oreum"], "purposes": ["health"], "climb": True, "activities": ["geo"],
+         "title": {"ko": "오름", "zh": "岳", "en": "Oreum"}, "summary": {"ko": "오름", "zh": "岳", "en": "Oreum"}},
+    ]
+    (tmp_path / "v.json").write_text(json.dumps({"items": places}, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "c.json").write_text(json.dumps({"courses": courses}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(vj, "DATA_FILE", tmp_path / "v.json")
+    monkeypatch.setattr(vj, "COURSE_FILE", tmp_path / "c.json")
+    vj._cache.update(mtime=None, meta={}, items=[])
+
+
+def test_nature_courses_follow_purpose_days_and_recovery(tmp_path, monkeypatch):
+    _course_data(tmp_path, monkeypatch)
+    with _client() as c:
+        rest_long = _post(c, purpose="rest", days=3)
+        rest_short = _post(c, purpose="rest", days=1)
+        recovery = _post(c, purpose="recovery", days=3, budget_krw=10000)  # 패키지가 없어도 코스는 나온다
+        health = _post(c, purpose="health", days=3, lang="ko")
+    assert [x["id"] for x in rest_long["courses"]][:2] == ["sea", "forest"]   # 목적이 맞는 코스 먼저 (파일 순서)
+    assert rest_short["courses"][0]["id"] == "sea"                              # 하루 일정이면 가까운 코스 먼저
+    assert recovery["results"] == [] and [x["id"] for x in recovery["courses"]] == ["forest"]  # 오르막 코스는 뺌
+    assert {x["id"] for x in health["courses"]} >= {"sea", "oreum"}
+    assert all(x["reason_source"] == "template" and x["reason"] for x in health["courses"])
+    assert "건강 관리" in health["courses"][0]["reason"]
+
+
+def test_nature_course_ai_reason_used_only_when_safe(tmp_path, monkeypatch):
+    _course_data(tmp_path, monkeypatch)
+
+    class Gen:
+        name = "stub"
+
+        def recommend(self, lang, conditions, results):
+            items = []
+            for r in results:
+                if r["id"] == "course:sea":
+                    reason = "A free walk that cures stress in 30 minutes."  # 무료·효능·숫자 → 버림
+                else:
+                    reason = "A quiet walk that fits a restful trip."
+                items.append(AiReason(id=r["id"], title_zh="", title_en="", reason=reason))
+            return AiReasons(items=items)
+
+    monkeypatch.setattr(recommend_service, "get_generator", lambda: Gen())
+    reset_and_seed()
+    from app.core.database import SessionLocal
+
+    with SessionLocal() as db:
+        out = recommend_service.recommend(db, RecommendIn(interests=["wellness"], purpose="rest", budget_krw=300000, days=3, lang="en"))
+    src = {c.id: c.reason_source for c in out.courses}
+    assert src["sea"] == "template" and src["forest"] == "ai"
+
+
+def test_walk_picks_put_linked_nature_courses_first(tmp_path, monkeypatch):
+    # 걸으며 보기 "제주 숲길에서 바다까지"에서 고른 활동과 이어지는 코스가 목적·거리보다 먼저 온다
+    _course_data(tmp_path, monkeypatch)
+    with _client() as c:
+        geo = _post(c, purpose="rest", days=1, walk=["geo"], lang="ko")    # 휴식·하루면 원래는 가까운 바다가 먼저
+        none = _post(c, purpose="rest", days=1, walk=["unknown"], lang="ko")
+    assert geo["courses"][0]["id"] == "oreum" and geo["courses"][0]["walk_match"] == ["geo"]
+    assert "걸으며 고른 활동(지질 체험)" in geo["courses"][0]["reason"]
+    assert none["courses"][0]["id"] == "sea" and all(x["walk_match"] == [] for x in none["courses"])  # 모르는 키는 무시

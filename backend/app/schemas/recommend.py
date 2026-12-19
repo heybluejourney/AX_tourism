@@ -17,6 +17,8 @@ class RecommendIn(BaseModel):
     days: int = Field(default=2, ge=1, le=30)
     companion: str = "solo"
     lang: str = "zh-CN"  # zh-CN / en / ko (ko 는 입점 업체가 방문객 화면을 한국어로 볼 때)
+    # 걸으며 보기 "제주 숲길에서 바다까지"(walk/index.html)에서 고른 활동: gotjawal / songi / geo / yoga / surf
+    walk: list[str] = []
 
 
 class RecItem(BaseModel):
@@ -47,8 +49,23 @@ class RecResult(BaseModel):
     reason_source: str  # ai / template
 
 
+class RecCourse(BaseModel):
+    """'제주 숲길에서 바다까지': 무료 자연 코스 (비짓제주 실제 장소, 가격·예약 없음). 고르기는 규칙, 이유는 AI."""
+    id: str
+    title: I18nText
+    summary: I18nText
+    photo: str = ""
+    distance_km: float  # 신제주에서 첫 걷는 곳까지 (직선)
+    climb: bool = False  # 오름 오르막이 있는지
+    walk_match: list[str] = []  # 걸으며 고른 활동 중 이 코스와 이어지는 것
+    places: list[dict]  # 걷는 곳(walk) → 근처에 들를 곳(stop), visitjeju_service.courses() 와 같은 모양
+    reason: str
+    reason_source: str  # ai / template
+
+
 class RecommendOut(BaseModel):
     results: list[RecResult]
+    courses: list[RecCourse] = []  # 무료 자연 코스 (패키지 결과가 없어도 나온다)
     suggestion: dict | None = None  # 맞는 결과가 없을 때: {"min_budget_krw": ..} 또는 {"min_days": ..}
     # 수술을 골랐는데 다른 결과만 나왔을 때: 수술 일정이 나오려면 필요한 {"min_days": .., "min_budget_krw": ..}
     surgery_hint: dict | None = None
