@@ -10,6 +10,7 @@
  *   #course/<id>       무료 자연 코스 상세 (비짓제주 실제 장소, js/visitjeju.js)
  *   #account           S11 계정 방식 안내 (js/guide.js)
  *   #entry             S12 입국·비자 안내 (js/guide.js)
+ *   #trip              내 여행: 예약 요청·체험 도장·인증 카드·내 후기 (js/trip.js, 시연)
  */
 const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
@@ -22,6 +23,7 @@ const ROUTES = {
   course: { tab: "packages", audience: "visitor", render: renderCourseDetail },
   account: { tab: null, audience: "visitor", render: renderAccount },
   entry: { tab: null, audience: "visitor", render: renderEntry },
+  trip: { tab: null, audience: "visitor", render: renderTrip },
 };
 
 const THEMES = ["medical", "beauty", "healing", "wellness"];
@@ -296,10 +298,11 @@ async function renderHome(lang) {
     };
     ["all", ...themesHere, "fav"].forEach((th) => chips.append(el("button", {
       type: "button", class: `row-chip${th === "fav" ? " fav-chip" : ""}`, "data-th": th, "aria-pressed": String(th === "all"), lang: rowLang,
-      text: th === "all" ? t(rowLang, "filter_all") : th === "fav" ? `♡ ${t(rowLang, "fav_chip")}` : t(rowLang, `theme_${th}`), onclick: () => pickTheme(th) })));
+      text: th === "all" ? t(rowLang, "filter_all") : th === "fav" ? t(rowLang, "fav_chip") : t(rowLang, `theme_${th}`), onclick: () => pickTheme(th) })));
+    chips.querySelector(".fav-chip")?.prepend(icon("heart", 14)); // [F-13] 글자 ♡ 대신 아이콘
     const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
-    const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), text: "←", onclick: () => step(-1) });
-    const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), text: "→", onclick: () => step(1) });
+    const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => step(-1) }, icon("chevronLeft", 20));
+    const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => step(1) }, icon("chevronRight", 20));
     const sync = () => {
       prev.disabled = track.scrollLeft < 8;
       next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
@@ -326,7 +329,7 @@ async function renderHome(lang) {
     ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
     el("section", { class: "guide-strip" },
       el("a", { class: "card guide-card", href: "#entry" },
-        el("span", { class: "guide-ico", "aria-hidden": "true", text: "✈" }),
+        el("span", { class: "guide-ico", "aria-hidden": "true" }, icon("plane", 22)),
         el("div", {},
           el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
           el("h3", { text: t(lang, "guide_entry") }),
@@ -335,7 +338,7 @@ async function renderHome(lang) {
         ),
       ),
       el("a", { class: "card guide-card", href: "#account" },
-        el("span", { class: "guide-ico", "aria-hidden": "true", text: "◎" }),
+        el("span", { class: "guide-ico", "aria-hidden": "true" }, icon("shield", 22)),
         el("div", {},
           el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
           el("h3", { text: t(lang, "guide_account") }),
@@ -380,9 +383,9 @@ function homeBanner(lang) {
         el("p", { class: "desc", text: t(lang, isMain ? "home_hero_desc" : `bn_${b.key}_desc`) }),
         el("div", { class: "hero-actions" },
           isMain
-            ? [el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "home_cta_ai")),
+            ? [el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true" }, icon("sparkle", 16)), t(lang, "home_cta_ai")),
                el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })]
-            : [el("a", { class: "hero-cta", href: "#recommend", onclick: aiWith(b.key) }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "bn_cta_theme")),
+            : [el("a", { class: "hero-cta", href: "#recommend", onclick: aiWith(b.key) }, el("span", { class: "spark", "aria-hidden": "true" }, icon("sparkle", 16)), t(lang, "bn_cta_theme")),
                el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })],
         ),
       ),
@@ -616,7 +619,7 @@ function bizPopup(b, lang) {
       el("li", {}, el("span", { text: pick(p.name, lang) }), el("strong", { text: priceText(p, lang) })))) : null,
     el("div", { class: "biz-pop-foot" },
       el("span", { class: "hint", text: [X.programs.replace("{n}", progs.length), minPrice ? X.from.replace("{p}", won(minPrice, lang)) : ""].filter(Boolean).join(" · ") }),
-      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), el("span", { "aria-hidden": "true", text: " →" }))),
+      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), icon("arrowRight", 16) /* [F-20] 글자 화살표 → 아이콘 */)),
   );
 }
 
@@ -773,7 +776,7 @@ function revealOnScroll() {
   document.querySelectorAll("#view > *, #view .rail-track > .pkg-card, #view .grid > .card").forEach((node, k) => {
     if (node.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.9) return;
     node.classList.add("reveal");
-    node.style.setProperty("--d", `${Math.min(k % 6, 5) * 60}ms`);
+    node.style.setProperty("--d", `${[0, 50, 90, 120, 140, 155][k % 6]}ms`); // [F-16] 점점 좁아지는 간격 (같은 간격보다 자연스러움)
     revealIO.observe(node);
   });
 }
@@ -823,8 +826,11 @@ async function render() {
     nodes = [message(t(lang, "load_error"))];
   }
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
+  // [F-16] 화면 등장 애니메이션은 다른 화면으로 옮겨 왔을 때만 (칩·필터를 누를 때마다 다시 나오지 않게)
+  view.classList.toggle("route-enter", (location.hash.split("/")[0] || "#home") !== lastRevealRoute);
   view.replaceChildren(...nodes.filter(Boolean));
   runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
+  tripHeader(visitorLang, route); // [시안 F-12] 머리글 "내 여행" 링크
   revealOnScroll();
 }
 
