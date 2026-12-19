@@ -574,8 +574,8 @@ async function renderPackagesTab(lang) {
     el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
-    el("h2", { text: t(lang, "packages_section_pkg") }),
-    el("div", { class: "grid grid-4" }, sortByTheme(pkgs).map((p) => packageCard(p, lang))),
+    // 패키지: 업종별 큰 사진 슬라이드 ① 의료 ② 웰니스 ③ 뷰티·힐링 (js/pkgshow.js)
+    ...PKG_SHOWS.map((s, i) => pkgShowcase(pkgs, lang, s, i + 1)),
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
     mapBox,
