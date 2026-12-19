@@ -4,7 +4,7 @@
  *   #mood            질문 5개 (색 → 장면 → 마음 날씨 → 몸 배터리 → 속도·동행)
  *   #mood/result     결과: 지금 나의 마음 + 상태(게이지 3개) + 캐릭터 + 3일 흐름
  *   #mood/<캐릭터>    공유 링크로 들어온 화면 (게이지 없이 캐릭터와 3일 흐름만)
- *   결과를 보면 2번 탭(업체·패키지)이 그 캐릭터에 맞춰 바뀐다 (renderCharPackages). "전체 보기"로 원래 목록.
+ *   결과를 보면 2번 탭(웰니스관광)이 그 캐릭터에 맞춰 바뀐다 (renderCharPackages). "전체 보기"로 원래 목록.
  *
  * 지킬 것
  * - 진단이 아니라 여행 취향을 고르는 재미용 테스트. 증상·병명·약·임신 여부는 묻지 않는다.
@@ -658,9 +658,10 @@ async function renderCharPackages(lang, charId) {
   }));
   // 비짓제주: 자유시간 명소 + 날마다 첫 업체 근처 장소 (데이터가 없으면 둘 다 비어 있다)
   const bizById = Object.fromEntries(businesses.map((b) => [b.id, b]));
-  const [vjSpots, vjNear] = await Promise.all([
+  const [vjSpots, vjNear, vjCourses] = await Promise.all([
     vjCharSection(charId, lang, name, c.color),
     vjDaysNearby(days.map(({ list }) => ({ items: list.length ? [{ business_id: list[0].id }] : [] })), bizById),
+    vjCourseSection(lang, charId, name), // 무료 자연 코스: 이 캐릭터에 맞는 코스가 먼저
   ]);
   const slider = moodDaySlider(lang, charId, days, vjNear.days);
   const flowJump = moodFlow(charId, lang);
@@ -695,6 +696,7 @@ async function renderCharPackages(lang, charId) {
     fit.length
       ? el("div", { class: "grid grid-4" }, sortByTheme(fit).map((p) => packageCard(p, lang)))
       : el("p", { class: "desc", text: M("pk_no_pkg") }),
+    ...vjCourses, // 비짓제주 실제 장소: 무료 자연 코스 (visitjeju.js)
     ...vjSpots, // 비짓제주 실제 장소: 자유시간 명소 (visitjeju.js)
     slider, // 3일 추천 슬라이드
     el("h2", { text: t(lang, "packages_section_biz") }),

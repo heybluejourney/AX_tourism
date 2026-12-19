@@ -1,6 +1,7 @@
 /*
  * 3번 탭 AI 추천 (S04 조건 선택 → S05 추천 결과). 방문객 화면이라 한국어·간체·영문.
  * 패키지 선택·조합은 서버 규칙이 하고, AI는 추천 이유와 맞춤 패키지 이름만 쓴다.
+ * 결과 아래 "제주 숲길에서 바다까지"는 목적·일정에 맞춘 무료 자연 코스 (고르기는 규칙, 이유는 AI).
  * 관심사를 고르면 그 아래 세부 항목이 나온다. 세부 항목을 안 고르면 그 업종 전체(수술 제외).
  * 수술은 세부 항목에서 직접 골랐을 때만, 회복 일정까지 넣어 체류 일수가 충분할 때 추천된다.
  *
@@ -31,6 +32,8 @@ function recBody(lang) {
   return {
     interests: [...recState.interests], subs: [...recState.subs], surgery_kinds: [...(recState.surgeryKinds || [])], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
     days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, lang,
+    // 숲길 걸으며 보기에서 고른 활동 → 무료 자연 코스 순서에 쓴다 (gotjawal, songi, geo, yoga, surf)
+    walk: recState.walk ? recState.walk.nature.map((p) => p.key).filter(Boolean) : [],
   };
 }
 
@@ -226,7 +229,7 @@ function collectWalkPicks(q) {
     ["beauty", "ingredient"].forEach((k) => (q.get(k) || "").split(",").filter(Boolean).forEach((v) => beauty.add(v)));
   }
   return {
-    nature: [...nature].map((v) => WALK_PICKS.activities[v]).filter(Boolean),
+    nature: [...nature].filter((v) => WALK_PICKS.activities[v]).map((v) => ({ ...WALK_PICKS.activities[v], key: v })),
     // 거울 앞 저장소에는 시술 id 와 원료 id 가 함께 들어 있다 (화산송이 'songi' 는 원료 쪽)
     beauty: [...beauty].map((v) => WALK_PICKS.beauty[v] || WALK_PICKS.ingredient[v]).filter(Boolean),
   };
@@ -389,6 +392,7 @@ function recResults(lang) {
           onclick: async () => { recState.days = suggestion.min_days; await recFetch(lang); render(); } }));
     }
     wrap.append(box);
+    wrap.append(...vjRecCourseSection(r.data.courses, lang, r.body.purpose)); // 패키지가 없어도 무료 자연 코스는 보여 준다
     return wrap;
   }
   const hint = r.data.surgery_hint;
@@ -407,6 +411,8 @@ function recResults(lang) {
         } })));
   }
   results.forEach((x) => wrap.append(recCard(x, lang)));
+  // 제주 숲길에서 바다까지: 고른 목적·일정에 맞춘 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js)
+  wrap.append(...vjRecCourseSection(r.data.courses, lang, r.body.purpose));
   return wrap;
 }
 

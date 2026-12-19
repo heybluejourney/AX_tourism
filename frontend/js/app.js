@@ -1,12 +1,13 @@
 /*
  * 화면 전환: 주소의 # 뒤 이름으로 화면을 고른다.
  *   #home              S01 홈
- *   #packages          2번 탭 업체·패키지
+ *   #packages          2번 탭 웰니스관광 (업체·패키지)
  *   #recommend         3번 탭 AI 추천 (js/recommend.js)
  *   #mood[/result|/<캐릭터>]  1분 여행 무드 체크 (js/mood.js)
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
+ *   #course/<id>       무료 자연 코스 상세 (비짓제주 실제 장소, js/visitjeju.js)
  *   #account           S11 계정 방식 안내 (js/guide.js)
  *   #entry             S12 입국·비자 안내 (js/guide.js)
  */
@@ -18,6 +19,7 @@ const ROUTES = {
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
+  course: { tab: "packages", audience: "visitor", render: renderCourseDetail },
   account: { tab: null, audience: "visitor", render: renderAccount },
   entry: { tab: null, audience: "visitor", render: renderEntry },
 };
@@ -543,19 +545,21 @@ async function renderPackagesTab(lang) {
   //       이 값으로 패키지를 골라 보여 주는 건 아직 안 했다. new URLSearchParams(location.search)
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
-  const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
-  const list = el("div", { class: "grid grid-3" });
+  const [businesses, pkgs, courses] = await Promise.all([
+    api("/api/businesses"), api("/api/packages"),
+    vjCourseSection(lang), // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js). 데이터가 없으면 빈 목록
+  ]);
   const chips = el("div", { class: "chips", role: "group" });
-  const mapBox = makeMap([], { height: 340, note: t(lang, "map_note") });
+  const mapBox = makeMap([], { height: 560, note: t(lang, "map_note") });
 
   const draw = () => {
     // 신규 입점 업체를 먼저, 그다음 의료·뷰티·힐링·웰니스 순
     const sorted = [...businesses].sort((a, b) => (b.is_new - a.is_new) || (CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)));
     const shown = bizFilter === "all" ? sorted : sorted.filter((b) => b.category === bizFilter);
-    list.replaceChildren(...shown.map((b) => businessCard(b, lang)));
+    // 업체는 카드로 늘어놓지 않고 지도 점으로만. 점을 누르면 업체 소개 팝업 (bizPopup)
     mapBox.mapCtl.setPoints(shown.map((b) => ({
       lat: b.lat, lng: b.lng, category: b.category, label: pick(b.name, lang),
-      sub: t(lang, `cat_${b.category}`), href: `#business/${b.id}`,
+      sub: t(lang, `cat_${b.category}`), href: `#business/${b.id}`, popup: () => bizPopup(b, lang),
     })));
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === bizFilter)));
   };
@@ -571,16 +575,49 @@ async function renderPackagesTab(lang) {
 
   return [
     moodBackChip(lang), // 무드 체크를 끝낸 뒤 전체 보기로 바꿨으면 "캐릭터 맞춤 보기" 버튼
-    el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
+    el("p", { class: "eyebrow", text: "JEJU WELLNESS TRAVEL" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
-    el("h2", { text: t(lang, "packages_section_pkg") }),
-    el("div", { class: "grid grid-4" }, sortByTheme(pkgs).map((p) => packageCard(p, lang))),
+    // 패키지: 업종별 큰 사진 슬라이드 ① 의료 ② 웰니스 ③ 뷰티·힐링 (js/pkgshow.js)
+    ...PKG_SHOWS.map((s, i) => pkgShowcase(pkgs, lang, s, i + 1)),
+    ...courses, // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js)
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
+    el("p", { class: "hint biz-map-hint", text: (BIZ_POP_TEXT[lang] || BIZ_POP_TEXT.en).hint }),
     mapBox,
-    list,
   ];
+}
+
+// 2번 탭 지도: 업체 점을 누르면 열리는 업체 소개 팝업
+const BIZ_POP_TEXT = {
+  ko: { hint: "지도의 점을 누르면 업체 소개가 열려요. 위 칩으로 업종을 골라 볼 수 있어요.", programs: "프로그램 {n}개", from: "{p}부터", more: "업체 상세보기" },
+  "zh-CN": { hint: "点击地图上的圆点即可查看商家介绍，也可用上方按钮按类别筛选。", programs: "{n}个项目", from: "{p}起", more: "查看商家详情" },
+  en: { hint: "Tap a dot on the map to see the partner. Use the chips above to filter by category.", programs: "{n} programs", from: "from {p}", more: "View partner" },
+};
+function bizPopup(b, lang) {
+  const X = BIZ_POP_TEXT[lang] || BIZ_POP_TEXT.en;
+  const progs = (b.programs || []).filter((p) => p.step !== "aftercare");
+  const paid = progs.map((p) => p.price_krw).filter((v) => v > 0);
+  const minPrice = paid.length ? Math.min(...paid) : 0;
+  const thumb = b.image ? el("img", { class: "biz-pop-img", src: b.image, alt: pick(b.name, lang), width: 100, height: 100, loading: "lazy" }) : null;
+  if (thumb) thumb.addEventListener("error", () => thumb.remove());
+  return el("div", { class: `biz-pop theme-${b.category}` },
+    el("div", { class: "biz-pop-head" },
+      thumb,
+      el("div", { class: "biz-pop-title" },
+        el("div", { class: "card-top" },
+          el("span", { class: `badge theme-badge theme-${b.category}`, text: t(lang, `cat_${b.category}`) }),
+          b.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
+          b.tier ? el("span", { class: `badge tier tier-${b.tier}`, text: t(lang, `tier_${b.tier}`) }) : null),
+        el("h3", { text: pick(b.name, lang) }),
+        el("span", { class: "hint", text: areaName(b.area, lang) }))),
+    el("p", { class: "biz-pop-desc", text: pick(b.description, lang) }),
+    progs.length ? el("ul", { class: "biz-pop-progs" }, progs.slice(0, 3).map((p) =>
+      el("li", {}, el("span", { text: pick(p.name, lang) }), el("strong", { text: priceText(p, lang) })))) : null,
+    el("div", { class: "biz-pop-foot" },
+      el("span", { class: "hint", text: [X.programs.replace("{n}", progs.length), minPrice ? X.from.replace("{p}", won(minPrice, lang)) : ""].filter(Boolean).join(" · ") }),
+      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), el("span", { "aria-hidden": "true", text: " →" }))),
+  );
 }
 
 // S02 패키지 상세
@@ -668,16 +705,21 @@ async function renderBusinessDetail(lang, id) {
       label: vjPick(it.title, lang), sub: `${vjPick(it.category_label, lang)} · ${t(lang, "walk_min", { n: it.walk_min })}` })),
   ];
 
+  // 업체 종류에 맞는 대표 사진 (서버가 정해 준 biz.image, 시연용 이미지)
+  const bizPhoto = biz.image ? photo(biz.image, lang, pick(biz.name, lang), "biz-hero-img") : null;
   return [
     backLink(lang),
-    el("div", { class: "card-top" },
-      el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
-      biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
-      biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
-      el("span", { class: "badge muted", text: `${t(lang, "area")} · ${areaName(biz.area, lang)}` }),
-    ),
-    el("h1", { text: pick(biz.name, lang) }),
-    el("p", { class: "desc", text: pick(biz.description, lang) }),
+    el("div", { class: `biz-hero theme-${biz.category}${bizPhoto ? "" : " no-img"}` },
+      el("div", { class: "biz-hero-text" },
+        el("div", { class: "card-top" },
+          el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
+          biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
+          biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
+          el("span", { class: "badge muted", text: `${t(lang, "area")} · ${areaName(biz.area, lang)}` }),
+        ),
+        el("h1", { text: pick(biz.name, lang) }),
+        el("p", { class: "desc", text: pick(biz.description, lang) })),
+      bizPhoto),
     biz.category === "medical" ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
     el("h2", { text: t(lang, "programs") }),
     el("ul", { class: "program-list" }, biz.programs.map((p) =>
@@ -693,8 +735,9 @@ async function renderBusinessDetail(lang, id) {
     el("h2", { text: t(lang, "nearby_title") }),
     el("div", { class: "nearby" },
       makeMap(points, { height: 300, note: `${t(lang, "map_note")} · ${t(lang, "walk_note")}` }),
-      el("ul", { class: "program-list" }, near.map((n) => el("li", {},
-        el("span", {},
+      el("ul", { class: "program-list near-list" }, near.map((n) => el("li", {},
+        el("span", { class: "near-name" },
+          n.business.image ? el("img", { class: "near-img", src: n.business.image, alt: "", width: 40, height: 40, loading: "lazy" }) : null,
           el("span", { class: `badge theme-badge theme-${n.business.category}`, text: t(lang, `cat_${n.business.category}`) }),
           " ",
           el("a", { class: "item-biz", href: `#business/${n.business.id}`, text: pick(n.business.name, lang) })),

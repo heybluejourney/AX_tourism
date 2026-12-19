@@ -143,3 +143,25 @@ def test_dol_package_fits_calm_body_care():
     assert p["market"] == "greater_china" and p["days"] == 3
     assert [kinds[i["business_id"]] for i in p["items"]] == ["tea_house", "foot_bath", "health_care", "meditation"]
     assert p["total_price_krw"] == 123000
+
+
+def test_every_business_has_a_photo_that_exists():
+    """업체 대표 사진: 종류에 맞는 사진이 있고, 파일이 실제로 있으며, 같은 종류 둘이면 되도록 다른 사진."""
+    from app.common.taxonomy import SUBTYPE_IMAGES
+    from app.core.database import IMAGE_DIR
+    with _client() as c:
+        businesses = c.get("/api/businesses").json()
+    for b in businesses:
+        assert b["image"].startswith("/media/"), b["id"]
+        assert (IMAGE_DIR / b["image"].removeprefix("/media/")).exists(), (b["id"], b["image"])
+        assert b["subtype"] in SUBTYPE_IMAGES, b["subtype"]
+    by_type = {}
+    for b in businesses:
+        by_type.setdefault(b["subtype"], set()).add(b["image"])
+    assert len(by_type["foot_bath"]) == 2 and len(by_type["tea_house"]) == 2
+
+
+def test_new_partner_without_known_type_gets_category_photo():
+    from app.common.taxonomy import business_image
+    assert business_image("new-1", "wellness", None) == "/media/pkg-spa2.jpg"
+    assert business_image("new-2", "medical", "unknown") == "/media/pkg-medical.jpg"
