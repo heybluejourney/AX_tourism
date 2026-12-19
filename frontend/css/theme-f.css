@@ -873,3 +873,103 @@ body { font: var(--text-body); color: var(--color-text-primary); background: var
   opacity: 1 !important; transform: none !important; transition: none !important; }
 .card-gallery .img-dots i { transition: width .6s ease, background-color .6s ease; }
 @media (prefers-reduced-motion: reduce) { .card-gallery .cg-track { transition: none; } }
+
+/* =========================================================
+   F-11 · 무드 체크(백엔드 담당 팀원 작업)를 우리 톤앤매너로
+   - 역할 토큰(색·모서리·그림자)과 버튼·카드 반응을 사이트와 같게
+   - 기능·문구·순서는 그대로, 겉모습만
+   ========================================================= */
+/* 바닥글: 좁은 화면에서 왼쪽으로 밀려나던 것 고침 (머리글과 같은 정렬) */
+.site-foot { max-width: none !important; margin: 0 !important;
+  padding-left: max(var(--content-pad), calc((100% - var(--content-w)) / 2 + var(--content-pad))) !important;
+  padding-right: max(var(--content-pad), calc((100% - var(--content-w)) / 2 + var(--content-pad))) !important; }
+
+/* ---------- 팝업 ---------- */
+.mood-modal { background: rgba(12, 28, 20, .48) !important; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.mood-panel { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-2), 0 24px 60px rgba(12,28,20,.25) !important;
+  padding: var(--space-5) var(--space-6) !important; }
+.mood-modal-top .lang-switch { background: var(--color-background); }
+.mood-skip { border-radius: var(--radius-full) !important; border: 1px solid var(--color-border) !important; color: var(--color-text-secondary) !important;
+  min-height: 36px; padding: 0 var(--space-4) !important; font-weight: 600; transition: background-color .18s, color .18s, box-shadow .18s; }
+.mood-skip:hover { background: var(--color-primary-soft) !important; color: var(--color-primary-strong) !important; border-color: var(--color-primary) !important; box-shadow: var(--hover-ring); }
+.mood-modal-intro { color: var(--color-text-secondary) !important; font-size: 14px !important; }
+.mood-wrap .eyebrow, .mood-head .eyebrow { color: var(--color-primary) !important; letter-spacing: 1.2px; }
+.mood-count { color: var(--color-text-secondary) !important; font-variant-numeric: tabular-nums; }
+.mood-progress { height: 6px !important; background: var(--color-primary-soft) !important; border-radius: var(--radius-full) !important; }
+.mood-progress span { background: var(--color-primary) !important; border-radius: var(--radius-full); transition: width .5s cubic-bezier(.45,0,.2,1) !important; }
+.mood-q { font: var(--text-title-1) !important; letter-spacing: -.5px; color: var(--color-text-primary); margin: var(--space-4) 0 !important; }
+
+/* 고르는 카드: 기본 흰 카드 → 올리면 연한 초록 띠 → 고르면 초록 테두리·바탕 + 체크 */
+.mood-grid { gap: var(--space-3) !important; }
+.mood-opt { position: relative; border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; background: var(--color-surface) !important;
+  box-shadow: var(--elevation-0); min-height: 44px; color: var(--color-text-primary);
+  transition: border-color .18s, background-color .18s, box-shadow .18s, transform .18s !important; }
+.mood-opt:hover { border-color: rgba(35,122,79,.5) !important; box-shadow: var(--hover-ring); transform: translateY(-2px); }
+.mood-opt[aria-pressed="true"] { border-color: var(--color-primary) !important; background: var(--color-primary-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--color-primary) !important; transform: none; }
+.mood-opt[aria-pressed="true"]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; z-index: 2;
+  background: var(--color-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow: 0 0 0 2px #fff; animation: fav-pop .3s ease; }
+.mood-opt:active { transform: scale(.98); }
+.mood-opt-label { font-size: 15px !important; }
+.mood-opt small { color: var(--color-text-secondary) !important; font-size: 13px !important; }
+.mood-opt.scene { padding: 0 0 var(--space-3) !important; }
+.mood-opt.scene img { aspect-ratio: 16 / 10 !important; background: var(--color-primary-soft); transition: transform .4s ease; }
+.mood-opt.scene:hover img { transform: scale(1.04); }
+.mood-opt[aria-pressed="true"] .swatch { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-primary) !important; }
+/* 배터리 */
+.battery-range { accent-color: var(--color-primary); }
+.battery-num { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+/* 함께하는 사람 칩 = 사이트 칩과 같게 */
+.mood-companion button { border-radius: var(--radius-full) !important; min-height: 36px; }
+/* 이전·다음 */
+.mood-actions { margin-top: var(--space-4) !important; }
+.mood-actions .btn-accent, .mood-actions .btn-ghost { min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-s) !important; }
+.mood-actions .btn-accent[disabled] { opacity: 1 !important; }
+.mood-wrap .note { color: var(--color-text-secondary); font-size: 13px; }
+
+/* ---------- 결과·캐릭터 화면 ---------- */
+.char-card, .char-strip { border: 1px solid var(--color-border) !important; border-top: 4px solid var(--char) !important; border-radius: var(--radius-m) !important;
+  box-shadow: var(--elevation-1) !important; padding: var(--space-5) !important; gap: var(--space-5) !important; }
+.char-art { border-radius: var(--radius-m) !important;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--char) 14%, #fff) 0%, color-mix(in srgb, var(--char) 30%, #fff) 100%) !important; }
+.char-emblem { box-shadow: 0 10px 24px color-mix(in srgb, var(--char) 35%, transparent); }
+.char-text .eyebrow { color: var(--color-primary) !important; letter-spacing: 1.2px; }
+.char-text h1, .char-text h2 { color: var(--char) !important; font: var(--text-title-1) !important; font-size: 28px !important; letter-spacing: -.6px; }
+.char-tag { color: var(--color-text-primary) !important; }
+.char-mind { border-radius: var(--radius-s) !important; border-left: 4px solid var(--char) !important; background: color-mix(in srgb, var(--char) 8%, #fff) !important; }
+.char-mind span { color: var(--color-text-secondary) !important; font-size: 13px !important; }
+.gauges { border-radius: var(--radius-s) !important; background: var(--color-background) !important; }
+.gauge-bar { height: 8px !important; border-radius: var(--radius-full) !important; background: #e3e9e5 !important; }
+.gauge-bar span, .gauge-bar i { border-radius: var(--radius-full) !important; background: var(--char) !important; transition: width .8s cubic-bezier(.45,0,.2,1); }
+.gauge-top { font-size: 13px; }
+.char-text .actions .btn-ghost, .char-strip .btn-ghost { min-height: 44px; border-radius: var(--radius-s) !important; }
+
+/* 3일 흐름: 사이트 카드와 같은 모양, 위쪽 띠는 캐릭터 색 */
+.mood-flow { gap: var(--space-4) !important; }
+.mood-flow li { border: 1px solid var(--color-border) !important; border-top: 3px solid var(--char) !important; border-radius: var(--radius-m) !important;
+  background: var(--color-surface) !important; box-shadow: var(--elevation-1); padding: var(--space-3) var(--space-4) !important;
+  transition: transform .22s ease, box-shadow .22s ease; }
+.mood-flow li:hover { transform: translateY(-2px); box-shadow: var(--hover-ring), var(--elevation-2); }
+.mood-flow li::after { color: var(--color-text-secondary) !important; }
+.flow-day { color: var(--char) !important; font-weight: 700; font-size: 13px; }
+.mood-cta .btn-accent { min-height: 48px; padding: 0 var(--space-6) !important; border-radius: var(--radius-s) !important; box-shadow: var(--elevation-1); }
+.mood-shared { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-1) !important; }
+.char-day-title { border-bottom-color: color-mix(in srgb, var(--char) 30%, #fff) !important; }
+.mood-back .btn-ghost, .mood-back a { border-radius: var(--radius-full) !important; }
+
+/* 홈 "나중에 하기" 띠 */
+.mood-banner { border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; box-shadow: var(--elevation-1) !important;
+  background: linear-gradient(90deg, var(--color-primary-soft), #fff 60%) !important; }
+.mood-banner-text strong { color: var(--color-text-primary) !important; }
+.mood-banner-text p { color: var(--color-text-secondary) !important; font-size: 14px !important; }
+.mood-close { border-radius: 50% !important; min-width: 36px; min-height: 36px; }
+.mood-close:hover { background: var(--color-primary-soft); }
+
+@media (max-width: 760px) {
+  .mood-panel { padding: var(--space-4) !important; }
+  .mood-q { font: var(--text-title-2) !important; }
+  .char-card, .char-strip { padding: var(--space-4) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .mood-opt, .mood-flow li, .gauge-bar span, .mood-progress span { transition: none !important; } }
+.mood-cta .btn-accent, .mood-actions .btn-accent, .mood-actions .btn-ghost, .char-text .actions .btn-ghost, .char-strip .btn-ghost, .mood-shared .btn-accent { display: inline-flex !important; align-items: center; justify-content: center; line-height: 1.2 !important; }
