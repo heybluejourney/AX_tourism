@@ -58,11 +58,15 @@ function drawPoints(ctl, opts) {
         fillColor: CAT_COLOR[p.category] || "#204b3e", fillOpacity: 0.95,
       });
     }
-    // 팝업은 DOM 으로 만들어 글자를 그대로 넣는다
-    const pop = el("div", { class: "map-pop" },
-      p.href ? el("a", { href: p.href, text: p.label }) : el("strong", { text: p.label }),
-      p.sub ? el("div", { class: "hint", text: p.sub }) : null);
-    marker.bindPopup(pop);
+    // 팝업은 DOM 으로 만들어 글자를 그대로 넣는다. p.popup(함수)이 있으면 그 내용으로 큰 팝업(업체 소개 카드)
+    if (p.popup) {
+      marker.bindPopup(() => p.popup(), { className: "biz-pop-wrap", maxWidth: 340, minWidth: 300, autoPanPadding: [24, 24] });
+    } else {
+      const pop = el("div", { class: "map-pop" },
+        p.href ? el("a", { href: p.href, text: p.label }) : el("strong", { text: p.label }),
+        p.sub ? el("div", { class: "hint", text: p.sub }) : null);
+      marker.bindPopup(pop);
+    }
     marker.addTo(ctl.layer);
   }
   if (opts.route && ctl.points.length > 1) {
