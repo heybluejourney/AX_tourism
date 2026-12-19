@@ -16,7 +16,7 @@ def program_out(p: Program) -> ProgramOut:
 def business_out(b: Business) -> BusinessOut:
     return BusinessOut(
         id=b.id, category=b.category, subtype=b.subtype, tier=b.tier, area=b.area,
-        name=_text(b, "name"), description=_text(b, "description"), is_demo=b.is_demo,
+        name=_text(b, "name"), description=_text(b, "description"), is_demo=b.is_demo, is_new=b.is_new,
         programs=[program_out(p) for p in b.programs],
     )
 
@@ -25,7 +25,8 @@ def package_out(pkg: Package) -> PackageOut:
     items = [
         PackageItemOut(
             day=i.day, program=program_out(i.program),
-            business_id=i.program.business.id, business_name=_text(i.program.business, "name"),
+            business_id=i.program.business.id, business_category=i.program.business.category,
+            business_name=_text(i.program.business, "name"),
         )
         for i in pkg.items
     ]

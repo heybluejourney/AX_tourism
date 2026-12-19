@@ -24,6 +24,7 @@ class BusinessOut(BaseModel):
     name: I18nText
     description: I18nText
     is_demo: bool
+    is_new: bool = False
     programs: list[ProgramOut]
 
 
@@ -31,6 +32,7 @@ class PackageItemOut(BaseModel):
     day: int
     program: ProgramOut
     business_id: str
+    business_category: str
     business_name: I18nText
 
 

@@ -1,14 +1,38 @@
 """database/seed/*.json 을 읽어 DB를 새로 만든다.
 
 backend 폴더에서 직접 실행: python -m app.services.seed
-서버를 켤 때 DB가 비어 있으면 자동으로 한 번 실행된다.
+서버를 켤 때 DB가 비어 있거나 seed 파일이 바뀌었으면 자동으로 실행된다.
 """
+import hashlib
 import json
 
-from sqlalchemy import select
+from sqlalchemy import String, select
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import SEED_DIR, Base, SessionLocal, engine
+import app.models  # noqa: F401  (모든 테이블 등록)
 from app.models.catalog import Business, Package, PackageItem, Program
+
+
+SEED_FILES = ("businesses.json", "packages.json")
+# 카탈로그 테이블 모양을 바꾸면 올린다. 그러면 기존 app.db 도 서버 시작 때 새 모양으로 다시 만들어진다.
+CATALOG_SCHEMA_VERSION = "2"  # 2: businesses.is_new 추가
+
+
+class SeedInfo(Base):
+    """마지막으로 넣은 seed 파일의 지문. 파일이 바뀌면 DB를 다시 만든다."""
+
+    __tablename__ = "seed_info"
+
+    key: Mapped[str] = mapped_column(String, primary_key=True)
+    value: Mapped[str] = mapped_column(String)
+
+
+def _seed_hash() -> str:
+    h = hashlib.sha256(CATALOG_SCHEMA_VERSION.encode())
+    for name in SEED_FILES:
+        h.update((SEED_DIR / name).read_bytes())
+    return h.hexdigest()
 
 
 def _load(name: str) -> dict:
@@ -17,7 +41,9 @@ def _load(name: str) -> dict:
 
 def reset_and_seed() -> tuple[int, int]:
     """테이블을 지우고 seed 파일 내용으로 다시 채운다. (업체 수, 패키지 수)를 돌려준다."""
-    Base.metadata.drop_all(engine)
+    # 카탈로그 테이블만 다시 만든다. 입점 신청(applications·contents)은 지우지 않는다.
+    catalog_tables = [Base.metadata.tables[n] for n in ("package_items", "packages", "programs", "businesses", "seed_info")]
+    Base.metadata.drop_all(engine, tables=catalog_tables)
     Base.metadata.create_all(engine)
 
     businesses = _load("businesses.json")["businesses"]
@@ -50,14 +76,22 @@ def reset_and_seed() -> tuple[int, int]:
                     for i, item in enumerate(p["items"])
                 ],
             ))
+        db.add(SeedInfo(key="seed_hash", value=_seed_hash()))
         db.commit()
+
+        # 4번 탭에서 이미 승인된 입점 업체를 2번 탭에 다시 올린다.
+        from app.services.onboarding_service import republish_all
+
+        republish_all(db)
     return len(businesses), len(packages)
 
 
-def seed_if_empty() -> None:
+def seed_if_needed() -> None:
     Base.metadata.create_all(engine)
     with SessionLocal() as db:
-        if db.scalar(select(Business.id).limit(1)) is not None:
+        saved = db.get(SeedInfo, "seed_hash")
+        has_data = db.scalar(select(Business.id).limit(1)) is not None
+        if has_data and saved is not None and saved.value == _seed_hash():
             return
     reset_and_seed()
 
