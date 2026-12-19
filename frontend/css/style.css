@@ -671,7 +671,8 @@ body.modal-open { overflow: hidden; }
 .ds-tab strong { font-size: 16px; color: var(--deep); transition: color .3s; }
 .ds-tab .flow-day { font-size: 12px; }
 .ds-tab[aria-selected="true"], .ds-tab[aria-selected="true"] strong { color: #fff; }
-.ds-tab[aria-selected="true"] .flow-day { color: rgba(255,255,255,.85); }
+/* 디자인 시안(theme-f)이 .flow-day 를 캐릭터 색으로 강제하므로, 같은 색 배경인 선택 탭에서는 흰 글자로 덮는다 */
+.ds-tabs .ds-tab[aria-selected="true"] .flow-day { color: rgba(255,255,255,.88) !important; }
 .ds-tab:focus-visible { outline: 2px solid var(--char); outline-offset: -4px; border-radius: 12px; }
 .ds-ink { position: absolute; z-index: 0; inset: 0 auto 0 0; width: calc(100% / var(--n)); background: var(--char); border-radius: 15px;
   transition: transform .55s cubic-bezier(.22, 1, .36, 1); }
