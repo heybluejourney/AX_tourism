@@ -1,8 +1,9 @@
 {
-  "_note": "2번 탭 '무료 자연 코스'. walk 는 비짓제주(database/visitjeju/visitjeju.json) 장소 id 로, 걷는 순서대로 적는다. 마지막 걷는 곳 근처의 음식점·가게 2곳은 서버가 비짓제주 데이터에서 자동으로 고른다. chars 는 무드 체크 캐릭터 id (맞는 캐릭터 화면에서 먼저 보인다). 입장료가 없는 숲·해변·오름 위주로 골랐지만, 비짓제주 데이터에는 요금 정보가 없으므로 발표 전에 각 장소 요금·통제 여부를 확인한다. 비짓제주 장소가 아니라 우리 가상 업체와 섞지 않으며, 가격·예약이 없다. purposes 는 3번 탭 AI 추천의 여행 목적(rest 휴식·health 건강 관리·beauty 뷰티 케어·recovery 진료 후 회복) 중 맞는 것, climb 은 오름 오르막이 있는지 (진료 후 회복을 고르면 climb 코스는 추천하지 않는다). activities 는 3번 탭 '제주 숲길에서 바다까지' 걸으며 보기(walk/index.html)에서 고르는 활동(gotjawal 곶자왈 걷기·songi 화산송이 걷기·geo 지질 체험·yoga 편백숲 요가·surf 바다 서핑) 중 이 코스와 이어지는 것 (고른 활동과 맞는 코스가 추천 맨 앞에 온다).",
+  "_note": "2번 탭 '무료 자연 코스'. type: forest 숲길·곶자왈 / oreum 오름 / beach 해변 / coast 해안 산책 (2번 탭 거르기 칩). walk 는 비짓제주(database/visitjeju/visitjeju.json) 장소 id 로, 걷는 순서대로 적는다. 마지막 걷는 곳 근처의 음식점·가게 2곳은 서버가 비짓제주 데이터에서 자동으로 고른다. chars 는 무드 체크 캐릭터 id (맞는 캐릭터 화면에서 먼저 보인다). 입장료가 없는 숲·해변·오름 위주로 골랐지만, 비짓제주 데이터에는 요금 정보가 없으므로 발표 전에 각 장소 요금·통제 여부를 확인한다. 비짓제주 장소가 아니라 우리 가상 업체와 섞지 않으며, 가격·예약이 없다. purposes 는 3번 탭 AI 추천의 여행 목적(rest 휴식·health 건강 관리·beauty 뷰티 케어·recovery 진료 후 회복) 중 맞는 것, climb 은 오름 오르막이 있는지 (진료 후 회복을 고르면 climb 코스는 추천하지 않는다). activities 는 3번 탭 '제주 숲길에서 바다까지' 걸으며 보기(walk/index.html)에서 고르는 활동(gotjawal 곶자왈 걷기·songi 화산송이 걷기·geo 지질 체험·yoga 편백숲 요가·surf 바다 서핑) 중 이 코스와 이어지는 것 (고른 활동과 맞는 코스가 추천 맨 앞에 온다).",
   "courses": [
     {
       "id": "saryeoni",
+      "type": "forest",
       "walk": [
         "CONT_000000000500281"
       ],
@@ -33,6 +34,7 @@
     },
     {
       "id": "seonheul-gotjawal",
+      "type": "forest",
       "walk": [
         "CONT_000000000500156"
       ],
@@ -63,6 +65,7 @@
     },
     {
       "id": "hwasun-gotjawal",
+      "type": "forest",
       "walk": [
         "CNTS_000000000018797"
       ],
@@ -92,6 +95,7 @@
     },
     {
       "id": "iho-dodubong",
+      "type": "beach",
       "walk": [
         "CNTS_200000000007344",
         "CONT_000000000500143"
@@ -123,6 +127,7 @@
     },
     {
       "id": "arboretum-minoreum",
+      "type": "forest",
       "walk": [
         "CONT_000000000500689",
         "CNTS_000000000021534"
@@ -154,6 +159,7 @@
     },
     {
       "id": "saebyeol-oreum",
+      "type": "oreum",
       "walk": [
         "CONT_000000000500309"
       ],
@@ -176,6 +182,904 @@
         "ko": "제주 서쪽 들판에 솟은 오름이에요. 능선에 오르면 사방이 트여 제주 서부 풍경을 한눈에 볼 수 있어요. 가을에는 억새로 유명해요.",
         "zh": "耸立在济州西部原野上的火山锥。登上山脊，四周视野开阔，可以一览济州西部风景。秋天以芒草闻名。",
         "en": "A volcanic cone rising from the fields of western Jeju. From the ridge the view opens in every direction. It is known for silver grass in autumn."
+      }
+    },
+    {
+      "id": "samyang-blacksand",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500301"
+      ],
+      "chars": [
+        "sumbi",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "songi"
+      ],
+      "title": {
+        "ko": "삼양 검은모래 해변 걷기",
+        "zh": "三阳黑沙海边漫步",
+        "en": "Samyang Black Sand Beach Walk"
+      },
+      "summary": {
+        "ko": "화산이 만든 검은 모래가 반짝이는 제주시 동쪽 해변이에요. 모래사장을 따라 천천히 걸어요.",
+        "zh": "济州市东边的海边，火山形成的黑色沙滩闪闪发亮。沿着沙滩慢慢散步。",
+        "en": "A beach east of Jeju City where volcanic black sand glitters. Stroll slowly along the shore."
+      }
+    },
+    {
+      "id": "hamdeok-seoubong",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500693",
+        "CONT_000000000500335"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia",
+        "gyul"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "health"
+      ],
+      "climb": true,
+      "activities": [],
+      "title": {
+        "ko": "함덕 해변과 서우봉 산책",
+        "zh": "咸德海边与犀牛峰散步",
+        "en": "Hamdeok Beach and Seoubong Stroll"
+      },
+      "summary": {
+        "ko": "에메랄드빛 함덕 바다를 걷고, 바로 옆 낮은 오름 서우봉에 올라 해변을 내려다봐요. 봄에는 유채꽃이 피어요.",
+        "zh": "漫步翡翠色的咸德海边，再登上旁边低矮的犀牛峰俯瞰海滩。春天开满油菜花。",
+        "en": "Walk along emerald Hamdeok Beach, then climb the low Seoubong next to it to look down on the shore. Canola flowers bloom in spring."
+      }
+    },
+    {
+      "id": "gimnyeong-beach",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500083"
+      ],
+      "chars": [
+        "sumbi"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "김녕 해변 산책",
+        "zh": "金宁海边散步",
+        "en": "Gimnyeong Beach Stroll"
+      },
+      "summary": {
+        "ko": "하얀 모래와 부서지는 파도가 어우러진 제주 동북쪽 해변이에요. 바람을 맞으며 천천히 걸어요.",
+        "zh": "白沙与浪花交织的济州东北部海边，迎着海风慢慢散步。",
+        "en": "A northeast Jeju beach of white sand and breaking waves. Walk slowly in the sea breeze."
+      }
+    },
+    {
+      "id": "woljeong-beach",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500496"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia",
+        "gyul"
+      ],
+      "purposes": [
+        "rest",
+        "beauty"
+      ],
+      "climb": false,
+      "activities": [
+        "surf"
+      ],
+      "title": {
+        "ko": "월정리 해변 산책",
+        "zh": "月汀里海边散步",
+        "en": "Woljeong-ri Beach Stroll"
+      },
+      "summary": {
+        "ko": "맑은 바다와 해안 풍경이 이어지는 제주 동쪽 해변이에요. 해변을 걷고 근처 카페·식당에 들러요.",
+        "zh": "清澈海水与海岸风景相连的济州东部海边。沿海散步后去附近的咖啡馆或餐厅坐坐。",
+        "en": "An east Jeju beach of clear water and coastal views. Walk the shore, then stop at a nearby cafe or restaurant."
+      }
+    },
+    {
+      "id": "pyeongdae-konan",
+      "type": "beach",
+      "walk": [
+        "CNTS_000000000021475",
+        "CNTS_300000000013102"
+      ],
+      "chars": [
+        "sumbi"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "평대·행원(코난) 해변 걷기",
+        "zh": "坪岱·杏源(Konan)海边漫步",
+        "en": "Pyeongdae and Haengwon (Konan) Beach Walk"
+      },
+      "summary": {
+        "ko": "구좌 바닷가의 조용한 두 해변을 이어 걸어요. 에메랄드빛 얕은 바다를 가까이에서 볼 수 있어요.",
+        "zh": "连走旧左海岸两处安静的海边，近距离欣赏翡翠色的浅海。",
+        "en": "Link two quiet beaches on the Gujwa coast and see the shallow emerald sea up close."
+      }
+    },
+    {
+      "id": "jimibong-jongdal",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500610",
+        "CNTS_000000000019743"
+      ],
+      "chars": [
+        "halla",
+        "sumbi"
+      ],
+      "purposes": [
+        "health",
+        "rest"
+      ],
+      "climb": true,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "지미봉에 올라 종달리 바다로",
+        "zh": "登地尾峰再到终达里海边",
+        "en": "Up Jimibong, Down to Jongdal-ri Beach"
+      },
+      "summary": {
+        "ko": "제주 동쪽 끝 마을 종달리의 오름 지미봉에 올라 바다와 우도를 바라보고, 내려와 종달리 해변을 걸어요.",
+        "zh": "登上济州东端终达里的地尾峰眺望大海和牛岛，下山后漫步终达里海边。",
+        "en": "Climb Jimibong in Jongdal-ri at Jeju's eastern tip for views of the sea and Udo, then walk Jongdal-ri Beach."
+      }
+    },
+    {
+      "id": "gwangchigi-seopji",
+      "type": "beach",
+      "walk": [
+        "CNTS_000000000018413",
+        "CONT_000000000500400",
+        "CONT_000000000500343"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "health"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "광치기 해변에서 섭지코지까지",
+        "zh": "从广峙其海边到涉地可支",
+        "en": "From Gwangchigi Beach to Seopjikoji"
+      },
+      "summary": {
+        "ko": "성산일출봉을 바라보는 광치기 해변의 용암 바위를 지나, 신양 해변과 섭지코지 해안 절경까지 이어 걸어요.",
+        "zh": "经过遥望城山日出峰的广峙其海边熔岩礁石，一路走到新阳海边和涉地可支的海岸美景。",
+        "en": "Pass the lava rocks of Gwangchigi Beach facing Seongsan Ilchulbong, then continue to Sinyang Beach and the Seopjikoji coast."
+      }
+    },
+    {
+      "id": "pyoseon-beach",
+      "type": "beach",
+      "walk": [
+        "CNTS_000000000001196"
+      ],
+      "chars": [
+        "sumbi",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "표선 해변 너른 백사장 걷기",
+        "zh": "表善海边宽阔沙滩漫步",
+        "en": "Pyoseon Beach Wide Sand Walk"
+      },
+      "summary": {
+        "ko": "넓고 평평한 백사장이 펼쳐진 제주 남동쪽 해변이에요. 물이 빠지면 모래밭이 더 넓어져 걷기 좋아요.",
+        "zh": "济州东南部宽阔平坦的白沙滩。退潮时沙滩更开阔，很适合散步。",
+        "en": "A wide, flat stretch of white sand in southeast Jeju. At low tide the sand opens up even more for walking."
+      }
+    },
+    {
+      "id": "jungmun-eongdeongmul",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500604",
+        "CNTS_000000000021844"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "beauty"
+      ],
+      "climb": false,
+      "activities": [
+        "surf"
+      ],
+      "title": {
+        "ko": "중문색달 해변과 엉덩물계곡",
+        "zh": "中文穑达海边与Eongdeongmul溪谷",
+        "en": "Jungmun Saekdal Beach and Eongdeongmul Valley"
+      },
+      "summary": {
+        "ko": "파도가 시원한 중문색달 해변을 걷고, 가까운 엉덩물계곡 산책길로 이어 가요. 봄에는 계곡에 유채꽃이 피어요.",
+        "zh": "漫步浪花清爽的中文穑达海边，再走到附近的Eongdeongmul溪谷步道。春天溪谷开满油菜花。",
+        "en": "Walk Jungmun Saekdal Beach and its lively waves, then follow the nearby Eongdeongmul Valley path. Canola flowers fill the valley in spring."
+      }
+    },
+    {
+      "id": "hwasun-andeok",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500701",
+        "CONT_000000000500410"
+      ],
+      "chars": [
+        "sumbi",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "화순금모래 해변과 안덕계곡",
+        "zh": "和顺金沙海边与安德溪谷",
+        "en": "Hwasun Golden Sand Beach and Andeok Valley"
+      },
+      "summary": {
+        "ko": "금빛 모래 해변을 걷고, 가까운 안덕계곡의 숲 그늘 아래 물길을 따라 걸어요.",
+        "zh": "漫步金色沙滩，再到附近的安德溪谷，沿着林荫下的溪流散步。",
+        "en": "Walk the golden-sand beach, then follow the stream under the shady trees of nearby Andeok Valley."
+      }
+    },
+    {
+      "id": "sagye-songaksan",
+      "type": "coast",
+      "walk": [
+        "CONT_000000000500274",
+        "CNTS_200000000014386"
+      ],
+      "chars": [
+        "halla",
+        "sumbi"
+      ],
+      "purposes": [
+        "health",
+        "rest"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "사계 해변과 송악산 둘레길",
+        "zh": "沙溪海边与松岳山环山步道",
+        "en": "Sagye Beach and Songaksan Trail"
+      },
+      "summary": {
+        "ko": "산방산과 용머리 해안을 바라보는 사계 해변을 지나, 바다를 끼고 도는 송악산 둘레길을 걸어요.",
+        "zh": "经过遥望山房山和龙头海岸的沙溪海边，再沿着环海的松岳山环山步道漫步。",
+        "en": "Pass Sagye Beach with views of Sanbangsan and the Yongmeori coast, then walk the Songaksan trail that circles the sea."
+      }
+    },
+    {
+      "id": "hyeopjae-geumneung",
+      "type": "beach",
+      "walk": [
+        "CONT_000000000500697",
+        "CONT_000000000500079"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia",
+        "gyul"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "협재·금능 해변 걷기",
+        "zh": "挟才·金陵海边漫步",
+        "en": "Hyeopjae and Geumneung Beach Walk"
+      },
+      "summary": {
+        "ko": "비양도를 바라보는 은빛 모래 협재 해변에서 바로 이어진 금능 해변까지 걸어요.",
+        "zh": "从遥望飞扬岛的银沙挟才海边，一路走到紧邻的金陵海边。",
+        "en": "Walk from Hyeopjae's silver sand facing Biyangdo to Geumneung Beach right next door."
+      }
+    },
+    {
+      "id": "handam-gwakji",
+      "type": "coast",
+      "walk": [
+        "CNTS_000000000020159",
+        "CONT_000000000500056"
+      ],
+      "chars": [
+        "sumbi",
+        "camellia"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "health"
+      ],
+      "climb": false,
+      "activities": [
+        "surf"
+      ],
+      "title": {
+        "ko": "한담 해안산책로에서 곽지 해변까지",
+        "zh": "从汉潭海岸散步路到郭支海边",
+        "en": "Handam Coastal Trail to Gwakji Beach"
+      },
+      "summary": {
+        "ko": "애월 바닷가를 따라 구불구불 이어지는 한담 해안산책로를 걸어 곽지 해변에 닿아요. 해 질 녘 풍경이 좋아요.",
+        "zh": "沿着涯月海边蜿蜒的汉潭海岸散步路走到郭支海边，傍晚的景色很美。",
+        "en": "Follow the winding Handam trail along the Aewol coast to Gwakji Beach. Lovely around sunset."
+      }
+    },
+    {
+      "id": "yongduam-coast",
+      "type": "coast",
+      "walk": [
+        "CONT_000000000500469",
+        "CNTS_000000000020124"
+      ],
+      "chars": [
+        "sumbi"
+      ],
+      "purposes": [
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "용두암과 용담 해안도로 산책",
+        "zh": "龙头岩与龙潭海岸道路散步",
+        "en": "Yongduam Rock and Yongdam Coastal Walk"
+      },
+      "summary": {
+        "ko": "신제주에서 가까운 바닷가예요. 용암이 굳어 생긴 용두암을 보고, 용담 해안도로를 따라 바다를 보며 걸어요.",
+        "zh": "离新济州很近的海边。观赏熔岩形成的龙头岩，再沿着龙潭海岸道路边看海边散步。",
+        "en": "A seaside close to Shin-Jeju. See Yongduam, a rock formed from lava, then walk the Yongdam coastal road by the sea."
+      }
+    },
+    {
+      "id": "namwon-keuneong",
+      "type": "coast",
+      "walk": [
+        "CNTS_000000000019750"
+      ],
+      "chars": [
+        "sumbi",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "남원 큰엉 해안 산책",
+        "zh": "南元大岩(Keuneong)海岸散步",
+        "en": "Namwon Keuneong Coastal Walk"
+      },
+      "summary": {
+        "ko": "바다로 깎아지른 기암절벽 위로 이어지는 해안 산책로예요. 파도 소리를 들으며 조용히 걸어요.",
+        "zh": "沿着面海陡峭奇岩绝壁的海岸步道，听着浪声安静散步。",
+        "en": "A coastal path along sheer rock cliffs above the sea. Walk quietly to the sound of the waves."
+      }
+    },
+    {
+      "id": "soesokkak-socheonji",
+      "type": "coast",
+      "walk": [
+        "CONT_000000000500384",
+        "CNTS_000000000019986"
+      ],
+      "chars": [
+        "sumbi",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "쇠소깍에서 소천지까지",
+        "zh": "从牛沼河口到小天池",
+        "en": "Soesokkak to Socheonji"
+      },
+      "summary": {
+        "ko": "민물과 바닷물이 만나는 쇠소깍 물길을 따라 걷고, 해안을 따라 바위 웅덩이 소천지까지 이어 가요.",
+        "zh": "沿着淡水与海水交汇的牛沼河口漫步，再沿海岸走到岩石水池小天池。",
+        "en": "Walk along Soesokkak where fresh water meets the sea, then follow the coast to Socheonji, a rock pool."
+      }
+    },
+    {
+      "id": "oedolgae-hwangwooji",
+      "type": "coast",
+      "walk": [
+        "CNTS_000000000018409",
+        "CNTS_000000000018383"
+      ],
+      "chars": [
+        "sumbi",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "beauty"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "외돌개와 황우지 해안 (올레 7코스)",
+        "zh": "独立岩与黄牛地海岸（偶来7号路）",
+        "en": "Oedolgae and Hwangwooji Coast (Olle Route 7)"
+      },
+      "summary": {
+        "ko": "바다 위에 홀로 선 바위 외돌개를 보고, 올레 7코스를 따라 바위가 둘러싼 황우지 해안까지 걸어요.",
+        "zh": "观赏独自矗立海中的独立岩，再沿着偶来7号路走到被岩石环绕的黄牛地海岸。",
+        "en": "See Oedolgae, a lone rock standing in the sea, then follow Olle Route 7 to the rock-ringed Hwangwooji coast."
+      }
+    },
+    {
+      "id": "suwolbong-geotrail",
+      "type": "coast",
+      "walk": [
+        "CONT_000000000500388"
+      ],
+      "chars": [
+        "halla",
+        "sumbi"
+      ],
+      "purposes": [
+        "health",
+        "rest",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "수월봉 지질트레일 걷기",
+        "zh": "水月峰地质步道漫步",
+        "en": "Suwolbong Geo Trail Walk"
+      },
+      "summary": {
+        "ko": "화산재가 층층이 쌓인 해안 절벽을 따라 걷는 지질트레일이에요. 차귀도 쪽으로 지는 노을도 볼 수 있어요.",
+        "zh": "沿着火山灰层层堆积的海岸峭壁漫步的地质步道，还能看到遮归岛方向的落日。",
+        "en": "A geo trail along coastal cliffs layered with volcanic ash, with sunsets over Chagwido."
+      }
+    },
+    {
+      "id": "sinchang-windmill",
+      "type": "coast",
+      "walk": [
+        "CNTS_200000000007676",
+        "CNTS_000000000022542"
+      ],
+      "chars": [
+        "sumbi"
+      ],
+      "purposes": [
+        "rest",
+        "recovery",
+        "beauty"
+      ],
+      "climb": false,
+      "activities": [],
+      "title": {
+        "ko": "신창 풍차해안도로와 판포포구",
+        "zh": "新昌风车海岸道路与板浦浦口",
+        "en": "Sinchang Windmill Coast and Panpo Port"
+      },
+      "summary": {
+        "ko": "바다 위 풍차를 바라보며 신창 해안도로를 걷고, 물빛이 맑은 판포포구에 들러요.",
+        "zh": "边看海上风车边漫步新昌海岸道路，再去海水清澈的板浦浦口看看。",
+        "en": "Walk the Sinchang coastal road with wind turbines out at sea, then stop by the clear water of Panpo Port."
+      }
+    },
+    {
+      "id": "sarabong-byeoldobong",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500276",
+        "CONT_000000000500243"
+      ],
+      "chars": [
+        "halla",
+        "camellia"
+      ],
+      "purposes": [
+        "health",
+        "rest"
+      ],
+      "climb": true,
+      "activities": [],
+      "title": {
+        "ko": "사라봉과 별도봉 노을 산책",
+        "zh": "沙罗峰与别刀峰晚霞散步",
+        "en": "Sarabong and Byeoldobong Sunset Walk"
+      },
+      "summary": {
+        "ko": "제주시 바닷가의 낮은 오름 두 곳을 이어 걸어요. 제주항과 바다가 내려다보이고, 해 질 녘 노을이 아름다워요.",
+        "zh": "连走济州市海边两座低矮的火山锥，俯瞰济州港和大海，傍晚的晚霞很美。",
+        "en": "Link two low volcanic cones on the Jeju City coast, with views over the port and the sea, and beautiful evening skies."
+      }
+    },
+    {
+      "id": "darangswi-oreum",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500118",
+        "CONT_000000000500406"
+      ],
+      "chars": [
+        "halla"
+      ],
+      "purposes": [
+        "health"
+      ],
+      "climb": true,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "다랑쉬오름과 아끈다랑쉬",
+        "zh": "多郎秀岳与小多郎秀",
+        "en": "Darangswi Oreum and Akkeundarangswi"
+      },
+      "summary": {
+        "ko": "깊고 둥근 분화구로 이름난 다랑쉬오름에 오르고, 바로 옆 낮고 평탄한 아끈다랑쉬를 한 바퀴 걸어요.",
+        "zh": "登上以又深又圆的火山口闻名的多郎秀岳，再绕旁边低矮平缓的小多郎秀走一圈。",
+        "en": "Climb Darangswi, known for its deep round crater, then circle the low, gentle Akkeundarangswi next to it."
+      }
+    },
+    {
+      "id": "abu-oreum",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500407"
+      ],
+      "chars": [
+        "halla",
+        "dol"
+      ],
+      "purposes": [
+        "health",
+        "rest"
+      ],
+      "climb": true,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "아부오름 분화구 한 바퀴",
+        "zh": "亚父岳火山口一圈",
+        "en": "Around the Abu Oreum Crater"
+      },
+      "summary": {
+        "ko": "짧게 올라 분화구 둘레를 한 바퀴 도는 낮은 오름이에요. 오름이 처음이어도 가볍게 걸을 수 있어요.",
+        "zh": "爬一小段就能绕火山口走一圈的低矮火山锥，第一次爬火山锥也能轻松走完。",
+        "en": "A low cone where a short climb leads to a loop around the crater rim. Easy even for a first oreum."
+      }
+    },
+    {
+      "id": "ttarabi-oreum",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500168"
+      ],
+      "chars": [
+        "halla"
+      ],
+      "purposes": [
+        "health"
+      ],
+      "climb": true,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "따라비오름 능선 걷기",
+        "zh": "多罗非岳山脊漫步",
+        "en": "Ttarabi Oreum Ridge Walk"
+      },
+      "summary": {
+        "ko": "여러 개의 분화구가 이어진 완만한 능선을 따라 걷는 표선의 오름이에요. 가을에는 억새가 넘실거려요.",
+        "zh": "沿着多个火山口相连的平缓山脊漫步的表善火山锥，秋天芒草随风起伏。",
+        "en": "A Pyoseon oreum where gentle ridges link several craters. Silver grass sways here in autumn."
+      }
+    },
+    {
+      "id": "geum-oreum",
+      "type": "oreum",
+      "walk": [
+        "CNTS_000000000019460"
+      ],
+      "chars": [
+        "halla",
+        "camellia"
+      ],
+      "purposes": [
+        "health",
+        "beauty"
+      ],
+      "climb": true,
+      "activities": [],
+      "title": {
+        "ko": "금오름 산책",
+        "zh": "今岳散步",
+        "en": "Geum Oreum Stroll"
+      },
+      "summary": {
+        "ko": "제주 서쪽 들판의 오름으로, 가볍게 올라 분화구와 주변 들판, 바다 쪽 풍경을 바라봐요.",
+        "zh": "济州西部原野上的火山锥，轻松登顶后眺望火山口、周围原野和海边风景。",
+        "en": "An oreum in the fields of western Jeju. A light climb gives views of the crater, the fields and toward the sea."
+      }
+    },
+    {
+      "id": "mulyeongari",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500202"
+      ],
+      "chars": [
+        "dol",
+        "halla"
+      ],
+      "purposes": [
+        "health",
+        "rest"
+      ],
+      "climb": true,
+      "activities": [
+        "geo"
+      ],
+      "title": {
+        "ko": "물영아리 습지 오름 걷기",
+        "zh": "水灵岳湿地火山锥漫步",
+        "en": "Mulyeongari Wetland Oreum Walk"
+      },
+      "summary": {
+        "ko": "분화구에 물이 고인 습지 오름이에요. 숲길 계단을 올라 조용한 분화구 습지를 바라봐요.",
+        "zh": "火山口积水形成湿地的火山锥。沿林间台阶而上，眺望安静的火山口湿地。",
+        "en": "An oreum whose crater holds a wetland. Climb the forest steps to look over the quiet crater marsh."
+      }
+    },
+    {
+      "id": "eoseungsaengak",
+      "type": "oreum",
+      "walk": [
+        "CONT_000000000500429"
+      ],
+      "chars": [
+        "halla"
+      ],
+      "purposes": [
+        "health"
+      ],
+      "climb": true,
+      "activities": [],
+      "title": {
+        "ko": "한라산 어승생악 오르기",
+        "zh": "攀登汉拿山御乘生岳",
+        "en": "Climb Eoseungsaengak on Hallasan"
+      },
+      "summary": {
+        "ko": "한라산 어리목 쪽에서 오르는 오름이에요. 정상에 서면 한라산과 제주시, 바다까지 넓게 보여요.",
+        "zh": "从汉拿山御里牧一侧攀登的火山锥。站在山顶可以远眺汉拿山、济州市和大海。",
+        "en": "An oreum climbed from the Eorimok side of Hallasan. From the top you see Hallasan, Jeju City and the sea."
+      }
+    },
+    {
+      "id": "halla-eco-forest",
+      "type": "forest",
+      "walk": [
+        "CONT_000000000500688"
+      ],
+      "chars": [
+        "dol",
+        "camellia"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "yoga"
+      ],
+      "title": {
+        "ko": "한라생태숲 산책",
+        "zh": "汉拿生态林散步",
+        "en": "Halla Eco Forest Stroll"
+      },
+      "summary": {
+        "ko": "따뜻한 곳에 사는 나무부터 한라산 높은 곳의 식물까지 한곳에서 만나는 숲이에요. 숲길을 천천히 걸어요.",
+        "zh": "从温暖地带的树木到汉拿山高处的植物都能在这里看到。沿着林间小路慢慢走。",
+        "en": "A forest where you can see trees of warm lowlands through to plants from high on Hallasan. Walk the paths slowly."
+      }
+    },
+    {
+      "id": "gosalli-forest",
+      "type": "forest",
+      "walk": [
+        "CNTS_200000000007534"
+      ],
+      "chars": [
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "health"
+      ],
+      "climb": false,
+      "activities": [
+        "yoga"
+      ],
+      "title": {
+        "ko": "고살리 숲길 걷기",
+        "zh": "高萨里林道漫步",
+        "en": "Gosalli Forest Trail Walk"
+      },
+      "summary": {
+        "ko": "계곡 물길을 따라 나무가 우거진 마을 숲길이에요. 물소리를 들으며 숲 속을 걸어요.",
+        "zh": "沿着溪谷树木茂密的村庄林道，听着水声在林中漫步。",
+        "en": "A village forest trail where trees crowd along a stream. Walk among them to the sound of water."
+      }
+    },
+    {
+      "id": "mureung-gotjawal",
+      "type": "forest",
+      "walk": [
+        "CNTS_000000000020975"
+      ],
+      "chars": [
+        "dol",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "gotjawal"
+      ],
+      "title": {
+        "ko": "무릉곶자왈 숲 걷기",
+        "zh": "武陵戈特贾瓦尔森林漫步",
+        "en": "Mureung Gotjawal Forest Walk"
+      },
+      "summary": {
+        "ko": "처음 오는 사람도 걷기 쉬운 제주 서남쪽 곶자왈이에요. 용암 위에 자란 숲 사이를 조용히 걸어요.",
+        "zh": "济州西南部的戈特贾瓦尔，第一次来也容易走。在熔岩上生长的森林中安静漫步。",
+        "en": "A southwest Jeju Gotjawal that's easy even on a first visit. Walk quietly through forest grown over lava."
+      }
+    },
+    {
+      "id": "seogwang-gotjawal",
+      "type": "forest",
+      "walk": [
+        "CNTS_000000000020560"
+      ],
+      "chars": [
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "gotjawal"
+      ],
+      "title": {
+        "ko": "서광동리 곶자왈 생태탐방로",
+        "zh": "西广东里戈特贾瓦尔生态步道",
+        "en": "Seogwang-dongri Gotjawal Eco Trail"
+      },
+      "summary": {
+        "ko": "안덕 서광리의 곶자왈 생태탐방로예요. 이끼 낀 바위와 덩굴 사이로 난 숲길을 걸어요.",
+        "zh": "安德西广里的戈特贾瓦尔生态步道，走在长满青苔的岩石与藤蔓之间的林间小路上。",
+        "en": "A Gotjawal eco trail in Seogwang-ri, Andeok. Walk paths between mossy rocks and vines."
+      }
+    },
+    {
+      "id": "meochewat-forest",
+      "type": "forest",
+      "walk": [
+        "CNTS_200000000008001"
+      ],
+      "chars": [
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "activities": [
+        "yoga"
+      ],
+      "title": {
+        "ko": "머체왓 숲길 걷기",
+        "zh": "莫彻瓦林道漫步",
+        "en": "Meochewat Forest Trail Walk"
+      },
+      "summary": {
+        "ko": "서귀포 남원의 너른 숲길이에요. 길이 잘 정돈되어 있어 숲 속을 천천히 오래 걷기 좋아요.",
+        "zh": "西归浦南元宽阔的林道，道路整理得很好，适合在林中慢慢走很久。",
+        "en": "A broad forest trail in Namwon, Seogwipo. The well-kept paths are good for a long, slow walk in the woods."
       }
     }
   ]

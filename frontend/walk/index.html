@@ -110,11 +110,23 @@ h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spaci
     <p>체크한 활동이 여기 모여요. 패키지 페이지로 넘길 때 이 목록을 함께 전달하면 됩니다.</p>
     <ul id="picked"></ul>
     <div class="dev">패키지 페이지로 넘길 값: <code id="query">?activities=</code></div>
+    <nav class="nextnav" aria-label="다음으로"><a class="nn-home" href="/#recommend" target="_top">← 처음으로</a><a class="nn-other" id="nnOther" href="../beauty/index.html"></a><a class="nn-go" id="nnGo" href="/#recommend/form" target="_top">맞춤 선택으로 →</a></nav>
     <p class="note">프로토타입입니다. 사진과 영상은 AI로 생성한 시안용이고 설명은 예시 문구예요. 공개 전에 실제 사진과 검수한 설명으로 바꿔 주세요.</p>
   </div>
 </section>
 
-<div id="bar" role="status">선택한 활동 <b id="count">0</b>개 <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 →</a></div>
+<style>
+/* 요약 아래 다음 길: 처음으로 · 다른 쪽 걸어 보기 · 맞춤 선택으로 (고른 것은 브라우저에 남아 두 쪽이 합쳐진다) */
+.nextnav{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 6px}
+.nextnav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid rgba(255,255,255,.28);color:#f2ede2}
+.nextnav a:hover{background:rgba(255,255,255,.08)}
+.nextnav a:focus-visible,#bar a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nextnav .nn-other{border-color:var(--acc);color:#fff;background:rgba(255,255,255,.06)}
+.nextnav .nn-go{background:var(--acc);border-color:var(--acc);color:#fff;margin-left:auto}
+#bar a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:0 16px}
+@media(max-width:760px){.nextnav{flex-direction:column;align-items:stretch}.nextnav a{justify-content:center}.nextnav .nn-go{margin-left:0;order:-2}.nextnav .nn-other{order:-1}#bar a.ghost{display:none}}
+</style>
+<div id="bar" role="status">선택한 활동 <b id="count">0</b>개 <a id="otherBar" class="ghost" href="../beauty/index.html"></a> <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
 
 <script>
 {
@@ -254,6 +266,8 @@ function render(){
 let q=0;const tick=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;render()})}};
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
 
+// 다른 쪽 걸으며 보기 (두 페이지가 같은 주소에서 열려 브라우저 저장소를 함께 쓴다)
+const OTHER={key:'jejuBeauty2',ids:['forehead','eyes','eyelid','nose','lips','songi','basalt','lava','citrus'],go:'거울 앞 뷰티 가이드도 보기',again:'거울 앞 뷰티 가이드 다시 보기 ({n}개 고름)',bar:'거울 앞도 보기',barN:'거울 앞 {n}개',ctaN:'거울 앞에서 고른 {n}개와 합쳐 맞춤 선택으로 →',ctaBarN:'{n}개와 합쳐 맞춤 선택 →'};
 function sync(bump){
  A.forEach(a=>{$('w-'+a.id).checked=sel.has(a.id);$('s-'+a.id).classList.toggle('pick',sel.has(a.id))});
  $('count').textContent=sel.size;
@@ -263,6 +277,13 @@ function sync(bump){
  try{localStorage.setItem('jejuWish5',JSON.stringify([...sel]))}catch(e){}
  // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 맞춤 선택(AI 추천 조건) 화면으로, 고른 활동을 함께 넘긴다
  $('pkg').href='/?activities='+ids.map(a=>a.id).join(',')+'#recommend/form';
+ // 다른 쪽(OTHER)에서 고른 개수: 버튼에 붙여 두 쪽이 합쳐진다는 걸 보여 준다
+ let on=0;try{on=JSON.parse(localStorage.getItem(OTHER.key)||'[]').filter(x=>OTHER.ids.includes(x)).length}catch(e){}
+ $('nnOther').textContent=on?OTHER.again.replace('{n}',on):OTHER.go;
+ $('otherBar').textContent=on?OTHER.barN.replace('{n}',on):OTHER.bar;
+ $('pkg').textContent=on?OTHER.ctaBarN.replace('{n}',on):'맞춤 선택으로 →';
+ $('nnGo').textContent=on?OTHER.ctaN.replace('{n}',on):'맞춤 선택으로 →';
+ $('nnGo').href=$('pkg').href;
  if(bump){const b=$('bar');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 }
 $('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);sync(true)});

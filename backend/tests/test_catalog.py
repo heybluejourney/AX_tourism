@@ -10,8 +10,8 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 17 (중화권 9·동남아권 8)
-    assert reset_and_seed() == (55, 17)
+    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 24 (중화권 16·동남아권 8, 걸으며 보기 조합 pkg-walk-* 7종 포함)
+    assert reset_and_seed() == (55, 24)
 
 
 def test_every_program_has_sub_of_its_category():
@@ -130,7 +130,9 @@ def test_every_package_has_served_images():
                 used.append(url)
         r = c.get(pkgs[0]["images"][0])
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
-    # 패키지 이미지 31장이 모두 어딘가에 쓰인다 (같은 이미지를 여러 패키지가 함께 쓸 수 있음)
+    # 한 사진은 한 패키지에만 쓴다 (카드 사진이 겹치지 않게)
+    assert len(used) == len(set(used))
+    # 패키지 이미지 38장(걸으며 보기 조합용 pkg-walk-* 7장 포함)이 모두 어딘가에 쓰인다
     assert {u.removeprefix("/media/") for u in used} == {f.name for f in IMAGE_DIR.glob("pkg-*.jpg")}
 
 
@@ -141,3 +143,25 @@ def test_dol_package_fits_calm_body_care():
     assert p["market"] == "greater_china" and p["days"] == 3
     assert [kinds[i["business_id"]] for i in p["items"]] == ["tea_house", "foot_bath", "health_care", "meditation"]
     assert p["total_price_krw"] == 123000
+
+
+def test_every_business_has_a_photo_that_exists():
+    """업체 대표 사진: 종류에 맞는 사진이 있고, 파일이 실제로 있으며, 같은 종류 둘이면 되도록 다른 사진."""
+    from app.common.taxonomy import SUBTYPE_IMAGES
+    from app.core.database import IMAGE_DIR
+    with _client() as c:
+        businesses = c.get("/api/businesses").json()
+    for b in businesses:
+        assert b["image"].startswith("/media/"), b["id"]
+        assert (IMAGE_DIR / b["image"].removeprefix("/media/")).exists(), (b["id"], b["image"])
+        assert b["subtype"] in SUBTYPE_IMAGES, b["subtype"]
+    by_type = {}
+    for b in businesses:
+        by_type.setdefault(b["subtype"], set()).add(b["image"])
+    assert len(by_type["foot_bath"]) == 2 and len(by_type["tea_house"]) == 2
+
+
+def test_new_partner_without_known_type_gets_category_photo():
+    from app.common.taxonomy import business_image
+    assert business_image("new-1", "wellness", None) == "/media/pkg-spa2.jpg"
+    assert business_image("new-2", "medical", "unknown") == "/media/pkg-medical.jpg"

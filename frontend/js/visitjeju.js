@@ -14,12 +14,15 @@ const VJ_TEXT = {
     real: "실제 장소",
     note: "가격·운영 시간·예약은 각 장소에 직접 확인해 주세요. 거리는 직선거리로 잰 대략값이에요.",
     course_title: "무료 자연 코스",
-    course_hint: "비짓제주에 소개된 숲·바다·오름을 걷고, 근처 식당·가게까지 이어 둔 자유 코스예요. 예약 없이 다녀올 수 있어요.",
+    course_hint: "제주 곳곳의 숲길·오름·해변을 걷고, 근처 식당·가게까지 이어 둔 자유 코스예요. 모두 비짓제주에 소개된 실제 장소이고, 예약 없이 다녀올 수 있어요.",
+    type_forest: "숲길·곶자왈", type_oreum: "오름", type_beach: "해변", type_coast: "해안 산책",
+    zone_city: "제주시", zone_east: "동쪽", zone_west: "서쪽", zone_south: "남쪽",
     course_badge: "자연 코스",
     half_day: "반나절",
     course_free: "무료",
     course_fit: "{name}에게 맞아요",
     course_meta: "{n}곳 · 신제주에서 약 {km}km",
+    course_meta_zone: "{zone} · {n}곳 · 신제주에서 약 {km}km",
     step_walk: "걷기",
     step_stop: "들르기",
     from_shin: "신제주에서 약 {n}km",
@@ -47,12 +50,15 @@ const VJ_TEXT = {
     real: "真实地点",
     note: "价格、营业时间和预约请直接向各地点确认。距离为直线距离，仅供参考。",
     course_title: "免费自然路线",
-    course_hint: "漫步 VISIT JEJU 介绍的森林、海边与火山锥，再顺路去附近的餐厅和小店。无需预约，自由前往。",
+    course_hint: "漫步济州各地的林道、火山锥与海边，再顺路去附近的餐厅和小店。都是 VISIT JEJU 介绍的真实地点，无需预约，自由前往。",
+    type_forest: "林道·戈特贾瓦尔", type_oreum: "火山锥(岳)", type_beach: "海边", type_coast: "海岸散步",
+    zone_city: "济州市", zone_east: "东部", zone_west: "西部", zone_south: "南部",
     course_badge: "自然路线",
     half_day: "半天",
     course_free: "免费",
     course_fit: "适合{name}",
     course_meta: "{n}个地点 · 距新济州约{km}公里",
+    course_meta_zone: "{zone} · {n}个地点 · 距新济州约{km}公里",
     step_walk: "步行",
     step_stop: "顺路",
     from_shin: "距新济州约{n}公里",
@@ -80,12 +86,15 @@ const VJ_TEXT = {
     real: "Real place",
     note: "Please check prices, hours and bookings with each place. Distances are rough straight-line estimates.",
     course_title: "Free nature courses",
-    course_hint: "Walk forests, coast and volcanic cones featured on VISIT JEJU, then stop by nearby places to eat and shop. No booking needed.",
+    course_hint: "Walk forest trails, oreums and beaches all over Jeju, then stop by nearby places to eat and shop. All are real places featured on VISIT JEJU, with no booking needed.",
+    type_forest: "Forests & Gotjawal", type_oreum: "Oreums", type_beach: "Beaches", type_coast: "Coastal walks",
+    zone_city: "Jeju City", zone_east: "East", zone_west: "West", zone_south: "South",
     course_badge: "Nature course",
     half_day: "Half day",
     course_free: "Free",
     course_fit: "Good for {name}",
     course_meta: "{n} stops · about {km} km from Shin-Jeju",
+    course_meta_zone: "{zone} · {n} stops · about {km} km from Shin-Jeju",
     step_walk: "Walk",
     step_stop: "Stop by",
     from_shin: "About {n} km from Shin-Jeju",
@@ -212,7 +221,7 @@ function vjRail(cards, label, lang) {
   track.addEventListener("scroll", sync, { passive: true });
   if ("ResizeObserver" in window) new ResizeObserver(sync).observe(track); // 화면 폭이 바뀌어도 화살표 상태를 맞춘다
   requestAnimationFrame(sync);
-  return { track, ctl: el("div", { class: "rail-ctl" }, prev, next) };
+  return { track, sync, ctl: el("div", { class: "rail-ctl" }, prev, next) };
 }
 
 // ① 캐릭터별 자유시간 명소 (2번 탭 캐릭터 맞춤 화면): 신제주 반경 5km 안, 옆으로 넘기는 카드
@@ -243,13 +252,15 @@ function vjCourseCard(c, lang, fitName, reason, badge) {
   return el("a", { class: "card vj-card course-card", href: `#course/${encodeURIComponent(c.id)}` },
     vjImg(c.photo, vjPick(c.title, lang), "vj-img"),
     el("div", { class: "card-top" },
-      el("span", { class: "badge vj-badge", text: vt(lang, "course_badge") }),
+      el("span", { class: "badge vj-badge", text: vjCourseType(c, lang) }),
       el("span", { class: "badge muted", text: vt(lang, "half_day") }),
       c.fit && fitName ? el("span", { class: "badge course-fit", text: vt(lang, "course_fit", { name: fitName }) }) : null,
       badge ? el("span", { class: "badge course-fit", text: badge }) : null),
     el("h3", { text: vjPick(c.title, lang) }),
     el("p", { class: "card-desc vj-intro", text: vjPick(c.summary, lang) }),
-    el("div", { class: "vj-meta", text: vt(lang, "course_meta", { n: c.places.length, km: c.distance_km }) }),
+    el("div", { class: "vj-meta", text: c.zone
+      ? vt(lang, "course_meta_zone", { zone: vt(lang, `zone_${c.zone}`), n: c.places.length, km: c.distance_km })
+      : vt(lang, "course_meta", { n: c.places.length, km: c.distance_km }) }),
     reason && reason.text ? el("div", { class: "rec-reason course-reason" },
       el("span", { class: "hint", text: t(lang, reason.source === "ai" ? "rec_reason_ai" : "rec_reason_template") }),
       el("p", { text: reason.text })) : null,
@@ -281,18 +292,40 @@ function vjRecCourseSection(courses, lang, purpose) {
   ];
 }
 
+const COURSE_TYPES = ["forest", "oreum", "beach", "coast"]; // 숲길·곶자왈 / 오름 / 해변 / 해안 산책
+function vjCourseType(c, lang) {
+  return COURSE_TYPES.includes(c.type) ? vt(lang, `type_${c.type}`) : vt(lang, "course_badge");
+}
+
 // 2번 탭 섹션 (전체 보기·캐릭터 맞춤 보기 모두). charId 를 주면 그 캐릭터에 맞는 코스가 먼저 온다
+// 위의 칩으로 종류(숲길·곶자왈 / 오름 / 해변 / 해안 산책)를 거른다 (화면 전체를 다시 그리지 않음)
 async function vjCourseSection(lang, charId, fitName) {
   const data = await vjGet(`/api/visitjeju/courses${charId ? `?char=${encodeURIComponent(charId)}` : ""}`);
   if (!data.items || !data.items.length) return [];
   const title = vt(lang, "course_title");
-  const rail = vjRail(data.items.map((c) => vjCourseCard(c, lang, fitName)), title, lang);
+  const cardsOf = (list) => list.map((c) => vjCourseCard(c, lang, fitName));
+  const rail = vjRail(cardsOf(data.items), title, lang);
+  const types = COURSE_TYPES.filter((ty) => data.items.some((c) => c.type === ty));
+  const chips = el("div", { class: "row-chips course-chips", role: "group", "aria-label": title });
+  const pickType = (ty) => {
+    chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.type === ty)));
+    rail.track.replaceChildren(...cardsOf(ty === "all" ? data.items : data.items.filter((c) => c.type === ty)));
+    rail.track.scrollLeft = 0;
+    requestAnimationFrame(rail.sync);
+  };
+  if (types.length > 1) {
+    ["all", ...types].forEach((ty) => chips.append(el("button", {
+      type: "button", class: "row-chip", "data-type": ty, "aria-pressed": String(ty === "all"),
+      text: `${ty === "all" ? t(lang, "filter_all") : vt(lang, `type_${ty}`)} ${ty === "all" ? data.items.length : data.items.filter((c) => c.type === ty).length}`,
+      onclick: () => pickType(ty) })));
+  }
   return [
     el("section", { class: "vj-rail course-rail" },
       el("h2", { text: title }),
       el("div", { class: "vj-rail-head" },
         el("p", { class: "desc vj-hint", text: vt(lang, "course_hint") }),
         rail.ctl),
+      types.length > 1 ? chips : null,
       rail.track,
       vjCredit(data, lang)),
   ];
@@ -326,7 +359,8 @@ async function renderCourseDetail(lang, id) {
   return [
     backLink(lang),
     el("div", { class: "card-top" },
-      el("span", { class: "badge vj-badge", text: vt(lang, "course_badge") }),
+      el("span", { class: "badge vj-badge", text: vjCourseType(c, lang) }),
+      c.zone ? el("span", { class: "badge muted", text: vt(lang, `zone_${c.zone}`) }) : null,
       el("span", { class: "badge muted", text: vt(lang, "half_day") }),
       el("span", { class: "badge muted", text: vt(lang, "real") })),
     el("h1", { text: title }),

@@ -155,3 +155,26 @@ def test_nature_courses_walk_then_stop_nearby(sample, course_file):
         assert sea["places"][0]["from_prev_km"] > 10  # 첫 장소는 신제주에서 잰 거리 (협재)
         assert sea["title"]["zh"] == "海" and sea["credit"]["ko"]
         assert c.get("/api/visitjeju/courses/gone").status_code == 404
+
+
+def test_nature_course_file_is_valid():
+    """database/seed/nature_courses.json 을 고친 뒤에도 화면이 깨지지 않게: id·세 언어·종류·활동·장소 id 확인."""
+    defs = vj._course_defs()
+    assert len(defs) >= 30
+    assert len({c["id"] for c in defs}) == len(defs)  # id 가 겹치지 않음
+    for c in defs:
+        assert c["type"] in ("forest", "oreum", "beach", "coast"), c["id"]
+        assert set(c["purposes"]) <= {"rest", "health", "beauty", "recovery"}, c["id"]
+        assert set(c["activities"]) <= {"gotjawal", "songi", "geo", "yoga", "surf"}, c["id"]
+        assert set(c["chars"]) <= set(vj.CHAR_RULES), c["id"]
+        assert not ("recovery" in c["purposes"] and c["climb"]), c["id"]  # 오르막 코스는 회복 목적에 넣지 않음
+        for key in ("title", "summary"):
+            assert all(c[key].get(lang) for lang in ("ko", "zh", "en")), (c["id"], key)
+    vj._cache.update(mtime=None, meta={}, items=[])
+    meta, items = vj._load()
+    if not items:  # 비짓제주 파일이 없는 곳에서는 장소 확인을 건너뛴다
+        return
+    by_id = {it["id"]: it for it in items}
+    for c in defs:
+        assert c["walk"] and all(w in by_id for w in c["walk"]), c["id"]
+    assert len(vj.courses()["items"]) == len(defs)

@@ -1598,3 +1598,95 @@ body[data-audience="partner"] .g-util .lang-switch { display: none; }
   #view .ds-head .ds-ctl, #view .ps-head .ds-ctl { justify-content: flex-end; }
   #view .ds-head .ds-ctl .g-dots { margin-right: auto; }
 }
+
+/* 언어 띠도 머리글과 함께 위에 붙어 있게 (내려도 언어를 바꿀 수 있게). --header-h는 띠 + 머리글 높이 */
+:root { --util-h: 37px; --header-h: calc(var(--util-h) + 76px); }
+.g-util { position: sticky; top: 0; z-index: 31; }
+.topbar { top: var(--util-h) !important; }
+@media (max-width: 899px) { :root { --header-h: calc(var(--util-h) + 60px); } }
+
+/* =========================================================
+   시안 G 통일 · 팀원 새 화면 (main #24~#30 합치기, 12/19)
+   업체 입점 시작 화면 · 업체 상세 머리 사진 · 지도 팝업 · 가까운 업체 · 무료 코스 칩 · 걸으며 보기 합치기 단추
+   모서리 8px, 그림자 없음, 얇은 선, 고딕 굵은 제목, 업종별 색 띠·형광펜 없음
+   ========================================================= */
+/* 업체 입점 첫 화면 */
+#view .pt-hero h1 { font: 700 clamp(36px, 4.2vw, 54px)/1.2 var(--sans) !important; letter-spacing: -1.4px !important; color: var(--color-text-primary) !important; }
+#view .pt-hero h1 em { background: none !important; color: var(--color-primary) !important; }
+#view .pt-hero .desc { font-size: var(--fs-lead) !important; color: var(--color-text-secondary) !important; }
+#view .pt-cta { border-radius: var(--radius-s) !important; }
+#view .pt-stat { border-radius: 4px !important; background: #fffdf9 !important; border-color: var(--g-line) !important; }
+#view .pt-tile { border-radius: var(--radius-s) !important; box-shadow: none !important; }
+#view .pt-float { border-radius: var(--radius-s) !important; box-shadow: none !important; border: 1px solid var(--g-line) !important; background: #fffdf9 !important; animation: none !important; }
+#view .pt-float b { border-radius: 4px !important; }
+#view .pt-head h2, #view .pt-prev-body h2 { font: 700 clamp(26px, 2.6vw, 34px)/1.3 var(--sans) !important; letter-spacing: -.8px !important; }
+#view .pt-cat { border-radius: var(--radius-s) !important; box-shadow: none !important; }
+#view .pt-cat::before { display: none !important; }
+#view .pt-cat-name small { border-radius: 4px !important; background: rgba(255,255,255,.2) !important; }
+#view .pt-steps::before { display: none !important; }
+#view .pt-step { border-radius: var(--radius-s) !important; background: #fffdf9 !important; border: 1px solid var(--g-line) !important; box-shadow: none !important; }
+#view .pt-step:hover { transform: none !important; box-shadow: none !important; border-color: #cfc6b4 !important; }
+#view .pt-step-img { border-radius: 4px !important; }
+#view .pt-step-num { width: auto !important; height: auto !important; padding: 4px 8px !important; border-radius: 4px !important; background: var(--g-dark) !important; color: #fff !important; font-size: 12px !important; box-shadow: none !important; }
+#view .pt-preview { border-radius: var(--radius-s) !important; box-shadow: none !important; border: 1px solid var(--g-line) !important; background: #fffdf9 !important; }
+#view .pt-ab-row { border-radius: 4px !important; border-left-width: 2px !important; background: var(--g-cream) !important; }
+#view .pt-ab-row.zh { border-left-color: #b4601f !important; } #view .pt-ab-row.rt { border-left-color: var(--g-dark) !important; }
+#view .pt-checks span { border-radius: 4px !important; background: #e6efe8 !important; border: 0 !important; }
+/* 아래 띠: 사진 위 큰 둥근 판 대신 홈과 같은 어두운 띠 (화면 끝까지) */
+#view .pt-band { border-radius: 0 !important; background-image: none !important; background-color: var(--g-dark) !important; margin-left: calc(50% - 50vw) !important; margin-right: calc(50% - 50vw) !important; }
+#view .pt-band::before { display: none !important; }
+#view .pt-band-body { max-width: var(--content-w); margin: 0 auto; padding: 64px var(--content-pad) !important; }
+#view .pt-band h2 { font: 700 clamp(28px, 3vw, 40px)/1.25 var(--sans) !important; color: var(--g-on-dark) !important; }
+#view .pt-band p { color: var(--g-on-dark-2) !important; }
+#view .pt-band-btn { border-radius: var(--radius-s) !important; background: var(--color-primary) !important; color: #fff !important; }
+#view .pt-band-btn:hover { transform: none !important; background: var(--color-primary-strong) !important; }
+/* 업체 입점 작업 화면 왼쪽 단계 사진 */
+#view .p-side-photo { border-radius: var(--radius-s) !important; }
+#view .p-side-bar, #view .p-side-bar i { border-radius: 0 !important; }
+
+/* 업체 상세 머리 사진 · 지도 팝업 사진 · 가까운 업체 작은 사진 */
+#view .biz-hero-img { border-radius: var(--radius-s) !important; box-shadow: none !important; outline: 0 !important; }
+#view .biz-hero-img img { animation: none !important; }
+.biz-pop-img { border-radius: 4px !important; }
+#view .near-img { border-radius: 4px !important; }
+
+/* 무료 자연 코스 종류 칩: 다른 칩과 같게 (선, 고르면 검정) */
+#view .course-chips .row-chip { border-radius: 999px !important; }
+
+/* 걸으며 보기 첫 화면 아래 단추: 화살표가 줄바꿈되지 않게, 각진 단추 */
+#view .ws-skip { display: inline-flex !important; align-items: center; gap: 8px; white-space: nowrap; border-radius: var(--radius-s) !important; }
+#view .ws-skip.ws-combine { background: var(--color-primary) !important; }
+#view .ws-skip.ws-combine:hover, #view .ws-skip.ws-combine:focus-visible { background: var(--color-primary-strong) !important; }
+#view .wp-also { border-radius: 999px !important; border-color: var(--g-line) !important; background: #fffdf9 !important; }
+
+/* 알림 칸: 원래 아이콘이 들어 있는 알림은 덧그린 i 아이콘을 빼서 겹치지 않게 */
+#view .notice:has(> svg, > .icon, > span:first-child > svg, > i)::before, #view .note:has(> svg, > .icon, > i)::before { display: none !important; }
+
+@media (max-width: 760px) {
+  #view .pt-band-body { padding: 44px var(--content-pad) !important; }
+}
+#view .pt-hero h1 { font-size: clamp(32px, 3.4vw, 46px) !important; }
+#view .pt-hero h1 em { white-space: nowrap; }
+/* 알림 아이콘: 예전 시안(theme-e)의 '고정 위치' 를 풀어 글 앞에 나란히 */
+#view .notice::before, #view .note::before { position: static !important; transform: none !important; width: 18px !important; height: 18px !important; font-size: 11px !important; }
+#view :is(.note, .notice) a { color: var(--color-primary-strong) !important; font-weight: 600; }
+
+/* 휴대폰·태블릿: 팀원 새 화면(업체 입점 시작·업체 상세 머리)에 좁은 화면 배치가 없어 추가 */
+@media (max-width: 900px) {
+  #view .pt-hero { grid-template-columns: 1fr !important; gap: 28px !important; }
+  #view .pt-cats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #view .pt-steps { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  #view .pt-preview { grid-template-columns: 1fr !important; }
+  #view .pt-prev-photo { min-height: 240px !important; }
+  #view .biz-hero { grid-template-columns: 1fr !important; gap: 20px !important; }
+}
+@media (max-width: 600px) {
+  #view .pt-mosaic { grid-template-rows: repeat(6, 44px) !important; gap: 8px !important; }
+  #view .pt-float { font-size: 12px !important; padding: 6px 10px 6px 6px !important; }
+  #view .pt-float.f1 { left: 4px !important; } #view .pt-float.f2 { right: 4px !important; }
+  #view .pt-cats { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+  #view .pt-cat { height: 220px !important; }
+  #view .pt-steps { grid-template-columns: 1fr !important; }
+  #view .pt-prev-body { padding: 24px 20px !important; }
+  #view .pt-cta { width: 100%; justify-content: center; }
+}

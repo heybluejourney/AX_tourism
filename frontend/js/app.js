@@ -605,13 +605,18 @@ function bizPopup(b, lang) {
   const progs = (b.programs || []).filter((p) => p.step !== "aftercare");
   const paid = progs.map((p) => p.price_krw).filter((v) => v > 0);
   const minPrice = paid.length ? Math.min(...paid) : 0;
+  const thumb = b.image ? el("img", { class: "biz-pop-img", src: b.image, alt: pick(b.name, lang), width: 100, height: 100, loading: "lazy" }) : null;
+  if (thumb) thumb.addEventListener("error", () => thumb.remove());
   return el("div", { class: `biz-pop theme-${b.category}` },
-    el("div", { class: "card-top" },
-      el("span", { class: `badge theme-badge theme-${b.category}`, text: t(lang, `cat_${b.category}`) }),
-      b.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
-      b.tier ? el("span", { class: `badge tier tier-${b.tier}`, text: t(lang, `tier_${b.tier}`) }) : null,
-      el("span", { class: "badge muted", text: areaName(b.area, lang) })),
-    el("h3", { text: pick(b.name, lang) }),
+    el("div", { class: "biz-pop-head" },
+      thumb,
+      el("div", { class: "biz-pop-title" },
+        el("div", { class: "card-top" },
+          el("span", { class: `badge theme-badge theme-${b.category}`, text: t(lang, `cat_${b.category}`) }),
+          b.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
+          b.tier ? el("span", { class: `badge tier tier-${b.tier}`, text: t(lang, `tier_${b.tier}`) }) : null),
+        el("h3", { text: pick(b.name, lang) }),
+        el("span", { class: "hint", text: areaName(b.area, lang) }))),
     el("p", { class: "biz-pop-desc", text: pick(b.description, lang) }),
     progs.length ? el("ul", { class: "biz-pop-progs" }, progs.slice(0, 3).map((p) =>
       el("li", {}, el("span", { text: pick(p.name, lang) }), el("strong", { text: priceText(p, lang) })))) : null,
@@ -678,7 +683,6 @@ async function renderPackageDetail(lang, id) {
     el("p", { class: "note", text: t(lang, "demo_price_note") }),
     hasMedical ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
     hasSurgery(pkg.items) ? el("p", { class: "note medical", text: t(lang, "surgery_note") }) : null,
-    tripBookButton(pkg, lang), // [시안 F-12] 예약 요청 (시연, js/trip.js)
   ];
 }
 
@@ -706,16 +710,21 @@ async function renderBusinessDetail(lang, id) {
       label: vjPick(it.title, lang), sub: `${vjPick(it.category_label, lang)} · ${t(lang, "walk_min", { n: it.walk_min })}` })),
   ];
 
+  // 업체 종류에 맞는 대표 사진 (서버가 정해 준 biz.image, 시연용 이미지)
+  const bizPhoto = biz.image ? photo(biz.image, lang, pick(biz.name, lang), "biz-hero-img") : null;
   return [
     backLink(lang),
-    el("div", { class: "card-top" },
-      el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
-      biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
-      biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
-      el("span", { class: "badge muted", text: `${t(lang, "area")} · ${areaName(biz.area, lang)}` }),
-    ),
-    el("h1", { text: pick(biz.name, lang) }),
-    el("p", { class: "desc", text: pick(biz.description, lang) }),
+    el("div", { class: `biz-hero theme-${biz.category}${bizPhoto ? "" : " no-img"}` },
+      el("div", { class: "biz-hero-text" },
+        el("div", { class: "card-top" },
+          el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
+          biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
+          biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
+          el("span", { class: "badge muted", text: `${t(lang, "area")} · ${areaName(biz.area, lang)}` }),
+        ),
+        el("h1", { text: pick(biz.name, lang) }),
+        el("p", { class: "desc", text: pick(biz.description, lang) })),
+      bizPhoto),
     biz.category === "medical" ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
     el("h2", { text: t(lang, "programs") }),
     el("ul", { class: "program-list" }, biz.programs.map((p) =>
@@ -731,8 +740,9 @@ async function renderBusinessDetail(lang, id) {
     el("h2", { text: t(lang, "nearby_title") }),
     el("div", { class: "nearby" },
       makeMap(points, { height: 300, note: `${t(lang, "map_note")} · ${t(lang, "walk_note")}` }),
-      el("ul", { class: "program-list" }, near.map((n) => el("li", {},
-        el("span", {},
+      el("ul", { class: "program-list near-list" }, near.map((n) => el("li", {},
+        el("span", { class: "near-name" },
+          n.business.image ? el("img", { class: "near-img", src: n.business.image, alt: "", width: 40, height: 40, loading: "lazy" }) : null,
           el("span", { class: `badge theme-badge theme-${n.business.category}`, text: t(lang, `cat_${n.business.category}`) }),
           " ",
           el("a", { class: "item-biz", href: `#business/${n.business.id}`, text: pick(n.business.name, lang) })),

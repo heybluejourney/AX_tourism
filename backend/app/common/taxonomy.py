@@ -30,6 +30,38 @@ SUB_IMAGE = {
     "fitness": "pkg-spa.jpg",
 }
 
+# 업체 대표 사진 (database/image, Gemini로 만든 시연용). 업체 종류(subtype)마다 1~2장, 같은 종류 업체끼리는 id 로 번갈아 쓴다.
+SUBTYPE_IMAGES: dict[str, list[str]] = {
+    # 의료
+    "clinic": ["pkg-medical.jpg", "pkg-recovery2.jpg"], "dental": ["pkg-medical.jpg"],
+    "dermatology": ["pkg-recovery2.jpg", "pkg-esthetic1.jpg"], "korean_medicine": ["pkg-tea2.jpg"],
+    "plastic_surgery": ["pkg-medical2.jpg", "pkg-recovery.jpg"],
+    # 뷰티
+    "cosmetics_store": ["pkg-beauty4.jpg", "pkg-beauty3.jpg"], "esthetic": ["pkg-esthetic3.jpg"],
+    "hair_salon": ["pkg-beauty3.jpg", "pkg-beauty2.jpg"], "lash": ["pkg-beauty2.jpg"], "makeup_studio": ["pkg-beauty2.jpg"],
+    "manicure": ["pkg-beauty6.jpg"], "pedicure": ["pkg-beauty1.jpg"], "personal_color": ["pkg-beauty5.jpg"], "scalp_care": ["pkg-beauty3.jpg"],
+    # 힐링 (공예·요리 클래스)
+    "baking_class": ["pkg-class2.jpg"], "candle_craft": ["pkg-healing.jpg"], "cooking_class": ["pkg-class.jpg", "pkg-class2.jpg"],
+    "flower_tea_class": ["pkg-tea1.jpg"], "glass_craft": ["pkg-healing2.jpg"], "natural_dyeing": ["pkg-healing.jpg"],
+    "pottery": ["pkg-healing2.jpg"], "rice_cake_class": ["pkg-class2.jpg"], "stone_craft": ["pkg-healing.jpg"], "woodwork": ["pkg-healing2.jpg"],
+    # 웰니스
+    "aqua_fitness": ["pkg-spa4.jpg"], "aroma_therapy": ["pkg-esthetic2.jpg"], "foot_bath": ["pkg-rest2.jpg", "pkg-spa2.jpg"],
+    "health_care": ["pkg-wellness3.jpg"], "jjimjilbang": ["pkg-recovery.jpg"], "massage": ["pkg-esthetic2.jpg"],
+    "meditation": ["pkg-wellness2.jpg", "pkg-rest4.jpg"], "nutrition_coaching": ["pkg-spa.jpg"], "personal_training": ["pkg-wellness3.jpg"],
+    "pilates": ["pkg-wellness3.jpg"], "sound_bath": ["pkg-wellness2.jpg"], "spa": ["pkg-spa3.jpg", "pkg-spa.jpg"],
+    "stretching_studio": ["pkg-wellness.jpg"], "tea_house": ["pkg-tea3.jpg", "pkg-rest4.jpg"], "yoga": ["pkg-wellness.jpg", "pkg-wellness2.jpg"],
+}
+CATEGORY_IMAGE = {"medical": "pkg-medical.jpg", "beauty": "pkg-esthetic3.jpg", "healing": "pkg-class.jpg", "wellness": "pkg-spa2.jpg"}
+
+
+def business_image(business_id: str, category: str, subtype: str | None) -> str:
+    """업체 대표 사진 주소 (/media/...). 종류에 맞는 사진이 없으면(4번 탭 신규 입점 등) 업종 대표 사진."""
+    pics = SUBTYPE_IMAGES.get(subtype or "")
+    if not pics:
+        return f"/media/{CATEGORY_IMAGE.get(category, 'pkg-spa2.jpg')}"
+    return f"/media/{pics[sum(map(ord, business_id)) % len(pics)]}"
+
+
 DEFAULT_SUB = {"medical": "procedure", "beauty": "esthetic", "healing": "craft", "wellness": "bodytherapy"}
 # 4번 탭 신규 입점 업체 프로그램은 이름으로 세부 항목을 짐작한다 (업종 안에서만)
 KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
