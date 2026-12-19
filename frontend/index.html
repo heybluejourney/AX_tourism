@@ -9,16 +9,21 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#home"><span data-i18n="brand">Jeju Wellness</span><b>AX</b></a>
+    <div class="top-left">
+      <a class="brand" href="#home"><span data-i18n="brand">Jeju Wellness</span><b>AX</b></a>
+      <!-- 언어 전환: 플랫폼 이름 바로 오른쪽. 방문객 화면(홈·2·3번 탭)에서만 보인다.
+           한국어는 입점한 제주 업체가 방문객 화면을 확인할 때 쓴다. -->
+      <div class="lang-switch" role="group" aria-label="Language">
+        <!-- 휴대폰 폭에서는 짧은 이름(한·中·EN)만 보인다 -->
+        <button type="button" data-lang="ko" lang="ko" aria-label="한국어"><span class="lang-long">한국어</span><span class="lang-short" aria-hidden="true">한</span></button>
+        <button type="button" data-lang="zh-CN" lang="zh-CN" aria-label="简体中文"><span class="lang-long">简体</span><span class="lang-short" aria-hidden="true">中</span></button>
+        <button type="button" data-lang="en" lang="en" aria-label="English"><span class="lang-long">English</span><span class="lang-short" aria-hidden="true">EN</span></button>
+      </div>
+    </div>
     <span class="tagline" data-i18n="tagline"></span>
     <div class="top-right">
-      <!-- 언어 전환: 방문객 화면(홈·2·3번 탭)에서만 보인다 -->
-      <div class="lang-switch" role="group" aria-label="Language">
-        <button type="button" data-lang="zh-CN">简体</button>
-        <button type="button" data-lang="en">English</button>
-      </div>
-      <!-- 시연용 표시: 모든 화면에서 항상 보인다 -->
-      <span class="demo-pill" data-i18n="demo_banner">시연용 · 가상 데이터</span>
+      <!-- 시연용 표시: 모든 화면에서 항상 보인다. 휴대폰 폭에서는 앞부분(시연용)만 보인다 -->
+      <span class="demo-pill"><span class="demo-main">시연용</span><span class="demo-sub"> · 가상 데이터</span></span>
     </div>
   </header>
 

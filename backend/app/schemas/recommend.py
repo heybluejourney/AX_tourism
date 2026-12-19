@@ -13,7 +13,7 @@ class RecommendIn(BaseModel):
     budget_krw: int = Field(default=300000, ge=0)
     days: int = Field(default=2, ge=1, le=30)
     companion: str = "solo"
-    lang: str = "zh-CN"  # zh-CN / en
+    lang: str = "zh-CN"  # zh-CN / en / ko (ko 는 입점 업체가 방문객 화면을 한국어로 볼 때)
 
 
 class RecItem(BaseModel):
