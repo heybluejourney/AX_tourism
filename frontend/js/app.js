@@ -9,6 +9,7 @@
  *   #business/<id>     S03 업체 소개
  *   #account           S11 계정 방식 안내 (js/guide.js)
  *   #entry             S12 입국·비자 안내 (js/guide.js)
+ *   #trip              내 여행: 예약 요청·체험 도장·인증 카드·내 후기 (js/trip.js, 시연)
  */
 const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
@@ -20,6 +21,7 @@ const ROUTES = {
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
   account: { tab: null, audience: "visitor", render: renderAccount },
   entry: { tab: null, audience: "visitor", render: renderEntry },
+  trip: { tab: null, audience: "visitor", render: renderTrip },
 };
 
 const THEMES = ["medical", "beauty", "healing", "wellness"];
@@ -630,7 +632,7 @@ async function renderPackageDetail(lang, id) {
     el("p", { class: "note", text: t(lang, "demo_price_note") }),
     hasMedical ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
     hasSurgery(pkg.items) ? el("p", { class: "note medical", text: t(lang, "surgery_note") }) : null,
-    el("button", { class: "btn", type: "button", disabled: true, text: t(lang, "book_disabled") }),
+    tripBookButton(pkg, lang), // [시안 F-12] 예약 요청 (시연, js/trip.js)
   ];
 }
 
@@ -767,6 +769,7 @@ async function render() {
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
   view.replaceChildren(...nodes.filter(Boolean));
   runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
+  tripHeader(visitorLang, route); // [시안 F-12] 머리글 "내 여행" 링크
   revealOnScroll();
 }
 
