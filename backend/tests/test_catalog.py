@@ -10,8 +10,8 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 16 (중화권 8·동남아권 8)
-    assert reset_and_seed() == (55, 16)
+    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 17 (중화권 9·동남아권 8)
+    assert reset_and_seed() == (55, 17)
 
 
 def test_every_program_has_sub_of_its_category():
@@ -130,4 +130,14 @@ def test_every_package_has_served_images():
                 used.append(url)
         r = c.get(pkgs[0]["images"][0])
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
-    assert len(used) == len(set(used)) == 31  # 31장 모두 한 번씩
+    # 패키지 이미지 31장이 모두 어딘가에 쓰인다 (같은 이미지를 여러 패키지가 함께 쓸 수 있음)
+    assert {u.removeprefix("/media/") for u in used} == {f.name for f in IMAGE_DIR.glob("pkg-*.jpg")}
+
+
+def test_dol_package_fits_calm_body_care():
+    with _client() as c:
+        p = c.get("/api/packages/pkg-dol-cn").json()
+        kinds = {b["id"]: b["subtype"] for b in c.get("/api/businesses").json()}
+    assert p["market"] == "greater_china" and p["days"] == 3
+    assert [kinds[i["business_id"]] for i in p["items"]] == ["tea_house", "foot_bath", "health_care", "meditation"]
+    assert p["total_price_krw"] == 123000

@@ -3,6 +3,7 @@
  *   #home              S01 홈
  *   #packages          2번 탭 업체·패키지
  *   #recommend         3번 탭 AI 추천 (js/recommend.js)
+ *   #mood[/result|/<캐릭터>]  1분 여행 무드 체크 (js/mood.js)
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
@@ -13,6 +14,7 @@ const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
   packages: { tab: "packages", audience: "visitor", render: renderPackagesTab },
   recommend: { tab: "recommend", audience: "visitor", render: renderRecommend },
+  mood: { tab: "packages", audience: "visitor", render: renderMood }, // 결과가 2번 탭으로 이어진다
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
@@ -141,9 +143,10 @@ function toggleFav(id) {
 // 패키지 이미지 (database/image → /media/...). 모두 Gemini로 만든 시연용 이미지라 작은 표시를 붙인다.
 function photo(src, lang, alt, cls = "card-img") {
   if (!src) return null;
-  return el("div", { class: cls },
-    el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" }),
-    el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+  const img = el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" });
+  const box = el("div", { class: cls }, img, el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+  img.addEventListener("error", () => box.remove()); // 파일이 없으면 이미지 칸을 숨긴다
+  return box;
 }
 
 // [시안 F] 카드 사진: 마우스를 올리면 패키지 사진이 천천히 넘어간다 (사진이 1장이면 살짝 확대만)
@@ -270,6 +273,7 @@ function message(text) {
 async function renderHome(lang) {
   // [시안 E] 홈 목적: 둘러보고, 맞는 것은 AI로 찾으러 간다.
   // 주요 행동 하나(히어로 버튼) · 시장별 줄은 옆으로 넘기기(잘린 카드 = 더 있음) · 내 언어권 줄 먼저
+  setTimeout(maybeOpenMoodPopup, 300); // 처음 들어오면 1분 여행 무드 체크 팝업 (이번 방문에 한 번, js/mood.js)
   const pkgs = await api("/api/packages");
   const row = (market, titleKey, descKey, rowLang) => {
     const list = sortByTheme(pkgs.filter((p) => p.market === market));
@@ -312,6 +316,7 @@ async function renderHome(lang) {
   const rowCn = row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN");
   const rowSea = row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en");
   return [
+    moodBanner(lang), // 무드 체크 팝업을 건너뛴 사람을 위한 "나중에 하기" 입구 (닫으면 이번 방문 동안 숨김, js/mood.js)
     homeBanner(lang),
     ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
     el("section", { class: "guide-strip" },
@@ -526,6 +531,9 @@ function hero(lang, eyebrowKey, titleKey, descKey, img, actions = null) {
 
 // 2번 탭: 업체 목록(분류 필터) + 패키지 목록 (고른 언어)
 async function renderPackagesTab(lang) {
+  // 무드 체크를 끝냈으면 그 캐릭터에 맞춘 업체·패키지 (js/mood.js). "전체 보기"를 누르면 아래 원래 목록
+  const ch = moodChar();
+  if (ch) return renderCharPackages(lang, ch);
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
@@ -555,6 +563,7 @@ async function renderPackagesTab(lang) {
   draw();
 
   return [
+    moodBackChip(lang), // 무드 체크를 끝낸 뒤 전체 보기로 바꿨으면 "캐릭터 맞춤 보기" 버튼
     el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
