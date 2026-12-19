@@ -111,3 +111,59 @@ def test_korean_lang_gives_korean_reasons():
         assert re.search(r"[가-힣]", x["reason"])
         if any(i["business_category"] == "medical" for i in x["items"]):
             assert "병원에 직접 확인" in x["reason"]
+
+
+def _is_surgery(i):
+    return i["program"]["sub"] == "surgery" and not i["program"]["step"]
+
+
+def test_surgery_never_recommended_unless_chosen():
+    with _client() as c:
+        r = _post(c, interests=["medical"], purpose="beauty", budget_krw=10_000_000, days=30)
+    assert r["results"]
+    assert not any(i["program"]["sub"] == "surgery" for x in r["results"] for i in x["items"])
+
+
+def test_surgery_needs_enough_days_for_recovery():
+    with _client() as c:
+        short = _post(c, interests=[], subs=["surgery"], purpose="beauty", budget_krw=3_000_000, days=3)
+        assert short["results"] == [] and short["suggestion"]["min_days"] >= 9
+        r = _post(c, interests=[], subs=["surgery"], purpose="beauty", budget_krw=3_000_000, days=short["suggestion"]["min_days"])
+    from app.core.database import SessionLocal
+    from app.models.catalog import Program
+
+    plans = [x for x in r["results"] if any(_is_surgery(i) for i in x["items"])]
+    assert plans
+    with SessionLocal() as db:
+        for x in plans:
+            assert x["days"] <= short["suggestion"]["min_days"] and x["total_price_krw"] <= 3_000_000
+            op = next(i for i in x["items"] if _is_surgery(i))
+            assert x["days"] >= op["day"] + op["program"]["recovery_days"]
+            after = [i for i in x["items"] if i["day"] > op["day"]]
+            # 수술 다음 날과 마지막 날은 경과 확인, 그 사이에는 가벼운 일정만 (하루 한 개)
+            assert any(i["day"] == op["day"] + 1 and i["program"]["step"] == "aftercare" for i in after)
+            assert any(i["day"] == x["days"] and i["program"]["step"] == "aftercare" for i in after)
+            for i in after:
+                if i["program"]["step"] != "aftercare":
+                    assert db.get(Program, i["program"]["id"]).light
+                    assert i["day"] >= op["day"] + 3
+            days = [i["day"] for i in after]
+            assert len(days) == len(set(days))
+            assert "병원" in x["reason"] or "clinic" in x["reason"] or "医院" in x["reason"]
+
+
+def test_subs_limit_programs_within_category():
+    with _client() as c:
+        r = _post(c, interests=["beauty"], subs=["nail"], budget_krw=300000, days=2)
+    assert r["results"]
+    for x in r["results"]:
+        for i in x["items"]:
+            if i["business_category"] == "beauty":
+                assert i["program"]["sub"] == "nail"
+
+
+def test_surgery_hint_when_other_results_only():
+    with _client() as c:
+        r = _post(c, interests=["medical"], subs=["procedure", "surgery"], purpose="beauty", budget_krw=1_000_000, days=3)
+    assert r["results"] and not any(_is_surgery(i) for x in r["results"] for i in x["items"])
+    assert r["surgery_hint"]["min_days"] >= 9 and r["surgery_hint"]["min_budget_krw"] > 1_000_000

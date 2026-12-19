@@ -9,6 +9,9 @@ COMPANIONS = ("solo", "couple", "group")
 
 class RecommendIn(BaseModel):
     interests: list[str] = []  # medical / beauty / healing / wellness (여러 개)
+    # 세부 항목 (app/common/taxonomy.py). 업종 안에서 고른 것만 쓰고, 안 고른 업종은 전체.
+    # 수술(surgery)은 여기서 직접 골랐을 때만 추천한다.
+    subs: list[str] = []
     purpose: str = "rest"
     budget_krw: int = Field(default=300000, ge=0)
     days: int = Field(default=2, ge=1, le=30)
@@ -46,6 +49,8 @@ class RecResult(BaseModel):
 class RecommendOut(BaseModel):
     results: list[RecResult]
     suggestion: dict | None = None  # 맞는 결과가 없을 때: {"min_budget_krw": ..} 또는 {"min_days": ..}
+    # 수술을 골랐는데 다른 결과만 나왔을 때: 수술 일정이 나오려면 필요한 {"min_days": .., "min_budget_krw": ..}
+    surgery_hint: dict | None = None
     ai_mode: str
 
 

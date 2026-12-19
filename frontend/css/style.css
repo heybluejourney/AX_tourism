@@ -440,3 +440,23 @@ label.card.consent { flex-direction: row; }
 body[data-audience="partner"] .site-foot { display: none; }
 .card > .badge.verify { align-self: flex-start; }
 .guide-table .badge { display: inline-block; border-radius: 8px; line-height: 1.5; }
+
+/* ---------- 세부 항목·수술 회복 일정 ---------- */
+.sub-group {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  margin: 8px 0 0; padding: 10px 12px 0; border-radius: 14px; background: #f3f6f2;
+  border-left: 4px solid var(--line);
+}
+.sub-group.theme-medical { border-left-color: var(--medical); }
+.sub-group.theme-beauty { border-left-color: var(--beauty); }
+.sub-group.theme-healing { border-left-color: var(--healing); }
+.sub-group.theme-wellness { border-left-color: var(--wellness); }
+.sub-group .sub-label { font-size: 12.5px; font-weight: 700; color: var(--deep); min-width: 52px; margin-bottom: 14px; }
+.sub-group .chips { margin-bottom: 10px; }
+.sub-group .chips button { font-size: 13px; padding: 5px 12px; }
+.sub-group .hint { flex-basis: 100%; margin: -6px 0 10px; }
+.badge.recovery { margin-left: 6px; background: #fbe9dd; color: #9a4a1c; font-weight: 600; font-size: 11.5px; }
+.day.rest, .rec-day.rest { background: transparent; border-style: dashed; }
+.rec-day.rest { border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
+.rest-note { margin: 0; color: var(--muted); font-size: 13px; }
+.surgery-hint { margin-bottom: 14px; }

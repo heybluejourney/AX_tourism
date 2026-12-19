@@ -1,9 +1,12 @@
 /*
- * 3번 탭 AI 추천 (S04 조건 선택 → S05 추천 결과). 방문객 화면이라 간체·영문.
+ * 3번 탭 AI 추천 (S04 조건 선택 → S05 추천 결과). 방문객 화면이라 한국어·간체·영문.
  * 패키지 선택·조합은 서버 규칙이 하고, AI는 추천 이유와 맞춤 패키지 이름만 쓴다.
+ * 관심사를 고르면 그 아래 세부 항목이 나온다. 세부 항목을 안 고르면 그 업종 전체(수술 제외).
+ * 수술은 세부 항목에서 직접 골랐을 때만, 회복 일정까지 넣어 체류 일수가 충분할 때 추천된다.
  */
 const recState = {
   interests: new Set(),
+  subs: new Set(),
   purpose: "rest",
   budget: 300000,
   days: 2,
@@ -12,10 +15,17 @@ const recState = {
   loading: false,
 };
 const REC_THEMES = ["medical", "beauty", "healing", "wellness"];
+// 세부 항목 (backend/app/common/taxonomy.py 와 같은 목록)
+const REC_SUBS = {
+  medical: ["procedure", "surgery", "checkup"],
+  beauty: ["cosmetics", "esthetic", "nail", "hair", "makeup"],
+  healing: ["craft", "cooking"],
+  wellness: ["yoga", "meditation", "bodytherapy", "fitness"],
+};
 
 function recBody(lang) {
   return {
-    interests: [...recState.interests], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
+    interests: [...recState.interests], subs: [...recState.subs], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
     days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, lang,
   };
 }
@@ -59,19 +69,36 @@ async function renderRecommend(lang) {
     document.getElementById("rec-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
 
+  // 고른 관심사마다 세부 항목 줄 (안 고르면 전체, 수술은 골라야만)
+  const subRows = REC_THEMES.filter((k) => recState.interests.has(k)).map((k) =>
+    el("div", { class: `sub-group theme-${k}` },
+      el("span", { class: "sub-label", text: T(`theme_${k}`) }),
+      recChips(REC_SUBS[k].map((s) => [s, T(`sub_${s}`)]), (v) => recState.subs.has(v),
+        (v) => { recState.subs.has(v) ? recState.subs.delete(v) : recState.subs.add(v); render(); }),
+      k === "medical" ? el("p", { class: "hint", text: T("sub_surgery_hint") }) : null,
+    ));
+
   const form = el("section", { class: "card rec-form" },
     el("div", { class: "rec-field" }, el("span", { class: "label", text: `1. ${T("rec_interests")}` }),
       recChips(REC_THEMES.map((k) => [k, T(`theme_${k}`)]), (v) => recState.interests.has(v),
-        (v) => { recState.interests.has(v) ? recState.interests.delete(v) : recState.interests.add(v); render(); })),
+        (v) => {
+          if (recState.interests.has(v)) {
+            recState.interests.delete(v);
+            REC_SUBS[v].forEach((s) => recState.subs.delete(s)); // 관심사를 빼면 그 세부 항목도 뺀다
+          } else recState.interests.add(v);
+          render();
+        }),
+      subRows.length ? el("p", { class: "hint", text: T("rec_subs") }) : null,
+      subRows),
     el("div", { class: "rec-field" }, el("span", { class: "label", text: `2. ${T("rec_purpose")}` }),
       recChips(["recovery", "rest", "beauty", "health"].map((k) => [k, T(`purpose_${k}`)]), (v) => recState.purpose === v,
         (v) => { recState.purpose = v; render(); })),
     el("div", { class: "rec-row" },
       el("label", { class: "rec-field" }, el("span", { class: "label", text: `3. ${T("rec_budget")}` }), budgetInput,
-        recChips([100000, 300000, 500000, 1000000].map((v) => [v, won(v, lang)]), (v) => Number(recState.budget) === v,
+        recChips([100000, 300000, 500000, 1000000, 3000000, 5000000].map((v) => [v, won(v, lang)]), (v) => Number(recState.budget) === v,
           (v) => { recState.budget = v; render(); })),
       el("label", { class: "rec-field" }, el("span", { class: "label", text: `4. ${T("rec_days")}` }), daysInput,
-        recChips([1, 2, 3, 7].map((v) => [v, T("days", { n: v })]), (v) => Number(recState.days) === v,
+        recChips([1, 2, 3, 7, 14].map((v) => [v, T("days", { n: v })]), (v) => Number(recState.days) === v,
           (v) => { recState.days = v; render(); })),
     ),
     el("div", { class: "rec-field" }, el("span", { class: "label", text: `5. ${T("rec_companion")}` }),
@@ -113,6 +140,18 @@ function recResults(lang) {
     wrap.append(box);
     return wrap;
   }
+  const hint = r.data.surgery_hint;
+  if (hint) {
+    // 수술을 골랐는데 다른 결과만 나왔을 때: 수술 일정에 필요한 일수·예산 안내
+    wrap.append(el("div", { class: "card rec-empty surgery-hint" },
+      el("p", { text: T("rec_surgery_hint", { n: hint.min_days, v: won(hint.min_budget_krw, lang) }) }),
+      el("button", { type: "button", class: "btn-p", text: T("rec_apply"),
+        onclick: async () => {
+          recState.days = Math.max(Number(recState.days) || 1, hint.min_days);
+          recState.budget = Math.max(Number(recState.budget) || 0, hint.min_budget_krw);
+          await recFetch(lang); render();
+        } })));
+  }
   results.forEach((x) => wrap.append(recCard(x, lang)));
   return wrap;
 }
@@ -124,9 +163,8 @@ function recCard(x, lang) {
     lat: i.lat, lng: i.lng, category: i.business_category, num: ++n, day: i.day,
     label: `${n}. ${pick(i.program.name, lang)}`, sub: pick(i.business_name, lang), href: `#business/${i.business_id}`,
   }));
-  const byDay = new Map();
   n = 0;
-  x.items.forEach((i) => byDay.set(i.day, [...(byDay.get(i.day) || []), { ...i, num: ++n }]));
+  const segs = scheduleSegments(x.items.map((i) => ({ ...i, num: ++n })), x.days);
 
   return el("article", { class: `card rec-card theme-${x.theme}` },
     el("div", { class: "card-top" },
@@ -141,19 +179,20 @@ function recCard(x, lang) {
       el("p", { text: x.reason })),
     el("div", { class: "rec-body" },
       el("div", { class: "rec-plan" },
-        [...byDay.entries()].map(([day, items]) => el("div", { class: "rec-day" },
-          el("div", { class: "day-label", text: t(lang, "day_n", { n: day }) }),
-          el("ol", {}, items.map((i) => el("li", {},
+        segs.map((seg) => seg.rest ? restDay(seg, lang, "rec-day") : el("div", { class: "rec-day" },
+          el("div", { class: "day-label", text: segLabel(seg, lang) }),
+          el("ol", {}, seg.items.map((i) => el("li", {},
             el("span", { class: `num-dot theme-${i.business_category}`, text: String(i.num) }),
             el("div", { class: "rec-item" },
-              el("div", { class: "item-name", text: pick(i.program.name, lang) }),
+              el("div", { class: "item-name" }, pick(i.program.name, lang), recoveryBadge(i.program, lang)),
               el("a", { class: "item-biz", href: `#business/${i.business_id}`, text: pick(i.business_name, lang) }),
               i.is_new ? el("span", { class: "badge new-badge", text: T("new_partner") }) : null,
               i.walk_min_from_prev ? el("span", { class: "hint", text: ` · ${T("walk_min", { n: i.walk_min_from_prev })}` }) : null),
-            el("strong", { class: "rec-price", text: won(i.program.price_krw, lang) }),
+            el("strong", { class: "rec-price", text: priceText(i.program, lang) }),
           ))),
         )),
         el("div", { class: "total" }, el("span", { text: T("total") }), el("strong", { text: won(x.total_price_krw, lang) })),
+        hasSurgery(x.items) ? el("p", { class: "note medical", text: T("surgery_note") }) : null,
         el("div", { class: "actions" },
           x.kind === "curated"
             ? el("a", { class: "btn-ghost", href: `#package/${x.id}`, text: T("rec_view_detail") })

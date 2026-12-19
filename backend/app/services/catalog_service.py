@@ -10,7 +10,8 @@ def _text(obj, field: str) -> I18nText:
 
 
 def program_out(p: Program) -> ProgramOut:
-    return ProgramOut(id=p.id, name=_text(p, "name"), price_krw=p.price_krw, duration_min=p.duration_min)
+    return ProgramOut(id=p.id, name=_text(p, "name"), price_krw=p.price_krw, duration_min=p.duration_min,
+                      sub=p.sub or "", recovery_days=p.recovery_days or 0, step=p.step or "")
 
 
 def business_out(b: Business) -> BusinessOut:

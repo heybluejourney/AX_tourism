@@ -10,7 +10,41 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    assert reset_and_seed() == (45, 12)
+    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 16 (중화권 8·동남아권 8)
+    assert reset_and_seed() == (55, 16)
+
+
+def test_every_program_has_sub_of_its_category():
+    from app.common.taxonomy import SUBS
+    with _client() as c:
+        for b in c.get("/api/businesses").json():
+            for p in b["programs"]:
+                assert p["sub"] in SUBS[b["category"]], (b["id"], p["id"])
+                if p["sub"] == "surgery" and not p["step"]:
+                    assert p["recovery_days"] > 0
+                else:
+                    assert p["recovery_days"] == 0
+
+
+def test_healing_is_classes_and_body_therapy_is_wellness():
+    with _client() as c:
+        healing = c.get("/api/businesses", params={"category": "healing"}).json()
+        wellness = c.get("/api/businesses", params={"category": "wellness"}).json()
+    assert len(healing) == 11 and len(wellness) == 21
+    assert {p["sub"] for b in healing for p in b["programs"]} == {"craft", "cooking"}
+    assert {b["subtype"] for b in wellness} >= {"spa", "massage", "foot_bath", "jjimjilbang", "yoga", "pilates", "meditation"}
+
+
+def test_surgery_packages_cover_recovery_days():
+    with _client() as c:
+        pkgs = c.get("/api/packages").json()
+    surgery = [p for p in pkgs if any(i["program"]["sub"] == "surgery" and not i["program"]["step"] for i in p["items"])]
+    assert {p["market"] for p in surgery} == {"greater_china", "southeast_asia"}
+    for p in surgery:
+        op = next(i for i in p["items"] if i["program"]["sub"] == "surgery" and not i["program"]["step"])
+        assert p["days"] >= op["day"] + op["program"]["recovery_days"]
+        assert any(i["program"]["step"] == "aftercare" and i["day"] == op["day"] + 1 for i in p["items"])
+        assert any(i["program"]["step"] == "aftercare" and i["day"] == p["days"] for i in p["items"])
 
 
 def test_medical_businesses_include_3_each_of_core_types_with_tiers():

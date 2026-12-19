@@ -7,6 +7,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.common.taxonomy import guess_sub
 from app.common.geo import area_point
 from app.models.catalog import Business, Program
 from app.models.onboarding import Application, Content
@@ -269,7 +270,9 @@ def _publish(db: Session, app: Application, content: Content) -> None:
         programs=[
             Program(id=f"{_business_id(app)}-{i}", name_ko=p["name_ko"],
                     name_zh=trans[i]["name_zh"], name_en=trans[i]["name_en"],
-                    price_krw=p["price_krw"], duration_min=p["duration_min"])
+                    price_krw=p["price_krw"], duration_min=p["duration_min"],
+                    # 세부 항목은 프로그램 이름으로 짐작 (3번 탭 세부 선택에 쓰임)
+                    sub=guess_sub(app.category, p["name_ko"]))
             for i, p in enumerate(app.programs)
         ],
     ))
