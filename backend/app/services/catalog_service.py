@@ -3,6 +3,11 @@ from app.models.catalog import Business, Package, Program
 from app.schemas.catalog import BusinessOut, I18nText, PackageItemOut, PackageOut, ProgramOut
 
 MARKET_LANG = {"greater_china": "zh-CN", "southeast_asia": "en"}
+MEDIA_URL = "/media/"  # database/image 를 보여 주는 주소 (app/main.py)
+
+
+def media_url(name: str) -> str:
+    return MEDIA_URL + name
 
 
 def _text(obj, field: str) -> I18nText:
@@ -35,5 +40,6 @@ def package_out(pkg: Package) -> PackageOut:
     return PackageOut(
         id=pkg.id, theme=pkg.theme, market=pkg.market, default_lang=MARKET_LANG.get(pkg.market, "en"),
         days=pkg.days, title=_text(pkg, "title"), summary=_text(pkg, "summary"),
-        total_price_krw=sum(i.program.price_krw for i in items), is_demo=pkg.is_demo, items=items,
+        total_price_krw=sum(i.program.price_krw for i in items), is_demo=pkg.is_demo,
+        images=[media_url(n) for n in (pkg.images or "").split(",") if n], items=items,
     )

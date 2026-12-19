@@ -470,3 +470,24 @@ body[data-audience="partner"] .site-foot { display: none; }
 .rec-day.rest { border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
 .rest-note { margin: 0; color: var(--muted); font-size: 13px; }
 .surgery-hint { margin-bottom: 14px; }
+
+/* ---------- 패키지 이미지 (database/image → /media) ---------- */
+.card-img, .gallery-img, .rec-img { position: relative; overflow: hidden; background: #e7ebe4; }
+.card-img img, .gallery-img img, .rec-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.img-tag {
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(23, 55, 47, .72); color: #fff; font-size: 11px; line-height: 1.6;
+}
+/* 카드: 위쪽 테두리 색 바로 아래에 꽉 차게 */
+.pkg-card .card-img { margin: -20px -20px 6px; aspect-ratio: 16 / 10; border-radius: 14px 14px 0 0; }
+.pkg-card:hover .card-img img { transform: scale(1.03); }
+.card-img img { transition: transform .3s; }
+/* 상세: 두 장이면 나란히, 휴대폰에서는 위아래 */
+.pkg-gallery { display: grid; gap: 12px; margin: 4px 0 8px; }
+.pkg-gallery.n2 { grid-template-columns: 1fr 1fr; }
+.pkg-gallery.n1 { grid-template-columns: minmax(0, 640px); }
+.gallery-img { aspect-ratio: 4 / 3; border-radius: 18px; }
+@media (max-width: 640px) { .pkg-gallery.n2 { grid-template-columns: 1fr; } }
+/* AI 추천 결과: 오른쪽에 이미지 + 지도 */
+.rec-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.rec-img { aspect-ratio: 16 / 10; border-radius: 14px; }

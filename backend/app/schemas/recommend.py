@@ -42,6 +42,7 @@ class RecResult(BaseModel):
     max_walk_min: int
     anchor_business_id: str | None = None
     items: list[RecItem]
+    images: list[str] = []  # 미리 만든 패키지는 그 패키지 이미지, 맞춤·수술 일정은 세부 항목 대표 이미지
     reason: str
     reason_source: str  # ai / template
 

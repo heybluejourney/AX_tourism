@@ -130,6 +130,14 @@ async function api(path) {
 
 // ---------- 공통 조각 ----------
 
+// 패키지 이미지 (database/image → /media/...). 모두 Gemini로 만든 시연용 이미지라 작은 표시를 붙인다.
+function photo(src, lang, alt, cls = "card-img") {
+  if (!src) return null;
+  return el("div", { class: cls },
+    el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" }),
+    el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+}
+
 function packageCard(pkg, lang, { lockLang = false } = {}) {
   // lockLang: 홈처럼 카드가 자기 언어(중화권=간체, 동남아=영문)로 고정될 때
   const cardLang = lockLang ? pkg.default_lang : lang;
@@ -141,6 +149,7 @@ function packageCard(pkg, lang, { lockLang = false } = {}) {
   return el(
     "a",
     { class: `card pkg-card theme-${pkg.theme}`, href: `#package/${pkg.id}`, lang: cardLang, onclick: (e) => { e.preventDefault(); go(); } },
+    photo((pkg.images || [])[0], cardLang, pick(pkg.title, cardLang)),
     el("div", { class: "card-top" },
       el("span", { class: `badge theme-badge theme-${pkg.theme}`, text: t(cardLang, `theme_${pkg.theme}`) }),
       el("span", { class: "badge muted", text: t(cardLang, "days", { n: pkg.days }) }),
@@ -288,6 +297,10 @@ async function renderPackageDetail(lang, id) {
     ),
     el("h1", { text: pick(pkg.title, lang) }),
     el("p", { class: "desc", text: pick(pkg.summary, lang) }),
+    (pkg.images || []).length
+      ? el("div", { class: `pkg-gallery n${pkg.images.length}` },
+        pkg.images.map((src) => photo(src, lang, pick(pkg.title, lang), "gallery-img")))
+      : null,
     el("h2", { text: t(lang, "schedule") }),
     el("div", { class: "schedule" },
       scheduleSegments(pkg.items, pkg.days).map((seg) => seg.rest ? restDay(seg, lang) :

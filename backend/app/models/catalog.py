@@ -67,6 +67,8 @@ class Package(Base):
     summary_zh: Mapped[str] = mapped_column(Text)
     summary_en: Mapped[str] = mapped_column(Text)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
+    # database/image 의 파일 이름들 (쉼표로 구분, 첫 장이 대표 이미지)
+    images: Mapped[str] = mapped_column(Text, default="")
 
     items: Mapped[list["PackageItem"]] = relationship(
         back_populates="package", order_by="(PackageItem.day, PackageItem.position)",

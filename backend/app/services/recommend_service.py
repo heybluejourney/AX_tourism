@@ -11,14 +11,14 @@
 from sqlalchemy.orm import Session
 
 from app.common.geo import distance_m, walk_min
-from app.common.taxonomy import DEFAULT_RECOVERY_DAYS, OPT_IN_SUBS, SUB_THEME
+from app.common.taxonomy import DEFAULT_RECOVERY_DAYS, OPT_IN_SUBS, SUB_IMAGE, SUB_THEME
 from app.core.config import get_settings
 from app.models.catalog import Business
 from app.repositories import catalog_repository as repo
 from app.schemas.catalog import I18nText
 from app.schemas.recommend import COMPANIONS, PURPOSES, RecItem, RecommendIn, RecommendOut, RecResult
 from app.services import checks
-from app.services.catalog_service import package_out, program_out
+from app.services.catalog_service import media_url, package_out, program_out
 from app.services.generators import AIError, get_generator
 
 THEMES = ("medical", "beauty", "healing", "wellness")
@@ -75,6 +75,16 @@ def _is_surgery(prog) -> bool:
     return prog.sub == "surgery" and not prog.step
 
 
+def _sub_images(items: list[RecItem], limit: int = 2) -> list[str]:
+    """맞춤 패키지·수술 일정 이미지: 일정에 나오는 세부 항목 순서대로 대표 이미지 (중복 없이)."""
+    out = []
+    for i in items:
+        name = SUB_IMAGE.get(i.program.sub)
+        if name and media_url(name) not in out:
+            out.append(media_url(name))
+    return out[:limit]
+
+
 # ---------- 점수 ----------
 
 def _theme_score(theme: str, req: RecommendIn, interests: set[str]) -> float:
@@ -118,7 +128,7 @@ def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResu
         results.append(RecResult(kind="curated", id=out.id, theme=out.theme, market=out.market, title=out.title,
                                  days=out.days, total_price_krw=out.total_price_krw,
                                  max_walk_min=max([i.walk_min_from_prev or 0 for i in items] or [0]),
-                                 items=items, reason="", reason_source="template"))
+                                 items=items, images=out.images, reason="", reason_source="template"))
     return results
 
 
@@ -241,7 +251,8 @@ def _custom(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResul
         results.append(RecResult(kind="custom", id=f"custom-{anchor.id}-" + "-".join(sorted(ids))[:60],
                                  theme=anchor.category, title=title, days=len(days), total_price_krw=total,
                                  max_walk_min=max([i.walk_min_from_prev or 0 for i in items] or [0]),
-                                 anchor_business_id=anchor.id, items=items, reason="", reason_source="template"))
+                                 anchor_business_id=anchor.id, items=items, images=_sub_images(items),
+                                 reason="", reason_source="template"))
     return results
 
 
@@ -315,7 +326,7 @@ def _surgery(db: Session, req: RecommendIn, interests: set[str], exclude: set[st
                          en=f"{op.name_en} & Recovery, {stay} Days")
         results.append(RecResult(kind="custom", id=f"surgery-{op.id}", theme="medical", title=title, days=stay,
                                  total_price_krw=total, max_walk_min=0, anchor_business_id=clinic.id,
-                                 items=items, reason="", reason_source="template"))
+                                 items=items, images=_sub_images(items), reason="", reason_source="template"))
     return results
 
 

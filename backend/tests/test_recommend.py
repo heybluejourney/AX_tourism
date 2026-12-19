@@ -167,3 +167,15 @@ def test_surgery_hint_when_other_results_only():
         r = _post(c, interests=["medical"], subs=["procedure", "surgery"], purpose="beauty", budget_krw=1_000_000, days=3)
     assert r["results"] and not any(_is_surgery(i) for x in r["results"] for i in x["items"])
     assert r["surgery_hint"]["min_days"] >= 9 and r["surgery_hint"]["min_budget_krw"] > 1_000_000
+
+
+def test_every_result_has_an_image():
+    with _client() as c:
+        for body in ({"interests": ["healing"], "budget_krw": 300000, "days": 2},
+                     {"interests": ["wellness"], "subs": ["bodytherapy"], "budget_krw": 300000, "days": 2},
+                     {"interests": [], "subs": ["surgery"], "budget_krw": 5_000_000, "days": 12}):
+            r = _post(c, **body)
+            assert r["results"]
+            for x in r["results"]:
+                assert x["images"] and all(u.startswith("/media/") for u in x["images"])
+                assert c.get(x["images"][0]).status_code == 200
