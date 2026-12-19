@@ -24,6 +24,7 @@ class BusinessOut(BaseModel):
     name: I18nText
     description: I18nText
     is_demo: bool
+    is_new: bool = False
     programs: list[ProgramOut]
 
 

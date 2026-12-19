@@ -52,6 +52,7 @@ const I18N = {
     not_found: "找不到该内容。",
     load_error: "数据加载失败，请稍后重试。",
     area: "地区",
+    new_partner: "新入驻（演示）",
   },
   en: {
     brand: "Jeju Wellness",
@@ -100,6 +101,7 @@ const I18N = {
     not_found: "We couldn't find that page.",
     load_error: "Couldn't load data. Please try again later.",
     area: "Area",
+    new_partner: "New partner (demo)",
   },
   ko: {
     brand: "제주 웰니스 업체 입점",

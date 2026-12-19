@@ -3,7 +3,7 @@
  *   #home              S01 홈
  *   #packages          2번 탭 업체·패키지
  *   #recommend         3번 탭 AI 추천 (5단계에서 채움)
- *   #partner           4번 탭 업체 입점 (한국어 고정, 4단계에서 채움)
+ *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
  */
@@ -11,7 +11,7 @@ const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
   packages: { tab: "packages", audience: "visitor", render: renderPackagesTab },
   recommend: { tab: "recommend", audience: "visitor", render: renderRecommend },
-  partner: { tab: "partner", audience: "partner", render: renderPlaceholder("partner_title", "partner_desc") },
+  partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
 };
@@ -113,6 +113,7 @@ function businessCard(biz, lang) {
     { class: "card biz-card", href: `#business/${biz.id}` },
     el("div", { class: "card-top" },
       el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
+      biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
       biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
       el("span", { class: "badge muted", text: areaName(biz.area, lang) }),
     ),
@@ -192,12 +193,15 @@ function hero(lang, eyebrowKey, titleKey, descKey, img) {
 
 // 2번 탭: 업체 목록(분류 필터) + 패키지 목록 (고른 언어)
 async function renderPackagesTab(lang) {
+  // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
+  delete cache["/api/businesses"];
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
   const list = el("div", { class: "grid grid-3" });
   const chips = el("div", { class: "chips", role: "group" });
 
   const draw = () => {
-    const sorted = [...businesses].sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
+    // 신규 입점 업체를 먼저, 그다음 의료·뷰티·힐링·웰니스 순
+    const sorted = [...businesses].sort((a, b) => (b.is_new - a.is_new) || (CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)));
     const shown = bizFilter === "all" ? sorted : sorted.filter((b) => b.category === bizFilter);
     list.replaceChildren(...shown.map((b) => businessCard(b, lang)));
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === bizFilter)));
@@ -279,6 +283,7 @@ async function renderPackageDetail(lang, id) {
 async function renderBusinessDetail(lang, id) {
   let biz;
   try {
+    delete cache[`/api/businesses/${encodeURIComponent(id)}`];
     biz = await api(`/api/businesses/${encodeURIComponent(id)}`);
   } catch {
     return [backLink(lang), message(t(lang, "not_found"))];
@@ -289,6 +294,7 @@ async function renderBusinessDetail(lang, id) {
     backLink(lang),
     el("div", { class: "card-top" },
       el("span", { class: `badge theme-badge theme-${biz.category}`, text: t(lang, `cat_${biz.category}`) }),
+      biz.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
       biz.tier ? el("span", { class: `badge tier tier-${biz.tier}`, text: t(lang, `tier_${biz.tier}`) }) : null,
       el("span", { class: "badge muted", text: `${t(lang, "area")} · ${areaName(biz.area, lang)}` }),
     ),

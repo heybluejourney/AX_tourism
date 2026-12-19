@@ -10,6 +10,7 @@ from sqlalchemy import String, select
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.database import SEED_DIR, Base, SessionLocal, engine
+import app.models  # noqa: F401  (모든 테이블 등록)
 from app.models.catalog import Business, Package, PackageItem, Program
 
 
@@ -38,7 +39,9 @@ def _load(name: str) -> dict:
 
 def reset_and_seed() -> tuple[int, int]:
     """테이블을 지우고 seed 파일 내용으로 다시 채운다. (업체 수, 패키지 수)를 돌려준다."""
-    Base.metadata.drop_all(engine)
+    # 카탈로그 테이블만 다시 만든다. 입점 신청(applications·contents)은 지우지 않는다.
+    catalog_tables = [Base.metadata.tables[n] for n in ("package_items", "packages", "programs", "businesses", "seed_info")]
+    Base.metadata.drop_all(engine, tables=catalog_tables)
     Base.metadata.create_all(engine)
 
     businesses = _load("businesses.json")["businesses"]
@@ -73,6 +76,11 @@ def reset_and_seed() -> tuple[int, int]:
             ))
         db.add(SeedInfo(key="seed_hash", value=_seed_hash()))
         db.commit()
+
+        # 4번 탭에서 이미 승인된 입점 업체를 2번 탭에 다시 올린다.
+        from app.services.onboarding_service import republish_all
+
+        republish_all(db)
     return len(businesses), len(packages)
 
 

@@ -20,6 +20,8 @@ class Business(Base):
     description_zh: Mapped[str] = mapped_column(Text)
     description_en: Mapped[str] = mapped_column(Text)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
+    # 4번 탭에서 입점 승인된 업체 (2번 탭에 "신규 입점(시연)"으로 표시)
+    is_new: Mapped[bool] = mapped_column(Boolean, default=False)
 
     programs: Mapped[list["Program"]] = relationship(
         back_populates="business", order_by="Program.id", cascade="all, delete-orphan"

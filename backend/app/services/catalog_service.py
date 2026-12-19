@@ -16,7 +16,7 @@ def program_out(p: Program) -> ProgramOut:
 def business_out(b: Business) -> BusinessOut:
     return BusinessOut(
         id=b.id, category=b.category, subtype=b.subtype, tier=b.tier, area=b.area,
-        name=_text(b, "name"), description=_text(b, "description"), is_demo=b.is_demo,
+        name=_text(b, "name"), description=_text(b, "description"), is_demo=b.is_demo, is_new=b.is_new,
         programs=[program_out(p) for p in b.programs],
     )
 
