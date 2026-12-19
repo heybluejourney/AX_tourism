@@ -459,8 +459,7 @@ function recCard(x, lang) {
         el("div", { class: "actions" },
           x.kind === "curated"
             ? el("a", { class: "btn-ghost", href: `#package/${x.id}`, text: T("rec_view_detail") })
-            : el("a", { class: "btn-ghost", href: `#business/${x.anchor_business_id}`, text: T("rec_view_anchor") }),
-          tripBookButton(x, lang, x.kind === "curated" ? "package" : "course")), // [시안 F-12] 예약 요청 (시연)
+            : el("a", { class: "btn-ghost", href: `#business/${x.anchor_business_id}`, text: T("rec_view_anchor") })),
       ),
       // 오른쪽: 대표 이미지 + 지도
       el("div", { class: "rec-side" },
