@@ -16,10 +16,6 @@ class RecommendIn(BaseModel):
     budget_krw: int = Field(default=300000, ge=0)
     days: int = Field(default=2, ge=1, le=30)
     companion: str = "solo"
-    # slow: 맞춤 패키지 하루 일정을 줄인다 (무드 체크에서 많이 지친 사람). normal: 기존대로
-    pace: str = "normal"
-    # 무드 체크 캐릭터 (sumbi·camellia·gyul·halla·dol). AI가 추천 이유를 그 캐릭터에 어울리게 쓴다
-    persona: str = ""
     lang: str = "zh-CN"  # zh-CN / en / ko (ko 는 입점 업체가 방문객 화면을 한국어로 볼 때)
 
 

@@ -179,14 +179,3 @@ def test_every_result_has_an_image():
             for x in r["results"]:
                 assert x["images"] and all(u.startswith("/media/") for u in x["images"])
                 assert c.get(x["images"][0]).status_code == 200
-
-
-def test_slow_pace_keeps_one_item_per_day():
-    with _client() as c:
-        r = _post(c, interests=["wellness"], subs=["meditation", "bodytherapy"], purpose="rest",
-                  budget_krw=300000, days=3, pace="slow", persona="sumbi")
-    customs = [x for x in r["results"] if x["kind"] == "custom"]
-    assert customs
-    for x in customs:
-        days = [i["day"] for i in x["items"]]
-        assert len(days) == len(set(days))  # 하루 한 개

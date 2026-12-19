@@ -2,18 +2,17 @@
  * 1분 여행 무드 체크 (방문객 화면, 한국어·간체·영문)
  *   홈에 처음 들어오면 팝업으로 바로 시작 (이번 방문에 한 번, 건너뛰기 가능). 건너뛰면 홈 맨 위 배너로 나중에 할 수 있다.
  *   #mood            질문 5개 (색 → 장면 → 마음 날씨 → 몸 배터리 → 속도·동행)
- *   #mood/result     결과: 지금 나의 상태(게이지 3개) + 캐릭터 + 회복 코스
- *   #mood/<캐릭터>    공유 링크로 들어온 화면 (게이지 없이 캐릭터와 코스만)
+ *   #mood/result     결과: 지금 나의 마음 + 상태(게이지 3개) + 캐릭터 + 3일 흐름
+ *   #mood/<캐릭터>    공유 링크로 들어온 화면 (게이지 없이 캐릭터와 3일 흐름만)
+ *   결과를 보면 2번 탭(업체·패키지)이 그 캐릭터에 맞춰 바뀐다 (renderCharPackages). "전체 보기"로 원래 목록.
  *
  * 지킬 것
  * - 진단이 아니라 여행 취향을 고르는 재미용 테스트. 증상·병명·약·임신 여부는 묻지 않는다.
- * - 답변은 저장하지 않고 이 화면(브라우저 메모리)에서만 계산한다. 서버에는 관심사·세부 항목·목적·동행·속도만 보낸다.
- * - 결과로 시술·수술 같은 의료 프로그램을 추천하지 않는다 (의료는 AI 추천 탭에서 직접 고를 때만).
- * 캐릭터와 코스는 아래 규칙(점수표)으로 정하고, AI는 추천 이유를 캐릭터에 어울리게 쓴다.
+ * - 답변은 저장하지 않고 이 화면(브라우저 메모리)에서만 계산한다. 서버에 보내지 않는다 (새로고침하면 사라짐).
+ * - 캐릭터 맞춤 목록에 시술·수술 같은 의료 업체는 넣지 않는다.
+ * - AI 추천(3번 탭)과는 따로 움직인다. 캐릭터와 업체 고르기는 아래 규칙(점수표·하루 테마)으로만 한다.
  */
 const MOOD_STEPS = 5;
-const MOOD_DAYS = 3;          // 결과 코스 기본 일수
-const MOOD_BUDGET = 300000;   // 결과 코스 기본 1인 예산
 
 // 색마다 그 색이 담긴 제주 사진 (database/image/color-*.jpg). 사진이 없으면 단색 동그라미로 보인다.
 const MOOD_COLORS = [
@@ -41,18 +40,34 @@ const MOOD_WEATHER = [
   { id: "sunny", icon: "☀️" }, { id: "cloudy", icon: "☁️" }, { id: "rainy", icon: "🌧️" }, { id: "windy", icon: "🍃" },
 ];
 
-// 캐릭터: 추천 조건(params)과 점수표. 이미지(char-*.jpg)가 database/image 에 없으면 상징 그림으로 보여 준다.
+// 캐릭터: 색·상징 그림·이미지(char-*.jpg, 없으면 상징 그림)와 3일 흐름.
+// days: 하루 테마마다 업체 종류(subtype). 2번 탭 캐릭터 맞춤 목록이 이 순서대로 업체를 보여 준다.
 const MOOD_CHARS = {
-  sumbi: { color: "#2f6f8f", emblem: "🌊", img: "/media/char-sumbi.jpg",
-    params: { interests: ["wellness"], subs: ["meditation", "bodytherapy"], purpose: "rest", pace: "slow" } },
-  camellia: { color: "#c0393f", emblem: "🌺", img: "/media/char-camellia.jpg",
-    params: { interests: ["beauty"], subs: [], purpose: "beauty", pace: "normal" } },
-  gyul: { color: "#e8892f", emblem: "🍊", img: "/media/char-gyul.jpg",
-    params: { interests: ["healing"], subs: [], purpose: "rest", pace: "normal" } },
-  halla: { color: "#3f7a52", emblem: "🍃", img: "/media/char-halla.jpg",
-    params: { interests: ["wellness"], subs: ["yoga", "fitness"], purpose: "health", pace: "normal" } },
-  dol: { color: "#5d625e", emblem: "🪨", img: "/media/char-dol.jpg",
-    params: { interests: ["wellness"], subs: ["meditation", "fitness"], purpose: "health", pace: "slow" } },
+  sumbi: { color: "#2f6f8f", emblem: "🌊", img: "/media/char-sumbi.jpg", days: [
+    { ko: "쉬기", zh: "休息", en: "Rest", hint_ko: "족욕·다도", hint_zh: "足浴·茶道", hint_en: "foot baths & tea", kinds: ["foot_bath", "tea_house"] },
+    { ko: "풀기", zh: "放松", en: "Release", hint_ko: "스파·마사지·찜질", hint_zh: "水疗·按摩·汗蒸", hint_en: "spa, massage & sauna", kinds: ["spa", "massage", "aroma_therapy", "jjimjilbang"] },
+    { ko: "숨 고르기", zh: "调整呼吸", en: "Breathe", hint_ko: "명상·사운드배스", hint_zh: "冥想·颂钵", hint_en: "meditation & sound bath", kinds: ["meditation", "sound_bath"] },
+  ] },
+  camellia: { color: "#c0393f", emblem: "🌺", img: "/media/char-camellia.jpg", days: [
+    { ko: "피부", zh: "肌肤", en: "Skin", hint_ko: "에스테틱·두피 관리", hint_zh: "美容护理·头皮护理", hint_en: "esthetics & scalp care", kinds: ["esthetic", "scalp_care"] },
+    { ko: "손발", zh: "手足", en: "Hands & feet", hint_ko: "네일·페디큐어", hint_zh: "美甲·足部护理", hint_en: "nails & pedicure", kinds: ["manicure", "pedicure"] },
+    { ko: "나만의 색", zh: "专属色彩", en: "Your colors", hint_ko: "퍼스널컬러·메이크업·헤어", hint_zh: "个人色彩·彩妆·美发", hint_en: "personal color, makeup & hair", kinds: ["personal_color", "makeup_studio", "lash", "hair_salon", "cosmetics_store"] },
+  ] },
+  gyul: { color: "#e8892f", emblem: "🍊", img: "/media/char-gyul.jpg", days: [
+    { ko: "만들기", zh: "动手做", en: "Make", hint_ko: "공예 클래스", hint_zh: "手工课", hint_en: "craft classes", kinds: ["glass_craft", "candle_craft", "pottery", "woodwork", "natural_dyeing", "stone_craft", "flower_tea_class"] },
+    { ko: "맛보기", zh: "尝一尝", en: "Taste", hint_ko: "쿠킹 클래스", hint_zh: "烹饪课", hint_en: "cooking classes", kinds: ["cooking_class"] },
+    { ko: "가져가기", zh: "带回家", en: "Take home", hint_ko: "베이킹·오메기떡", hint_zh: "烘焙·奥美基糕", hint_en: "baking & rice cakes", kinds: ["baking_class", "rice_cake_class"] },
+  ] },
+  halla: { color: "#3f7a52", emblem: "🍃", img: "/media/char-halla.jpg", days: [
+    { ko: "깨우기", zh: "唤醒", en: "Wake up", hint_ko: "요가", hint_zh: "瑜伽", hint_en: "yoga", kinds: ["yoga"] },
+    { ko: "움직이기", zh: "动起来", en: "Move", hint_ko: "필라테스·PT", hint_zh: "普拉提·私教", hint_en: "Pilates & PT", kinds: ["pilates", "personal_training"] },
+    { ko: "정리하기", zh: "整理", en: "Cool down", hint_ko: "아쿠아·스트레칭·식단", hint_zh: "水中健身·拉伸·饮食", hint_en: "aqua, stretching & diet", kinds: ["aqua_fitness", "stretching_studio", "health_care", "nutrition_coaching"] },
+  ] },
+  dol: { color: "#5d625e", emblem: "🪨", img: "/media/char-dol.jpg", days: [
+    { ko: "데우기", zh: "暖身", en: "Warm up", hint_ko: "한방차·족욕·찜질", hint_zh: "韩方茶·足浴·汗蒸", hint_en: "herbal tea, foot baths & sauna", kinds: ["tea_house", "foot_bath", "jjimjilbang"] },
+    { ko: "바로 세우기", zh: "调整体态", en: "Realign", hint_ko: "자세 관리·스트레칭", hint_zh: "体态管理·拉伸", hint_en: "posture care & stretching", kinds: ["health_care", "stretching_studio"] },
+    { ko: "가라앉히기", zh: "静下来", en: "Settle", hint_ko: "명상·사운드배스", hint_zh: "冥想·颂钵", hint_en: "meditation & sound bath", kinds: ["meditation", "sound_bath"] },
+  ] },
 };
 const MOOD_CHAR_ORDER = ["sumbi", "dol", "camellia", "gyul", "halla"]; // 점수가 같을 때 앞쪽
 
@@ -68,6 +83,20 @@ const MOOD_POINTS = {
 
 const MOOD_TEXT = {
   ko: {
+    my_mind: "지금 나의 마음",
+    flow: "{name}의 3일 흐름",
+    see_partners: "나에게 맞는 업체·패키지 보기",
+    pk_title: "{name}에게 맞춘 업체·패키지",
+    pk_desc: "무드 체크 결과에 맞춰 3일 흐름대로 골랐어요. 하루 테마마다 업체를 둘러보세요.",
+    pk_packages: "나에게 맞는 패키지",
+    pk_no_pkg: "딱 맞는 패키지는 아직 없어요. 아래 하루 테마별 업체를 둘러보세요.",
+    pk_show_all: "전체 업체·패키지 보기",
+    pk_back_char: "{name} 맞춤 보기",
+    mind_sumbi: "지금은 채우기보다 비우는 여행이 필요해요.",
+    mind_camellia: "오늘은 나를 가장 먼저 챙기는 날이에요.",
+    mind_gyul: "새로운 걸 손으로 만들면 기분이 바뀌어요.",
+    mind_halla: "땀 한 번이면 머리가 맑아져요.",
+    mind_dol: "애써 온 몸에 따뜻한 쉼을 주세요.",
     skip: "건너뛰기",
     popup_intro: "1분이면 나에게 맞는 제주 캐릭터와 회복 코스를 찾아 드려요.",
     title: "1분 여행 무드 체크",
@@ -90,21 +119,33 @@ const MOOD_TEXT = {
     my_char: "나의 여행 캐릭터", my_state: "지금 나의 상태",
     g_energy: "에너지", g_calm: "마음 여유", g_novelty: "새로움 욕구",
     lv_low: "낮음", lv_mid: "보통", lv_high: "높음",
-    course: "{name} 회복 코스",
-    course_note: "3일·1인 30만 원 기준으로 골랐어요. 조건을 바꾸려면 AI 추천에서 바꿔 보세요.",
-    retry: "다시 하기", tweak: "AI 추천에서 조건 바꾸기", copy: "결과 링크 복사", copied: "복사했어요",
+    retry: "다시 하기", copy: "결과 링크 복사", copied: "복사했어요",
     shared: "친구가 공유한 캐릭터예요.", try_it: "나도 해 보기",
     disclaimer: "여행 무드 체크는 여행 취향을 고르기 위한 재미용 테스트이며, 의료적 판단이 아닙니다. 답변은 저장하지 않고 이 화면에서만 계산해요.",
     name_sumbi: "숨비 해녀", name_camellia: "동백", name_gyul: "감귤", name_halla: "한라 바람", name_dol: "돌하르방",
     tag_sumbi: "깊게 쉬고, 다시 숨 고르기", tag_camellia: "나를 가꾸며 피어나기", tag_gyul: "새로운 경험으로 기분 전환",
     tag_halla: "몸을 움직여 개운하게", tag_dol: "묵묵히 버틴 몸, 차분히 돌보기",
-    desc_sumbi: "해녀가 물 위로 올라와 길게 내쉬는 숨, 숨비소리처럼 지금은 천천히 숨을 고를 때예요. 명상·족욕·바디테라피로 하루 한두 가지만 느리게 채웠어요.",
-    desc_camellia: "한겨울에도 붉게 피는 제주 동백처럼, 나를 위한 시간이 필요해요. 에스테틱·네일·퍼스널컬러로 나를 가꾸는 일정을 골랐어요.",
-    desc_gyul: "상큼한 제주 감귤처럼 새로운 경험이 기운을 줄 거예요. 강사와 함께하는 공예·쿠킹 클래스로 손으로 만드는 즐거움을 채웠어요.",
-    desc_halla: "한라산을 넘어오는 바람처럼 몸을 움직이면 머리도 맑아져요. 요가·필라테스·아쿠아 피트니스로 활기찬 일정을 짰어요.",
-    desc_dol: "제주를 오래 지켜 온 돌하르방처럼 그동안 많이 버텨 왔어요. 한방차·자세 관리·스트레칭으로 몸을 차분히 돌보는 일정을 골랐어요. 건강검진·한방 진료는 원하면 AI 추천에서 직접 추가할 수 있어요.",
+    desc_sumbi: "해녀가 물 위로 올라와 길게 내쉬는 숨, 숨비소리처럼 지금은 천천히 숨을 고를 때예요. 쉬기 → 풀기 → 숨 고르기 순서로, 하루 한 가지씩 느리게 채워 보세요.",
+    desc_camellia: "한겨울에도 붉게 피는 제주 동백처럼, 나를 위한 시간이 필요해요. 피부 → 손발 → 나만의 색 순서로 나를 가꿔 보세요.",
+    desc_gyul: "상큼한 제주 감귤처럼 새로운 경험이 기운을 줄 거예요. 만들기 → 맛보기 → 가져가기 순서로 강사와 함께 손으로 만들어 보세요.",
+    desc_halla: "한라산을 넘어오는 바람처럼 몸을 움직이면 머리도 맑아져요. 깨우기 → 움직이기 → 정리하기 순서로 활기차게 움직여 보세요.",
+    desc_dol: "제주를 오래 지켜 온 돌하르방처럼 그동안 많이 버텨 왔어요. 데우기 → 바로 세우기 → 가라앉히기 순서로, 강한 운동 없이 하루 한 가지씩 차분히 돌봐 주세요.",
   },
   "zh-CN": {
+    my_mind: "我现在的心情",
+    flow: "{name}的3天节奏",
+    see_partners: "查看适合我的商家与套餐",
+    pk_title: "为{name}挑选的商家与套餐",
+    pk_desc: "根据心情测试结果，按3天的节奏为你挑选。看看每天主题下的商家吧。",
+    pk_packages: "适合你的套餐",
+    pk_no_pkg: "暂时没有完全匹配的套餐，请看看下面按每日主题挑选的商家。",
+    pk_show_all: "查看全部商家与套餐",
+    pk_back_char: "查看{name}专属推荐",
+    mind_sumbi: "现在你需要的是放空，而不是填满的旅行。",
+    mind_camellia: "今天是把自己放在第一位的日子。",
+    mind_gyul: "亲手做点新东西，心情就会焕然一新。",
+    mind_halla: "出一身汗，头脑就会清爽起来。",
+    mind_dol: "给一直努力的身体一份温暖的休息。",
     skip: "跳过",
     popup_intro: "只需1分钟，为你找到适合的济州角色与放松路线。",
     title: "1分钟旅行心情测试",
@@ -127,21 +168,33 @@ const MOOD_TEXT = {
     my_char: "我的旅行角色", my_state: "我现在的状态",
     g_energy: "精力", g_calm: "内心余裕", g_novelty: "想要新鲜感",
     lv_low: "低", lv_mid: "中", lv_high: "高",
-    course: "{name}的放松路线",
-    course_note: "按3天、每人30万韩元挑选。想更改条件，请到AI推荐中调整。",
-    retry: "重新测试", tweak: "在AI推荐中调整条件", copy: "复制结果链接", copied: "已复制",
+    retry: "重新测试", copy: "复制结果链接", copied: "已复制",
     shared: "这是朋友分享的角色。", try_it: "我也来测一测",
     disclaimer: "旅行心情测试只是帮助选择旅行偏好的趣味测试，并非医疗判断。答案不会被保存，只在此页面中计算。",
     name_sumbi: "深呼吸海女", name_camellia: "山茶花", name_gyul: "小柑橘", name_halla: "汉拿山之风", name_dol: "石头爷爷",
     tag_sumbi: "深深休息，重新调整呼吸", tag_camellia: "好好照顾自己，静静绽放", tag_gyul: "用新鲜体验转换心情",
     tag_halla: "动起来，焕然一新", tag_dol: "默默坚持的身体，好好照顾",
-    desc_sumbi: "就像海女浮出水面时长长的呼气声，现在是慢慢调整呼吸的时候。我们用冥想、足浴和身体理疗，每天只安排一两项，慢慢来。",
-    desc_camellia: "像在寒冬里也红艳绽放的济州山茶花一样，你需要一段属于自己的时间。我们挑选了美容护理、美甲和个人色彩等呵护自己的行程。",
-    desc_gyul: "像清爽的济州柑橘一样，新鲜的体验会带给你活力。我们安排了跟随讲师的手工与烹饪课程，享受亲手制作的乐趣。",
-    desc_halla: "就像越过汉拿山的风，动一动身体，头脑也会清爽起来。我们用瑜伽、普拉提和水中健身安排了充满活力的行程。",
-    desc_dol: "就像长久守护济州的石头爷爷，你已经坚持了很久。我们挑选了韩方茶、体态管理和拉伸，温和地照顾身体。如需体检或韩医诊疗，可在AI推荐中自行添加。",
+    desc_sumbi: "就像海女浮出水面时长长的呼气声，现在是慢慢调整呼吸的时候。按照休息 → 放松 → 调整呼吸的顺序，每天只安排一项，慢慢来。",
+    desc_camellia: "像在寒冬里也红艳绽放的济州山茶花一样，你需要一段属于自己的时间。按照肌肤 → 手足 → 专属色彩的顺序好好呵护自己。",
+    desc_gyul: "像清爽的济州柑橘一样，新鲜的体验会带给你活力。按照动手做 → 尝一尝 → 带回家的顺序，跟着讲师亲手制作。",
+    desc_halla: "就像越过汉拿山的风，动一动身体，头脑也会清爽起来。按照唤醒 → 动起来 → 整理的顺序，活力满满地动起来。",
+    desc_dol: "就像长久守护济州的石头爷爷，你已经坚持了很久。按照暖身 → 调整体态 → 静下来的顺序，不做剧烈运动，每天一项，温和地照顾自己。",
   },
   en: {
+    my_mind: "How my heart feels",
+    flow: "{name}'s 3-day flow",
+    see_partners: "See partners & packages for me",
+    pk_title: "Partners & packages picked for {name}",
+    pk_desc: "Picked from your mood check, following a 3-day flow. Browse partners for each day's theme.",
+    pk_packages: "Packages for you",
+    pk_no_pkg: "No exact package match yet. Browse partners by daily theme below.",
+    pk_show_all: "See all partners & packages",
+    pk_back_char: "Back to picks for {name}",
+    mind_sumbi: "Right now you need a trip that empties, not one that fills.",
+    mind_camellia: "Today is a day to put yourself first.",
+    mind_gyul: "Making something new with your hands will change your mood.",
+    mind_halla: "One good sweat and your head will clear.",
+    mind_dol: "Give your hard-working body some warm rest.",
     skip: "Skip",
     popup_intro: "In one minute, find your Jeju character and a recovery course.",
     title: "1-Minute Travel Mood Check",
@@ -164,9 +217,7 @@ const MOOD_TEXT = {
     my_char: "My travel character", my_state: "How I feel now",
     g_energy: "Energy", g_calm: "Peace of mind", g_novelty: "Craving for new",
     lv_low: "Low", lv_mid: "Medium", lv_high: "High",
-    course: "Recovery course for {name}",
-    course_note: "Picked for 3 days and ₩300,000 per person. Change the conditions in AI Picks.",
-    retry: "Retake", tweak: "Adjust in AI Picks", copy: "Copy result link", copied: "Copied",
+    retry: "Retake", copy: "Copy result link", copied: "Copied",
     shared: "A friend shared this character.", try_it: "Try it yourself",
     disclaimer: "The mood check is a fun quiz to match your travel taste, not a medical assessment. Your answers aren't saved; they're only used on this screen.",
     name_sumbi: "Sumbi the Haenyeo", name_camellia: "Dongbaek the Camellia", name_gyul: "Gyul the Tangerine",
@@ -174,11 +225,11 @@ const MOOD_TEXT = {
     tag_sumbi: "Rest deeply, catch your breath", tag_camellia: "Bloom by caring for yourself",
     tag_gyul: "Refresh with something new", tag_halla: "Move your body, feel refreshed",
     tag_dol: "Gently care for a body that's held on",
-    desc_sumbi: "Like the long breath a haenyeo lets out when she surfaces, now is the time to slow down. We kept it to one or two calm activities a day: meditation, foot baths and body therapy.",
-    desc_camellia: "Like Jeju's camellias that bloom red even in midwinter, you need some time for yourself. We picked esthetics, nails and personal color to help you feel your best.",
-    desc_gyul: "Like a zesty Jeju tangerine, something new will lift your mood. We filled your trip with instructor-led craft and cooking classes.",
-    desc_halla: "Like the wind sweeping over Hallasan, moving your body clears your mind. We planned an active trip with yoga, Pilates and aqua fitness.",
-    desc_dol: "Like the dol hareubang that has guarded Jeju for centuries, you've been holding on for a long time. We chose herbal tea, posture care and stretching to look after your body gently. You can add checkups or Korean medicine yourself in AI Picks.",
+    desc_sumbi: "Like the long breath a haenyeo lets out when she surfaces, now is the time to slow down. Rest, Release, then Breathe, one calm activity a day.",
+    desc_camellia: "Like Jeju's camellias that bloom red even in midwinter, you need some time for yourself. Skin, Hands & feet, then Your colors.",
+    desc_gyul: "Like a zesty Jeju tangerine, something new will lift your mood. Make, Taste, then Take home, all with instructors.",
+    desc_halla: "Like the wind sweeping over Hallasan, moving your body clears your mind. Wake up, Move, then Cool down.",
+    desc_dol: "Like the dol hareubang that has guarded Jeju for centuries, you've been holding on for a long time. Warm up, Realign, then Settle, one gentle step a day with no intense workouts.",
   },
 };
 
@@ -186,7 +237,6 @@ const MOOD_TEXT = {
 const MOOD_FRESH = { step: 1, color: null, scenes: [], weather: null, battery: 50, pace: null, companion: "solo", result: null };
 const moodState = { ...MOOD_FRESH };
 function moodReset() { Object.assign(moodState, { ...MOOD_FRESH, scenes: [] }); }
-const moodCourse = {}; // 캐릭터·언어별 추천 결과 (같은 화면을 다시 그릴 때 다시 부르지 않게)
 
 function mt(lang, key, vars) {
   let s = (MOOD_TEXT[lang] && MOOD_TEXT[lang][key]) || MOOD_TEXT.en[key] || "";
@@ -217,26 +267,6 @@ function moodCharacter(s) {
   else if (s.battery <= 60) add({ dol: 2 });
   else add({ halla: 2, gyul: 1 });
   return MOOD_CHAR_ORDER.reduce((best, k) => (score[k] > score[best] ? k : best), MOOD_CHAR_ORDER[0]);
-}
-
-function moodParams(charId, s) {
-  const p = MOOD_CHARS[charId].params;
-  return {
-    interests: p.interests, subs: p.subs, purpose: p.purpose, budget_krw: MOOD_BUDGET, days: MOOD_DAYS,
-    companion: (s && s.companion) || "solo",
-    pace: s && s.pace === "slow" ? "slow" : p.pace, persona: charId,
-  };
-}
-
-async function moodFetchCourse(charId, lang, s) {
-  const body = { ...moodParams(charId, s), lang };
-  const key = JSON.stringify(body);
-  if (!moodCourse[key]) {
-    moodCourse[key] = fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: key })
-      .then((r) => { if (!r.ok) throw new Error(`recommend ${r.status}`); return r.json(); });
-    moodCourse[key].catch(() => delete moodCourse[key]);
-  }
-  return moodCourse[key];
 }
 
 // ---------- 처음 들어올 때 팝업 ----------
@@ -421,28 +451,28 @@ function moodGauge(label, v, lang) {
     el("div", { class: "gauge-bar" }, el("span", { style: `width:${v}%` })));
 }
 
+// 하루 테마 이름 (언어별)
+function moodDayName(d, lang) { return d[lang === "zh-CN" ? "zh" : lang === "en" ? "en" : "ko"]; }
+function moodDayHint(d, lang) { return d[lang === "zh-CN" ? "hint_zh" : lang === "en" ? "hint_en" : "hint_ko"]; }
+
+// 3일 흐름 (1일차 쉬기 → 2일차 풀기 → 3일차 숨 고르기)
+function moodFlow(charId, lang) {
+  return el("ol", { class: "mood-flow", style: `--char:${MOOD_CHARS[charId].color}` },
+    MOOD_CHARS[charId].days.map((d, i) => el("li", {},
+      el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
+      el("strong", { text: moodDayName(d, lang) }),
+      el("small", { text: moodDayHint(d, lang) }))));
+}
+
 async function moodResult(lang, charId, gauges, shared) {
   const M = (k, v) => mt(lang, k, v);
   const c = MOOD_CHARS[charId];
   const name = M(`name_${charId}`);
-  let course;
-  try {
-    course = await moodFetchCourse(charId, lang, shared ? null : moodState);
-  } catch (e) {
-    console.error(e);
-    course = null;
-  }
   const copyBtn = el("button", { type: "button", class: "btn-ghost", text: M("copy") });
   copyBtn.addEventListener("click", async () => {
     const url = `${location.origin}${location.pathname}#mood/${charId}`;
     try { await navigator.clipboard.writeText(url); copyBtn.textContent = M("copied"); } catch { prompt(M("copy"), url); }
   });
-  const tweak = () => {
-    const p = moodParams(charId, shared ? null : moodState);
-    Object.assign(recState, { interests: new Set(p.interests), subs: new Set(p.subs), purpose: p.purpose,
-      companion: p.companion, pace: p.pace, days: MOOD_DAYS, budget: MOOD_BUDGET, result: null });
-    location.hash = "#recommend";
-  };
 
   return [
     shared ? el("div", { class: "card mood-shared" }, el("span", { text: M("shared") }),
@@ -453,6 +483,7 @@ async function moodResult(lang, charId, gauges, shared) {
         el("span", { class: "eyebrow", text: M("my_char") }),
         el("h1", { text: name }),
         el("p", { class: "char-tag", text: M(`tag_${charId}`) }),
+        el("blockquote", { class: "char-mind" }, el("span", { text: M("my_mind") }), el("strong", { text: M(`mind_${charId}`) })),
         el("p", { class: "desc", text: M(`desc_${charId}`) }),
         gauges ? el("div", { class: "gauges" },
           el("span", { class: "label", text: M("my_state") }),
@@ -460,16 +491,88 @@ async function moodResult(lang, charId, gauges, shared) {
           moodGauge(M("g_calm"), gauges.calm, lang),
           moodGauge(M("g_novelty"), gauges.novelty, lang)) : null,
         el("div", { class: "actions" },
-          el("button", { type: "button", class: "btn-ghost", text: M("tweak"), onclick: tweak }),
           shared ? null : copyBtn,
           shared ? null : el("a", { class: "btn-ghost", href: "#mood", text: M("retry"), onclick: moodReset })),
       ),
     ),
-    el("h2", { text: M("course", { name }) }),
-    el("p", { class: "desc", text: M("course_note") }),
-    ...(course && course.results.length
-      ? course.results.slice(0, 2).map((x) => recCard(x, lang))
-      : [message(t(lang, course ? "rec_none" : "load_error"))]),
+    el("h2", { text: M("flow", { name }) }),
+    moodFlow(charId, lang),
+    // 결과를 본 사람만 2번 탭이 캐릭터 맞춤으로 바뀐다 (공유 링크로 온 사람은 "나도 해 보기")
+    shared ? null : el("div", { class: "mood-cta" },
+      el("a", { class: "btn-accent", href: "#packages", text: M("see_partners"),
+        onclick: () => { moodState.showAll = false; } })),
+    el("p", { class: "note", text: M("disclaimer") }),
+  ];
+}
+
+// ---------- 2번 탭: 캐릭터 맞춤 업체·패키지 ----------
+
+// 지금 2번 탭에 적용할 캐릭터 (무드 체크를 끝낸 경우만, "전체 보기"를 누르면 꺼짐)
+function moodChar() {
+  return moodState.result && !moodState.showAll ? moodState.result.char : null;
+}
+
+// 전체 목록 위에 보이는 "캐릭터 맞춤 보기" 버튼 (무드 체크를 끝낸 뒤 전체 보기로 바꿨을 때)
+function moodBackChip(lang) {
+  if (!moodState.result || !moodState.showAll) return null;
+  const id = moodState.result.char;
+  return el("div", { class: "mood-back" },
+    el("span", { class: "mood-back-emblem", style: `background:${MOOD_CHARS[id].color}`, text: MOOD_CHARS[id].emblem }),
+    el("button", { type: "button", class: "btn-ghost", text: mt(lang, "pk_back_char", { name: mt(lang, `name_${id}`) }),
+      onclick: () => { moodState.showAll = false; render(); } }));
+}
+
+async function renderCharPackages(lang, charId) {
+  const M = (k, v) => mt(lang, k, v);
+  const c = MOOD_CHARS[charId];
+  const name = M(`name_${charId}`);
+  delete cache["/api/businesses"]; // 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다
+  const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
+  const kinds = new Set(c.days.flatMap((d) => d.kinds));
+  const kindOf = Object.fromEntries(businesses.map((b) => [b.id, b.subtype]));
+  // 패키지: 그 패키지 테마의 업체가 모두 캐릭터의 하루 테마 업체 종류일 때만 (의료 업체는 들어가지 않는다)
+  const fit = pkgs.filter((p) => {
+    const core = p.items.filter((i) => i.business_category === p.theme);
+    return core.length && core.every((i) => kinds.has(kindOf[i.business_id]))
+      && p.items.every((i) => i.business_category !== "medical");
+  });
+  // 하루 테마별 업체 (테마 안에서는 업체 종류 순서대로)
+  const days = c.days.map((d) => ({
+    d, list: businesses.filter((b) => b.category !== "medical" && d.kinds.includes(b.subtype))
+      .sort((a, b) => d.kinds.indexOf(a.subtype) - d.kinds.indexOf(b.subtype)),
+  }));
+  const points = days.flatMap(({ list }, i) => list.map((b) => ({
+    lat: b.lat, lng: b.lng, category: b.category, label: pick(b.name, lang),
+    sub: `${t(lang, "day_n", { n: i + 1 })} · ${moodDayName(c.days[i], lang)}`, href: `#business/${b.id}`,
+  })));
+
+  return [
+    el("section", { class: "card char-strip", style: `--char:${c.color}` },
+      moodCharArt(charId, lang),
+      el("div", { class: "char-text" },
+        el("span", { class: "eyebrow", text: M("my_char") }),
+        el("h1", { text: M("pk_title", { name }) }),
+        el("blockquote", { class: "char-mind" }, el("strong", { text: M(`mind_${charId}`) })),
+        el("p", { class: "desc", text: M("pk_desc") }),
+        moodFlow(charId, lang),
+        el("div", { class: "actions" },
+          el("button", { type: "button", class: "btn-ghost", text: M("pk_show_all"),
+            onclick: () => { moodState.showAll = true; render(); } }),
+          el("a", { class: "btn-ghost", href: "#mood", text: M("retry"), onclick: moodReset })),
+      ),
+    ),
+    el("h2", { text: M("pk_packages") }),
+    fit.length
+      ? el("div", { class: "grid grid-4" }, sortByTheme(fit).map((p) => packageCard(p, lang)))
+      : el("p", { class: "desc", text: M("pk_no_pkg") }),
+    ...days.flatMap(({ d, list }, i) => [
+      el("h2", { class: "char-day-title", style: `--char:${c.color}` },
+        el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
+        ` ${moodDayName(d, lang)}`, el("small", { text: ` · ${moodDayHint(d, lang)}` })),
+      el("div", { class: "grid grid-3" }, list.map((b) => businessCard(b, lang))),
+    ]),
+    el("h2", { text: t(lang, "packages_section_biz") }),
+    makeMap(points, { height: 340, note: t(lang, "map_note") }),
     el("p", { class: "note", text: M("disclaimer") }),
   ];
 }

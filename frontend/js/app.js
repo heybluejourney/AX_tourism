@@ -14,7 +14,7 @@ const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
   packages: { tab: "packages", audience: "visitor", render: renderPackagesTab },
   recommend: { tab: "recommend", audience: "visitor", render: renderRecommend },
-  mood: { tab: "recommend", audience: "visitor", render: renderMood },
+  mood: { tab: "packages", audience: "visitor", render: renderMood }, // 결과가 2번 탭으로 이어진다
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
@@ -241,6 +241,9 @@ function hero(lang, eyebrowKey, titleKey, descKey, img) {
 
 // 2번 탭: 업체 목록(분류 필터) + 패키지 목록 (고른 언어)
 async function renderPackagesTab(lang) {
+  // 무드 체크를 끝냈으면 그 캐릭터에 맞춘 업체·패키지 (js/mood.js). "전체 보기"를 누르면 아래 원래 목록
+  const ch = moodChar();
+  if (ch) return renderCharPackages(lang, ch);
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
@@ -270,6 +273,7 @@ async function renderPackagesTab(lang) {
   draw();
 
   return [
+    moodBackChip(lang), // 무드 체크를 끝낸 뒤 전체 보기로 바꿨으면 "캐릭터 맞춤 보기" 버튼
     el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),

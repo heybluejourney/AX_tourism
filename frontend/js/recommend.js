@@ -11,7 +11,6 @@ const recState = {
   budget: 300000,
   days: 2,
   companion: "solo",
-  pace: "normal", // 무드 체크에서 넘어오면 slow 일 수 있다
   result: null, // { lang, body, data }
   loading: false,
 };
@@ -27,7 +26,7 @@ const REC_SUBS = {
 function recBody(lang) {
   return {
     interests: [...recState.interests], subs: [...recState.subs], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
-    days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, pace: recState.pace || "normal", lang,
+    days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, lang,
   };
 }
 
