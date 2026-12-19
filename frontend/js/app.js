@@ -6,6 +6,8 @@
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
+ *   #account           S11 계정 방식 안내 (js/guide.js)
+ *   #entry             S12 입국·비자 안내 (js/guide.js)
  */
 const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
@@ -14,6 +16,8 @@ const ROUTES = {
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
+  account: { tab: null, audience: "visitor", render: renderAccount },
+  entry: { tab: null, audience: "visitor", render: renderEntry },
 };
 
 const THEMES = ["medical", "beauty", "healing", "wellness"];
@@ -134,14 +138,6 @@ function message(text) {
 
 // ---------- 화면 ----------
 
-function renderPlaceholder(titleKey, descKey) {
-  return async (lang) => [
-    el("h1", { text: t(lang, titleKey) }),
-    el("p", { class: "desc", text: t(lang, descKey) }),
-    message(t(lang, "coming_soon")),
-  ];
-}
-
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
 async function renderHome(lang) {
   const pkgs = await api("/api/packages");
@@ -159,6 +155,18 @@ async function renderHome(lang) {
     hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
     row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
     row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),
+    el("section", { class: "guide-strip" },
+      el("a", { class: "card guide-card", href: "#entry" },
+        el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
+        el("h3", { text: t(lang, "guide_entry") }),
+        el("p", { class: "card-desc", text: t(lang, "guide_entry_desc") }),
+      ),
+      el("a", { class: "card guide-card", href: "#account" },
+        el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
+        el("h3", { text: t(lang, "guide_account") }),
+        el("p", { class: "card-desc", text: t(lang, "guide_account_desc") }),
+      ),
+    ),
     el("p", { class: "notice", text: t(lang, "home_note") }),
   ];
 }

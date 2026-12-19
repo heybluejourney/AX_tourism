@@ -6,6 +6,7 @@
  *   #partner/convert    S08 간체 변환 비교 (A ↔ A′)
  *   #partner/review     S09 점주 검토·수정·승인
  *   #partner/export     S10 복사·내보내기
+ *   #partner/account    S11 계정 방식 안내 (업체용, js/guide.js)
  * 진행 중인 신청 번호는 이 브라우저의 localStorage(partnerAppId)에 둔다.
  */
 const P_STEPS = [
@@ -95,7 +96,7 @@ async function renderPartner(_lang, step) {
   }
   if (!step) return pStart(app);
   const body = await ({
-    diagnosis: pDiagnosis, info: pInfo, convert: pConvert, review: pReview, export: pExport,
+    diagnosis: pDiagnosis, info: pInfo, convert: pConvert, review: pReview, export: pExport, account: pAccountGuide,
   }[step] || pDiagnosis)(app);
   return [el("div", { class: "p-shell" }, pSidebar(step, app), el("div", { class: "p-main" }, pFlashBox(), ...body))];
 }
@@ -112,6 +113,8 @@ function pSidebar(step, app) {
       }, el("span", { text: String(i + 1) }), s.label),
     ),
     el("hr"),
+    el("button", { type: "button", class: `p-step p-guide${step === "account" ? " active" : ""}`, onclick: () => pGo("account") },
+      el("span", { text: "?" }), "계정 방식 안내"),
     el("p", { class: "hint", text: app ? `신청 #${app.id} · ${app.status === "approved" ? "정보 승인됨" : "작성 중"} · 정보 v${app.facts_version}` : "아직 신청서가 없어요." }),
     el("p", { class: "hint", text: "시연용 화면입니다. 실제 게시·예약·결제는 하지 않습니다." }),
   );
@@ -143,6 +146,7 @@ function pStart(app) {
         .map(([h, p]) => el("div", { class: "card" }, el("h3", { text: h }), el("p", { class: "card-desc", text: p }))),
     ),
     el("p", { class: "notice", text: "작동형 시연입니다. 샤오홍슈·따종디엔핑 자동 게시는 구현하지 않았고(미구현·시연), 결과는 복사·TXT로 내보냅니다." }),
+    el("p", { class: "note" }, el("a", { href: "#partner/account", text: "계정 방식 안내 보기 →" })),
   ];
 }
 
