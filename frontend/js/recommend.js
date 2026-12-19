@@ -99,6 +99,7 @@ async function renderRecommend(lang, id) {
     recSteps(lang, recState.result && !recState.loading ? 3 : 2),
     walkPicked(lang),
     form,
+    renderWearable(lang),
     recState.loading ? recSkeleton(lang) : recResults(lang),
     el("p", { class: "notice", text: `${T("recommend_note")} ${T("rec_rule_note")}` }),
   ];

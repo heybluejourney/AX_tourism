@@ -12,6 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from app.core.config import FRONTEND_DIR
 from app.core.database import IMAGE_DIR
 from app.routers import catalog, health, onboarding, recommend, visitjeju
+from app.routers import wearable
 from app.services.seed import seed_if_needed
 
 
@@ -29,6 +30,7 @@ app.include_router(catalog.router)
 app.include_router(onboarding.router)
 app.include_router(recommend.router)
 app.include_router(visitjeju.router)  # 비짓제주 실제 장소 (database/visitjeju/visitjeju.json)
+app.include_router(wearable.router)
 
 # 패키지 이미지: database/image → /media/<파일 이름>
 app.mount("/media", StaticFiles(directory=IMAGE_DIR, check_dir=False), name="media")
