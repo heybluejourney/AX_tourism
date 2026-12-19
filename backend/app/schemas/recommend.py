@@ -1,0 +1,60 @@
+"""3번 탭 AI 추천 요청·응답."""
+from pydantic import BaseModel, Field
+
+from app.schemas.catalog import I18nText, ProgramOut
+
+PURPOSES = ("recovery", "rest", "beauty", "health")
+COMPANIONS = ("solo", "couple", "group")
+
+
+class RecommendIn(BaseModel):
+    interests: list[str] = []  # medical / beauty / healing / wellness (여러 개)
+    purpose: str = "rest"
+    budget_krw: int = Field(default=300000, ge=0)
+    days: int = Field(default=2, ge=1, le=30)
+    companion: str = "solo"
+    lang: str = "zh-CN"  # zh-CN / en
+
+
+class RecItem(BaseModel):
+    day: int
+    program: ProgramOut
+    business_id: str
+    business_category: str
+    business_name: I18nText
+    is_new: bool = False
+    lat: float
+    lng: float
+    walk_min_from_prev: int | None = None  # 같은 날 앞 일정에서 걸어서 몇 분 (첫 일정은 없음)
+
+
+class RecResult(BaseModel):
+    kind: str  # curated(미리 만든 패키지) / custom(주변 업체로 묶은 맞춤 패키지)
+    id: str
+    theme: str
+    market: str | None = None
+    title: I18nText
+    days: int
+    total_price_krw: int
+    max_walk_min: int
+    anchor_business_id: str | None = None
+    items: list[RecItem]
+    reason: str
+    reason_source: str  # ai / template
+
+
+class RecommendOut(BaseModel):
+    results: list[RecResult]
+    suggestion: dict | None = None  # 맞는 결과가 없을 때: {"min_budget_krw": ..} 또는 {"min_days": ..}
+    ai_mode: str
+
+
+class AiReason(BaseModel):
+    id: str = Field(description="결과 id 그대로")
+    title_zh: str = Field(description="맞춤 패키지 이름 중국어(간체), 숫자 금지. 미리 만든 패키지는 빈 문자열")
+    title_en: str = Field(description="맞춤 패키지 이름 영어, 숫자 금지. 미리 만든 패키지는 빈 문자열")
+    reason: str = Field(description="추천 이유 2~3문장, 요청 언어로. 숫자·가격·효과 보장·의료 조언 금지")
+
+
+class AiReasons(BaseModel):
+    items: list[AiReason]
