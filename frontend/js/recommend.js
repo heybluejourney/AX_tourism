@@ -104,16 +104,26 @@ async function renderRecommend(lang) {
     el("div", { class: "rec-field" }, el("span", { class: "label", text: `5. ${T("rec_companion")}` }),
       recChips(["solo", "couple", "group"].map((k) => [k, T(`comp_${k}`)]), (v) => recState.companion === v,
         (v) => { recState.companion = v; render(); })),
-    el("div", { class: "rec-field" }, el("span", { class: "label", text: `6. ${T("rec_lang_note")}` })),
-    el("div", { class: "actions" }, submit, el("span", { class: "hint", text: T("rec_no_health") })),
+    el("div", { class: "actions" }, submit,
+      el("p", { class: "hint" }, el("span", { text: T("rec_no_health") }), el("br"), el("span", { text: T("rec_lang_note") }))),
   );
 
   return [
     hero(lang, "recommend_eyebrow", "recommend_title", "recommend_desc", "images/hero_recommend.jpg"),
     form,
-    recResults(lang),
+    recState.loading ? recSkeleton(lang) : recResults(lang),
     el("p", { class: "notice", text: `${T("recommend_note")} ${T("rec_rule_note")}` }),
   ];
+}
+
+// [시안 E] 추천 중: 결과 카드 자리를 미리 보여 주는 스켈레톤 + 지금 하는 일 (휴리스틱 1, Ch.26)
+function recSkeleton(lang) {
+  const card = () => el("div", { class: "card skel-card", "aria-hidden": "true" },
+    el("span", { class: "skel w30" }), el("span", { class: "skel w60 tall" }), el("span", { class: "skel w90" }), el("span", { class: "skel w80" }), el("span", { class: "skel w40" }));
+  return el("section", { id: "rec-results", class: "rec-loading", "aria-busy": "true" },
+    el("h2", { text: t(lang, "rec_results") }),
+    el("p", { class: "loading-line", role: "status", text: t(lang, "rec_loading_stage") }),
+    card(), card());
 }
 
 function recResults(lang) {
@@ -122,7 +132,14 @@ function recResults(lang) {
   if (!r) return null;
   const wrap = el("section", { id: "rec-results" }, el("h2", { text: T("rec_results") }));
   if (r.error) {
-    wrap.append(message(T("load_error")));
+    // [시안 E] AI가 실패해도 목표는 남아 있다: "그래도 이렇게 할 수 있어요" (Ch.26)
+    wrap.append(el("div", { class: "card rec-empty rec-fail" },
+      el("p", { text: T("load_error") }),
+      el("div", { class: "fail-actions" },
+        el("button", { type: "button", class: "btn-accent", text: T("rec_retry"),
+          onclick: async () => { recState.loading = true; render(); try { await recFetch(lang); } catch { recState.result = { lang, error: true }; } recState.loading = false; render(); } }),
+        el("a", { class: "btn-ghost", href: "#packages", text: T("rec_fallback_browse") }),
+      )));
     return wrap;
   }
   const { results, suggestion } = r.data;
