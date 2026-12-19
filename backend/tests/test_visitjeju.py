@@ -81,11 +81,77 @@ def test_nearby_can_exclude_places(sample):
     assert "near-food" not in [i["id"] for i in r["items"]]
 
 
+def test_character_places_stay_within_radius(tmp_path, monkeypatch):
+    items = [
+        _place("near-beach", "c1", 33.4975, 126.4530, "이호테우 해변", "해변,바다"),        # 신제주에서 약 3.4km
+        _place("far-beach", "c1", 33.4600, 126.3100, "협재 해수욕장", "해변,바다,노을"),    # 약 17km
+    ]
+    f = tmp_path / "v.json"
+    f.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(vj, "DATA_FILE", f)
+    vj._cache.update(mtime=None, meta={}, items=[])
+    with TestClient(app) as c:
+        r = c.get("/api/visitjeju/character/sumbi").json()  # 기본 5km
+        assert [i["id"] for i in r["items"]] == ["near-beach"]
+        assert r["radius_km"] == 5 and r["items"][0]["distance_km"] <= 5
+        wide = c.get("/api/visitjeju/character/sumbi", params={"radius_km": 20}).json()
+        assert [i["id"] for i in wide["items"]] == ["near-beach", "far-beach"]
+    vj._cache.update(mtime=None, meta={}, items=[])
+
+
 def test_character_places_follow_keywords(sample):
     with TestClient(app) as c:
-        def ids(char):
-            return [i["id"] for i in c.get(f"/api/visitjeju/character/{char}").json()["items"]]
+        def ids(char):  # 키워드 규칙만 보려고 반경을 넓힌다 (예시 장소가 신제주에서 멀다)
+            return [i["id"] for i in c.get(f"/api/visitjeju/character/{char}", params={"radius_km": 50}).json()["items"]]
         assert ids("sumbi") == ["beach"]
         assert ids("halla")[0] == "oreum"  # 숲길(산책로)도 걷는 곳이라 뒤에 함께 나온다
         assert ids("dol") == ["tea", "forest"]  # 낱말이 더 많이 맞는 곳이 먼저 (녹차·다원)
         assert c.get("/api/visitjeju/character/nobody").json()["items"] == []
+
+
+def test_places_with_unreliable_coords_are_skipped(tmp_path, monkeypatch):
+    items = [
+        # 서로 다른 주소 3곳이 똑같은 좌표 → 마을 중심점으로 찍힌 좌표라 거리 추천에서 뺀다
+        {**_place("ph1", "c1", 33.4900, 126.4900, "바닷가 해변", "해변"), "address": {"ko": "제주시 가길 1"}},
+        {**_place("ph2", "c1", 33.4900, 126.4900, "포구 해안", "해변"), "address": {"ko": "제주시 나길 2"}},
+        {**_place("ph3", "c4", 33.4900, 126.4900, "국수집", "맛집"), "address": {"ko": "제주시 다로 3"}},
+        # 신제주 바로 옆 좌표인데 주소가 읍 → 좌표가 틀린 곳
+        {**_place("wrong", "c1", 33.4890, 126.4890, "송당 오름 해변", "해변"), "address": {"ko": "제주특별자치도 제주시 구좌읍 송당리 산 3"}},
+        _place("ok-beach", "c1", 33.4975, 126.4530, "이호테우 해변", "해변,바다"),
+    ]
+    f = tmp_path / "v.json"
+    f.write_text(json.dumps({"items": items}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(vj, "DATA_FILE", f)
+    vj._cache.update(mtime=None, meta={}, items=[])
+    assert [i["id"] for i in vj.for_character("sumbi")["items"]] == ["ok-beach"]
+    assert vj.nearby(33.4900, 126.4900, 10, 6)["items"] == []
+    vj._cache.update(mtime=None, meta={}, items=[])
+
+
+@pytest.fixture()
+def course_file(tmp_path, monkeypatch):
+    f = tmp_path / "courses.json"
+    f.write_text(json.dumps({"courses": [
+        {"id": "forest", "walk": ["forest"], "chars": ["dol"],
+         "title": {"ko": "숲 걷기", "zh": "森林", "en": "Forest"}, "summary": {"ko": "숲", "zh": "林", "en": "Forest"}},
+        {"id": "sea", "walk": ["beach", "near-spot"], "chars": ["sumbi"],
+         "title": {"ko": "바다", "zh": "海", "en": "Sea"}, "summary": {"ko": "바다", "zh": "海", "en": "Sea"}},
+        {"id": "gone", "walk": ["no-such-place"], "chars": [],
+         "title": {"ko": "없는 곳"}, "summary": {"ko": "없음"}},
+    ]}, ensure_ascii=False), encoding="utf-8")
+    monkeypatch.setattr(vj, "COURSE_FILE", f)
+
+
+def test_nature_courses_walk_then_stop_nearby(sample, course_file):
+    with TestClient(app) as c:
+        r = c.get("/api/visitjeju/courses", params={"char": "sumbi"}).json()
+        assert [x["id"] for x in r["items"]] == ["sea", "forest"]  # 맞는 캐릭터 코스가 먼저, 장소가 사라진 코스는 숨김
+        assert [x["fit"] for x in r["items"]] == [True, False]
+        sea = c.get("/api/visitjeju/courses/sea").json()
+        roles = [p["role"] for p in sea["places"]]
+        assert roles[:2] == ["walk", "walk"] and set(roles[2:]) <= {"stop"}
+        stops = [p["id"] for p in sea["places"] if p["role"] == "stop"]
+        assert stops and set(stops) <= {"near-food", "near-shop", "far-food"}  # 음식점·가게만 (숙박·관광지 아님)
+        assert sea["places"][0]["from_prev_km"] > 10  # 첫 장소는 신제주에서 잰 거리 (협재)
+        assert sea["title"]["zh"] == "海" and sea["credit"]["ko"]
+        assert c.get("/api/visitjeju/courses/gone").status_code == 404

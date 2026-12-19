@@ -8,14 +8,24 @@
 from __future__ import annotations
 
 import json
+import re
 import threading
 
 from app.common.geo import distance_m, walk_min
-from app.core.database import DATABASE_DIR
+from app.core.database import DATABASE_DIR, SEED_DIR
 
 DATA_FILE = DATABASE_DIR / "visitjeju" / "visitjeju.json"
+COURSE_FILE = SEED_DIR / "nature_courses.json"  # 2번 탭 무료 자연 코스 (걷는 곳은 직접 고르고, 들를 곳은 자동)
+COURSE_STOP_CATS = ("c4", "c2")  # 자연 코스 끝에 들를 곳: 음식점·쇼핑
+COURSE_STOP_RADII = (3000, 6000)  # 마지막 걷는 곳에서 이 거리(m) 안에서 찾고, 모자라면 넓힌다
 LANG_KEY = {"ko": "ko", "zh-CN": "zh", "en": "en"}  # 받기 스크립트의 언어 키 → 화면 데이터 키({ko, zh, en})
 CENTER = (33.4875, 126.4880)  # 신제주(연동·노형동). 우리 가상 업체가 모인 곳
+RADIUS_KM = 5  # 자유시간 명소: 신제주에서 이 거리(직선) 안의 장소만 추천
+# 비짓제주 좌표가 틀린 곳 거르기 (거리 추천이 틀리지 않게)
+# ① 서로 다른 주소 3곳 이상이 똑같은 좌표 → 마을·시내 중심점으로 대충 찍힌 좌표 (예: 교래리 31곳, 제주시 중심 12곳)
+# ② 신제주에서 CITY_KM 안(제주시 동 지역)인데 주소가 읍·면·서귀포시 → 좌표가 엉뚱한 곳에 찍힘 (예: 송당리 돛오름)
+CITY_KM = 6
+RURAL_ADDR = re.compile(r"(읍|면)\s|서귀포시")
 
 # 업체 근처 함께 가기: 관광지·음식점·쇼핑만 (숙박·기간 한정 행사·테마 글은 뺀다)
 NEARBY_CATEGORIES = ("c1", "c4", "c2")
@@ -74,6 +84,23 @@ def _char_scores(item: dict) -> dict[str, int]:
     return scores
 
 
+def _addr_key(addr: str) -> str:
+    """주소를 도로명·번지까지만 (같은 건물의 층·호수 차이는 같은 주소로 본다)."""
+    return re.sub(r"(\d+(-\d+)?).*$", r"\1", re.sub(r"\s+", "", addr or ""))
+
+
+def _mark_bad_coords(items: list[dict]) -> None:
+    """좌표를 믿기 어려운 곳에 bad_coords=True. 거리로 고르는 추천(근처·자유시간 명소·코스 들를 곳)에서 뺀다."""
+    groups: dict[tuple, list] = {}
+    for it in items:
+        groups.setdefault((round(it["lat"], 5), round(it["lng"], 5)), []).append(it)
+    for g in groups.values():
+        shared = len(g) >= 3 and len({_addr_key(x["address"].get("ko", "")) for x in g}) >= 3
+        for it in g:
+            in_city = distance_m(CENTER[0], CENTER[1], it["lat"], it["lng"]) <= CITY_KM * 1000
+            it["bad_coords"] = shared or (in_city and bool(RURAL_ADDR.search(it["address"].get("ko", ""))))
+
+
 def _load() -> tuple[dict, list[dict]]:
     """파일을 읽어 둔다. 파일이 없으면 ({}, [])."""
     try:
@@ -100,6 +127,7 @@ def _load() -> tuple[dict, list[dict]]:
                 }
                 it["chars"] = _char_scores(it)
                 items.append(it)
+            _mark_bad_coords(items)
             meta = {k: v for k, v in raw.items() if k != "items"}
             meta["credit"] = _lang_dict(meta.get("credit"))
             _cache.update(mtime=mtime, meta=meta, items=items)
@@ -123,7 +151,7 @@ def nearby(lat: float, lng: float, minutes: int = 15, limit: int = 6, exclude: s
     exclude = exclude or set()
     by_cat: dict[str, list] = {c: [] for c in NEARBY_CATEGORIES}
     for it in items:
-        if it["category"] not in by_cat or it["id"] in exclude:
+        if it["category"] not in by_cat or it["id"] in exclude or it["bad_coords"]:
             continue
         d = distance_m(lat, lng, it["lat"], it["lng"])
         if d <= max_m:
@@ -142,17 +170,20 @@ def nearby(lat: float, lng: float, minutes: int = 15, limit: int = 6, exclude: s
     }
 
 
-def for_character(char_id: str, limit: int = 8) -> dict:
-    """캐릭터에 맞는 자유시간 명소. 잘 맞는 곳 → 사진 있는 곳 → 신제주에서 가까운 곳 순."""
+def for_character(char_id: str, limit: int = 8, radius_km: float = RADIUS_KM) -> dict:
+    """캐릭터에 맞는 자유시간 명소 (신제주에서 radius_km 안). 잘 맞는 곳 → 사진 있는 곳 → 가까운 곳 순."""
     meta, items = _load()
     if char_id not in CHAR_RULES:
-        return {"available": bool(items), "credit": meta.get("credit", {}), "items": []}
+        return {"available": bool(items), "credit": meta.get("credit", {}), "radius_km": radius_km, "items": []}
+    max_m = radius_km * 1000
     cands = []
     for it in items:
         s = it["chars"].get(char_id, 0)
-        if s < 2 or any(w in it["title"].get("ko", "") for w in CHAR_SKIP_WORDS):
+        if s < 2 or it["bad_coords"] or any(w in it["title"].get("ko", "") for w in CHAR_SKIP_WORDS):
             continue
         d = distance_m(CENTER[0], CENTER[1], it["lat"], it["lng"])
+        if d > max_m:
+            continue
         cands.append((-min(s, 6), not it["photo"], d, it))
     cands.sort(key=lambda x: x[:3])
     # 같은 곳만 몰리지 않게: 여러 분류에서 고르는 캐릭터는 분류(관광지·음식점·쇼핑)마다 많아야 절반
@@ -165,4 +196,80 @@ def for_character(char_id: str, limit: int = 8) -> dict:
         out.append(_out(it, distance_km=round(d / 1000, 1)))
         if len(out) >= limit:
             break
+    return {"available": bool(items), "credit": meta.get("credit", {}), "radius_km": radius_km, "items": out}
+
+
+# ---------- 무료 자연 코스 (2번 탭) ----------
+# 숲·해변·오름을 걷고(walk, database/seed/nature_courses.json 에서 직접 고름),
+# 마지막으로 걸은 곳 근처의 음식점·가게(stop)를 비짓제주 데이터에서 자동으로 붙인다. 가격·예약은 없다.
+
+def _course_defs() -> list[dict]:
+    try:
+        return json.loads(COURSE_FILE.read_text(encoding="utf-8")).get("courses", [])
+    except FileNotFoundError:
+        return []
+
+
+def _stops_near(items: list[dict], lat: float, lng: float, exclude: set[str], limit: int = 2) -> list[dict]:
+    """걸은 곳 근처에 들를 음식점·가게. 분류를 번갈아, 사진 있는 곳 → 가까운 곳 순."""
+    picked: list[dict] = []
+    for max_m in COURSE_STOP_RADII:
+        by_cat: dict[str, list] = {c: [] for c in COURSE_STOP_CATS}
+        for it in items:
+            if it["category"] not in by_cat or it["id"] in exclude or it["bad_coords"]:
+                continue
+            if any(w in it["title"].get("ko", "") for w in CHAR_SKIP_WORDS):
+                continue
+            d = distance_m(lat, lng, it["lat"], it["lng"])
+            if d <= max_m:
+                by_cat[it["category"]].append((not it["photo"], d, it))
+        for lst in by_cat.values():
+            lst.sort(key=lambda x: x[:2])
+        picked = []
+        while len(picked) < limit and any(by_cat.values()):
+            for c in COURSE_STOP_CATS:
+                if by_cat[c] and len(picked) < limit:
+                    picked.append(by_cat[c].pop(0)[2])
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def _build_course(c: dict, by_id: dict[str, dict], items: list[dict]) -> dict | None:
+    walks = [by_id[i] for i in c.get("walk", []) if i in by_id]
+    if not walks:  # 비짓제주 파일을 다시 받아 장소 id 가 사라졌으면 그 코스는 숨긴다
+        return None
+    last = walks[-1]
+    stops = _stops_near(items, last["lat"], last["lng"], {w["id"] for w in walks})
+    places, prev = [], CENTER
+    for role, it in [("walk", w) for w in walks] + [("stop", s) for s in stops]:
+        # 첫 장소는 신제주에서, 그다음은 바로 앞 장소에서 잰 직선거리
+        places.append(_out(it, role=role, from_prev_km=round(distance_m(prev[0], prev[1], it["lat"], it["lng"]) / 1000, 1)))
+        prev = (it["lat"], it["lng"])
+    return {
+        "id": c["id"], "title": _lang_dict(c.get("title")), "summary": _lang_dict(c.get("summary")),
+        "chars": c.get("chars", []), "purposes": c.get("purposes", []), "climb": bool(c.get("climb")),
+        "activities": c.get("activities", []),
+        "photo": walks[0]["photo"] or walks[0]["thumb"],
+        "distance_km": places[0]["from_prev_km"], "places": places,
+    }
+
+
+def courses(char_id: str | None = None) -> dict:
+    """무료 자연 코스 목록. char_id 를 주면 그 캐릭터에 맞는 코스가 먼저 온다 (fit=True)."""
+    meta, items = _load()
+    by_id = {it["id"]: it for it in items}
+    out = []
+    for c in _course_defs():
+        built = _build_course(c, by_id, items)
+        if built:
+            built["fit"] = bool(char_id) and char_id in built["chars"]
+            out.append(built)
+    out.sort(key=lambda x: not x["fit"])  # 순서는 파일 순서를 지키면서 맞는 코스만 앞으로
     return {"available": bool(items), "credit": meta.get("credit", {}), "items": out}
+
+
+def course(course_id: str) -> dict | None:
+    data = courses()
+    found = next((c for c in data["items"] if c["id"] == course_id), None)
+    return {**found, "credit": data["credit"]} if found else None
