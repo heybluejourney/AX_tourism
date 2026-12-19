@@ -1,4 +1,5 @@
 """DB 모델을 API 응답 형태로 바꾼다."""
+from app.common.taxonomy import business_image
 from app.models.catalog import Business, Package, Program
 from app.schemas.catalog import BusinessOut, I18nText, PackageItemOut, PackageOut, ProgramOut
 
@@ -23,6 +24,7 @@ def business_out(b: Business) -> BusinessOut:
     return BusinessOut(
         id=b.id, category=b.category, subtype=b.subtype, tier=b.tier, area=b.area, lat=b.lat, lng=b.lng,
         name=_text(b, "name"), description=_text(b, "description"), is_demo=b.is_demo, is_new=b.is_new,
+        image=business_image(b.id, b.category, b.subtype),
         programs=[program_out(p) for p in b.programs],
     )
 

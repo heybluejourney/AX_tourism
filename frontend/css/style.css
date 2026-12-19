@@ -1055,3 +1055,24 @@ body[data-view="recommend"] #view { max-width: none; padding: 0; }
 .p-side-bar { display: block; height: 4px; margin-top: 6px; border-radius: 999px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .p-side-bar i { display: block; height: 100%; background: #fff; border-radius: 999px; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
 @media (prefers-reduced-motion: reduce) { .pt-tile, .pt-float { animation: none; } }
+
+/* 업체 대표 사진: 지도 팝업 100px · 업체 상세 머리 · 가까운 업체 목록 (서버 business.image) */
+.biz-pop-head { display: flex; gap: 12px; align-items: flex-start; padding-right: 18px; }
+.biz-pop-img { flex: none; width: 100px; height: 100px; border-radius: 12px; object-fit: cover; background: #eef1ec; }
+.biz-pop-title { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.biz-pop-title .card-top { padding-right: 0; }
+.biz-pop-title h3 { margin: 0; }
+.biz-pop-title .hint { margin: 0; font-size: 12px; }
+.biz-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 32px; align-items: center; margin: 4px 0 6px; }
+.biz-hero.no-img { grid-template-columns: 1fr; }
+.biz-hero-text h1 { margin-top: 10px; }
+.biz-hero-img { position: relative; aspect-ratio: 4 / 3; border-radius: 22px; overflow: hidden; background: #eef1ec; box-shadow: 0 16px 36px rgba(17, 38, 28, .14); }
+.biz-hero-img img { width: 100%; height: 100%; object-fit: cover; display: block; animation: biz-zoom 12s ease-out forwards; }
+.biz-hero-img .img-tag { position: absolute; left: 12px; bottom: 12px; }
+@keyframes biz-zoom { from { transform: scale(1.06); } to { transform: scale(1); } }
+.biz-hero::after { content: none; }
+.biz-hero.theme-medical .biz-hero-img { outline: 4px solid #2e648022; } .biz-hero.theme-beauty .biz-hero-img { outline: 4px solid #b8577a22; }
+.biz-hero.theme-healing .biz-hero-img { outline: 4px solid #3f7f5c22; } .biz-hero.theme-wellness .biz-hero-img { outline: 4px solid #7a5ca822; }
+.near-name { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.near-img { flex: none; width: 40px; height: 40px; border-radius: 10px; object-fit: cover; background: #eef1ec; }
+@media (prefers-reduced-motion: reduce) { .biz-hero-img img { animation: none; } }
