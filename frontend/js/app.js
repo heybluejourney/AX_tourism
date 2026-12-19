@@ -552,18 +552,17 @@ async function renderPackagesTab(lang) {
     api("/api/businesses"), api("/api/packages"),
     vjCourseSection(lang), // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js). 데이터가 없으면 빈 목록
   ]);
-  const list = el("div", { class: "grid grid-3" });
   const chips = el("div", { class: "chips", role: "group" });
-  const mapBox = makeMap([], { height: 340, note: t(lang, "map_note") });
+  const mapBox = makeMap([], { height: 560, note: t(lang, "map_note") });
 
   const draw = () => {
     // 신규 입점 업체를 먼저, 그다음 의료·뷰티·힐링·웰니스 순
     const sorted = [...businesses].sort((a, b) => (b.is_new - a.is_new) || (CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)));
     const shown = bizFilter === "all" ? sorted : sorted.filter((b) => b.category === bizFilter);
-    list.replaceChildren(...shown.map((b) => businessCard(b, lang)));
+    // 업체는 카드로 늘어놓지 않고 지도 점으로만. 점을 누르면 업체 소개 팝업 (bizPopup)
     mapBox.mapCtl.setPoints(shown.map((b) => ({
       lat: b.lat, lng: b.lng, category: b.category, label: pick(b.name, lang),
-      sub: t(lang, `cat_${b.category}`), href: `#business/${b.id}`,
+      sub: t(lang, `cat_${b.category}`), href: `#business/${b.id}`, popup: () => bizPopup(b, lang),
     })));
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === bizFilter)));
   };
@@ -587,9 +586,36 @@ async function renderPackagesTab(lang) {
     ...courses, // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js)
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
+    el("p", { class: "hint biz-map-hint", text: (BIZ_POP_TEXT[lang] || BIZ_POP_TEXT.en).hint }),
     mapBox,
-    list,
   ];
+}
+
+// 2번 탭 지도: 업체 점을 누르면 열리는 업체 소개 팝업
+const BIZ_POP_TEXT = {
+  ko: { hint: "지도의 점을 누르면 업체 소개가 열려요. 위 칩으로 업종을 골라 볼 수 있어요.", programs: "프로그램 {n}개", from: "{p}부터", more: "업체 상세보기" },
+  "zh-CN": { hint: "点击地图上的圆点即可查看商家介绍，也可用上方按钮按类别筛选。", programs: "{n}个项目", from: "{p}起", more: "查看商家详情" },
+  en: { hint: "Tap a dot on the map to see the partner. Use the chips above to filter by category.", programs: "{n} programs", from: "from {p}", more: "View partner" },
+};
+function bizPopup(b, lang) {
+  const X = BIZ_POP_TEXT[lang] || BIZ_POP_TEXT.en;
+  const progs = (b.programs || []).filter((p) => p.step !== "aftercare");
+  const paid = progs.map((p) => p.price_krw).filter((v) => v > 0);
+  const minPrice = paid.length ? Math.min(...paid) : 0;
+  return el("div", { class: `biz-pop theme-${b.category}` },
+    el("div", { class: "card-top" },
+      el("span", { class: `badge theme-badge theme-${b.category}`, text: t(lang, `cat_${b.category}`) }),
+      b.is_new ? el("span", { class: "badge new-badge", text: t(lang, "new_partner") }) : null,
+      b.tier ? el("span", { class: `badge tier tier-${b.tier}`, text: t(lang, `tier_${b.tier}`) }) : null,
+      el("span", { class: "badge muted", text: areaName(b.area, lang) })),
+    el("h3", { text: pick(b.name, lang) }),
+    el("p", { class: "biz-pop-desc", text: pick(b.description, lang) }),
+    progs.length ? el("ul", { class: "biz-pop-progs" }, progs.slice(0, 3).map((p) =>
+      el("li", {}, el("span", { text: pick(p.name, lang) }), el("strong", { text: priceText(p, lang) })))) : null,
+    el("div", { class: "biz-pop-foot" },
+      el("span", { class: "hint", text: [X.programs.replace("{n}", progs.length), minPrice ? X.from.replace("{p}", won(minPrice, lang)) : ""].filter(Boolean).join(" · ") }),
+      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), icon("arrowRight", 16) /* [F-20] 글자 화살표 → 아이콘 */)),
+  );
 }
 
 // S02 패키지 상세

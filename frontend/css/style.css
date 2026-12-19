@@ -941,3 +941,24 @@ body[data-view="recommend"] #view { max-width: none; padding: 0; }
 .rec-courses .vj-hint { margin: -6px 0 12px; }
 .course-reason { margin: 4px 14px 2px; }
 .course-reason p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; }
+
+/* 2번 탭 입점 업체: 지도 점을 누르면 업체 소개 팝업 (app.js bizPopup) */
+.biz-map-hint { margin: 4px 0 10px; }
+.leaflet-interactive { cursor: pointer; }
+.biz-pop-wrap .leaflet-popup-content-wrapper { border-radius: 16px; padding: 0; box-shadow: 0 14px 36px rgba(17, 38, 28, .22); }
+.biz-pop-wrap .leaflet-popup-content { margin: 0; width: auto !important; }
+.biz-pop-wrap a.leaflet-popup-close-button { top: 8px; right: 8px; width: 26px; height: 26px; font-size: 18px; line-height: 24px; color: #6d7770; }
+.biz-pop { box-sizing: border-box; width: 320px; display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 14px; border-top: 4px solid var(--pop, #237a4f); border-radius: 16px; font-family: inherit; animation: biz-pop-in .25s ease-out; }
+.biz-pop.theme-medical { --pop: #2e6480; } .biz-pop.theme-beauty { --pop: #b8577a; } .biz-pop.theme-healing { --pop: #3f7f5c; } .biz-pop.theme-wellness { --pop: #7a5ca8; }
+@keyframes biz-pop-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.biz-pop .card-top { gap: 5px; padding-right: 22px; flex-wrap: wrap; }
+.biz-pop h3 { margin: 2px 0 0; font-size: 17px; line-height: 1.35; color: var(--deep); }
+.biz-pop-desc { margin: 0 !important; font-size: 13px; line-height: 1.55; color: #4c5650; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.biz-pop-progs { list-style: none; margin: 2px 0 0; padding: 8px 10px; border-radius: 10px; background: #f5f7f4; display: grid; gap: 4px; }
+.biz-pop-progs li { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.biz-pop-progs li span { color: #3a443e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.biz-pop-progs li strong { color: var(--deep); white-space: nowrap; }
+.biz-pop-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 2px; }
+.biz-pop-foot .hint { margin: 0; font-size: 12px; }
+.biz-pop-more { flex: none; font-size: 13px; font-weight: 700; color: #fff !important; background: var(--pop, #237a4f); padding: 7px 12px; border-radius: 999px; text-decoration: none; }
+.biz-pop-more:hover { filter: brightness(1.08); }

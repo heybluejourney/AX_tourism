@@ -1547,3 +1547,26 @@ a.biz-card:hover::after { background-color: var(--color-primary-soft) !important
 /* 글자 단계 */
 .course-reason p { font-size: var(--fs-small) !important; }
 .rec-courses { margin-top: var(--space-6) !important; }
+
+/* =========================================================
+   F-20 · 지도 업체 소개 팝업(main PR #23)을 사이트 톤으로
+   ========================================================= */
+.biz-pop-wrap .leaflet-popup-content-wrapper { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-2), 0 12px 28px rgba(12,28,20,.16) !important; }
+/* 위쪽 색 띠 대신 업종 배지 색으로만 구분 */
+.biz-pop { border-top: 0 !important; border-radius: var(--radius-m) !important; gap: var(--space-2) !important; padding: var(--space-4) !important;
+  animation: f16-pop-in 200ms var(--ease-out) both !important; }
+.biz-pop.theme-beauty { --pop: #a84d72 !important; } .biz-pop.theme-wellness { --pop: var(--wellness) !important; }
+.biz-pop.theme-medical { --pop: #2e6480 !important; } .biz-pop.theme-healing { --pop: var(--color-primary) !important; }
+/* 글자 단계 */
+.biz-pop h3 { font: 700 var(--fs-lead)/1.35 var(--sans) !important; color: var(--color-text-primary) !important; }
+.biz-pop-desc { font-size: var(--fs-small) !important; color: var(--color-text-secondary) !important; }
+.biz-pop-progs { border-radius: var(--radius-s) !important; }
+.biz-pop-progs li { font-size: var(--fs-small) !important; }
+.biz-pop-foot .hint { font-size: var(--fs-caption) !important; }
+/* 상세보기: 사이트 기본 버튼 모양, 눌림 피드백 */
+.biz-pop-more { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small) !important; padding: 8px 14px !important;
+  background: var(--color-primary) !important; transition: background-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out); }
+.biz-pop-more:hover { filter: none !important; background: var(--color-primary-strong) !important; }
+.biz-pop-more:active { transform: scale(.97); }
+.biz-pop-wrap a.leaflet-popup-close-button { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .biz-pop { animation: f16-fade-in 150ms ease both !important; } .biz-pop-more:active { transform: none; } }
