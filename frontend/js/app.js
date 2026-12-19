@@ -537,6 +537,10 @@ async function renderPackagesTab(lang) {
   // 무드 체크를 끝냈으면 그 캐릭터에 맞춘 업체·패키지 (js/mood.js). "전체 보기"를 누르면 아래 원래 목록
   const ch = moodChar();
   if (ch) return renderCharPackages(lang, ch);
+  // TODO: 걸으며 보기에서 넘어오면 주소에 고른 항목이 붙는다.
+  //       숲길(walk/index.html): ?activities=songi,yoga
+  //       뷰티 가이드(beauty/index.html): ?beauty=eyelid,nose&ingredient=songi,citrus
+  //       이 값으로 패키지를 골라 보여 주는 건 아직 안 했다. new URLSearchParams(location.search)
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
