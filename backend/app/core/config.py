@@ -1,4 +1,5 @@
 """환경 설정. 저장소 맨 위 .env 를 읽어 온다 (.env 는 커밋하지 않는다)."""
+import io
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,7 +10,27 @@ from dotenv import load_dotenv
 ROOT_DIR = Path(__file__).resolve().parents[3]
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
-load_dotenv(ROOT_DIR / ".env")
+
+def load_env_file(path: Path) -> None:
+    """.env 를 읽는다. 윈도우 메모장·PowerShell 이 한글을 ANSI(cp949)로 저장해도 서버가 멈추지 않게 한다.
+
+    UTF-8 → cp949 순으로 읽어 보고, 둘 다 안 되면 깨진 글자만 바꿔서 읽는다 (키 값은 영문·숫자라 영향 없음).
+    """
+    if not path.exists():
+        return
+    raw = path.read_bytes()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    else:
+        text = raw.decode("utf-8", errors="replace")
+    load_dotenv(stream=io.StringIO(text))
+
+
+load_env_file(ROOT_DIR / ".env")
 
 
 @dataclass(frozen=True)
