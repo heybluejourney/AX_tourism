@@ -1,7 +1,7 @@
 /*
  * 화면 전환: 주소의 # 뒤 이름으로 화면을 고른다.
  *   #home              S01 홈
- *   #packages          2번 탭 업체·패키지
+ *   #packages          2번 탭 웰니스관광 (업체·패키지)
  *   #recommend         3번 탭 AI 추천 (js/recommend.js)
  *   #mood[/result|/<캐릭터>]  1분 여행 무드 체크 (js/mood.js)
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
@@ -574,11 +574,11 @@ async function renderPackagesTab(lang) {
 
   return [
     moodBackChip(lang), // 무드 체크를 끝낸 뒤 전체 보기로 바꿨으면 "캐릭터 맞춤 보기" 버튼
-    el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
+    el("p", { class: "eyebrow", text: "JEJU WELLNESS TRAVEL" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
-    el("h2", { text: t(lang, "packages_section_pkg") }),
-    el("div", { class: "grid grid-4" }, sortByTheme(pkgs).map((p) => packageCard(p, lang))),
+    // 패키지: 업종별 큰 사진 슬라이드 ① 의료 ② 웰니스 ③ 뷰티·힐링 (js/pkgshow.js)
+    ...PKG_SHOWS.map((s, i) => pkgShowcase(pkgs, lang, s, i + 1)),
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
     mapBox,

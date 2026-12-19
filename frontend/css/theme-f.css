@@ -1466,3 +1466,66 @@ a.biz-card:hover::after { background-color: var(--color-primary-soft) !important
 .walk-picked { padding-top: var(--space-5) !important; }
 .wp-again { color: var(--color-primary) !important; font-size: var(--fs-small) !important; font-weight: 600; text-decoration: none; }
 .wp-again:hover { text-decoration: underline; }
+
+/* =========================================================
+   F-18 · 업종별 큰 사진 슬라이드(main PR #20)를 사이트 톤으로
+   - 구성·자동 넘김·끌어서 넘기기는 그대로, 모양과 움직임만 맞춤
+   ========================================================= */
+.pkg-show { margin: var(--space-8, 48px) 0 var(--space-3) !important; }
+/* 슬라이드: 모서리 12, 그림자 하나, 아래 색 띠 없음 */
+.ps-slide { border-radius: var(--radius-m) !important; }
+.ps-slide.on { box-shadow: var(--elevation-2) !important; }
+.ps-slide::after { display: none !important; }
+/* 글자: 사이트 글자 단계 */
+.ps-body h3 { font: var(--text-display) !important; letter-spacing: -.5px !important; }
+.ps-desc { font-size: var(--fs-body) !important; }
+.ps-price { font-size: var(--fs-title-2) !important; letter-spacing: 0 !important; }
+.ps-thumb-text strong { font-size: var(--fs-small) !important; }
+/* 흐림 대신 단색 반투명 */
+.ps-body .ps-chip { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(8,14,10,.5) !important; }
+/* 상세보기 버튼: 얇은 그림자, 눌림 피드백 */
+.ps-view { box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; color: var(--color-primary-strong) !important;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-hover) ease, background-color var(--dur-hover) ease !important; }
+.ps-view:hover, .ps-view:focus-visible { transform: none !important; background: #eef6f1 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; }
+.ps-view:active { transform: scale(.97) !important; }
+.ps-arrow { display: inline-flex; transition: transform 200ms var(--ease-out) !important; }
+.ps-arrow svg { width: 18px; height: 18px; }
+.ps-toggle { font-size: inherit !important; letter-spacing: 0 !important; }
+.ps-toggle svg { width: 18px; height: 18px; }
+/* 작은 그림 목록: 모서리 12·8 */
+.ps-thumb { border-radius: var(--radius-m) !important; border-color: var(--color-border) !important;
+  transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease, transform 200ms var(--ease-out) !important; }
+.ps-thumb img, .ps-thumb-ph { border-radius: var(--radius-s) !important; }
+/* 움직임 (F-16 기준): 넘김 0.8초 → 0.5초, 글자 등장 짧게 */
+.ps-track { transition: transform 500ms var(--ease-out) !important; }
+.ps-slide { transition: transform 500ms var(--ease-out), opacity 400ms ease, filter 400ms ease, box-shadow 400ms ease !important; }
+.ps-body > * { transform: translateY(8px) !important; transition: opacity 320ms var(--ease-out), transform 360ms var(--ease-out) !important; }
+.ps-slide.on .ps-body > * { transform: none !important; }
+.ps-slide.on .ps-body > :nth-child(2) { transition-delay: 40ms !important; }
+.ps-slide.on .ps-body > :nth-child(3) { transition-delay: 70ms !important; }
+.ps-slide.on .ps-body > :nth-child(4) { transition-delay: 90ms !important; }
+.ps-slide.on .ps-body > :nth-child(5) { transition-delay: 110ms !important; }
+@media (hover: none), (pointer: coarse) {
+  .ps-thumb:hover { transform: none !important; box-shadow: none !important; }
+  .ps-view:hover .ps-arrow { transform: none !important; }
+}
+@media (max-width: 760px) {
+  .ps-body h3 { font: var(--text-title-2) !important; }
+  .ps-price { font-size: var(--fs-title-3) !important; }
+  .ps-desc { font-size: var(--fs-small) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-body > *, .ps-slide.on .ps-body > * { transform: none !important; }
+}
+.ps-head > div:first-child { display: block !important; }
+.ps-head .desc { margin-top: var(--space-1) !important; }
+@media (max-width: 760px) {
+  /* 제목·설명은 한 줄 전체, 넘김 버튼은 그 아래 오른쪽 */
+  .ps-head { flex-wrap: wrap !important; align-items: flex-start !important; gap: var(--space-2) !important; }
+  .ps-head > div:first-child { flex: 1 1 100%; }
+  .ps-head .ds-ctl { margin-left: auto; }
+  /* 작은 그림 목록: 잘린 3칸 대신 옆으로 밀어 보기 */
+  .ps-thumbs { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px 4px; }
+  .ps-thumbs::-webkit-scrollbar { display: none; }
+  .ps-thumb { flex: 0 0 210px; scroll-snap-align: start; }
+}
