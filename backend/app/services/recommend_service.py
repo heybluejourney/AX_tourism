@@ -31,6 +31,14 @@ MAX_WALK = 15          # 맞춤 패키지: 중심 업체에서 도보 몇 분 �
 MAX_CUSTOM_DAYS = 3    # 맞춤 패키지 최대 일수
 PER_DAY_ITEMS = 3      # 하루짜리일 때. 여러 날이면 하루 2개로 여유 있게
 PER_DAY_MINUTES = 240
+# 무드 체크 캐릭터 (AI에 넘기는 설명). 화면 문구는 frontend/js/mood.js
+PERSONAS = {
+    "sumbi": "숨비 해녀: 많이 지쳐 천천히 숨을 고르고 싶은 여행자",
+    "camellia": "동백: 나를 가꾸고 싶은 여행자",
+    "gyul": "감귤: 새로운 경험으로 기분을 바꾸고 싶은 여행자",
+    "halla": "한라 바람: 몸을 움직여 개운해지고 싶은 여행자",
+    "dol": "돌하르방: 오래 버텨 온 몸을 차분히 돌보고 싶은 여행자",
+}
 LIGHT_FROM = 3         # 수술 날로부터 며칠 뒤부터 가벼운 일정을 넣을지 (수술 2일차 → 5일차부터)
 MAX_LIGHT = 4          # 회복 기간에 넣는 가벼운 일정 최대 개수 (이틀에 한 번)
 ADVICE = ["建议您治疗", "适合您的病", "诊断", "处方", "diagnos", "prescri", "you should get treatment", "treat your",
@@ -149,6 +157,8 @@ def _build(anchor: Business, near: list[tuple[Business, int, int]], req: Recomme
             pool.append((_theme_score(biz.category, req, interests), biz, prog))
     budget = req.budget_krw
     per_day = PER_DAY_ITEMS if plan_days == 1 else 2
+    if req.pace == "slow":  # 느린 일정: 하루짜리 2개, 여러 날이면 하루 1개
+        per_day = 2 if plan_days == 1 else 1
     # 의료 프로그램은 관심에 '의료'가 있을 때만 2개까지, 아니면 1개까지
     medical_cap = 2 if "medical" in interests else 1
     used_biz, used_cats = set(), set()
@@ -396,7 +406,9 @@ def _add_reasons(results: list[RecResult], req: RecommendIn, interests: set[str]
                    "category": i.business_category, "sub": i.program.sub, "step": i.program.step} for i in r.items],
     } for r in results]
     conditions = {"interests": sorted(interests), "purpose": req.purpose, "companion": req.companion,
-                  "days": req.days, "within_budget": True}
+                  "days": req.days, "within_budget": True, "pace": req.pace}
+    if req.persona in PERSONAS:
+        conditions["persona"] = PERSONAS[req.persona]
     try:
         ai = {x.id: x for x in gen.recommend(req.lang, conditions, payload).items}
     except AIError:
@@ -440,6 +452,8 @@ def recommend(db: Session, req: RecommendIn) -> RecommendOut:
         req.purpose = "rest"
     if req.companion not in COMPANIONS:
         req.companion = "solo"
+    if req.pace not in ("normal", "slow"):
+        req.pace = "normal"
     if req.lang not in THEME_NAME:  # zh-CN / en / ko 만 받는다. ko 는 언어권 가산점 없음
         req.lang = "en"
     req.subs = [s for s in req.subs if s in SUB_THEME]

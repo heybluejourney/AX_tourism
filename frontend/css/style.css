@@ -491,3 +491,83 @@ body[data-audience="partner"] .site-foot { display: none; }
 /* AI 추천 결과: 오른쪽에 이미지 + 지도 */
 .rec-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .rec-img { aspect-ratio: 16 / 10; border-radius: 14px; }
+
+/* ---------- 1분 여행 무드 체크 (js/mood.js) ---------- */
+.mood-banner {
+  position: relative; display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  margin: 0 0 16px; padding: 16px 48px 16px 18px; border-radius: 18px;
+  background: linear-gradient(100deg, #fff6ee, #eef5f0); border: 1px solid #f1d3b8;
+}
+.mood-emblems { display: flex; }
+.mood-emblems span {
+  width: 38px; height: 38px; margin-left: -8px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 19px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.08);
+}
+.mood-emblems span:first-child { margin-left: 0; }
+.mood-banner-text { flex: 1; min-width: 220px; }
+.mood-banner-text strong { color: var(--deep); font-size: 16px; }
+.mood-banner-text p { margin: 2px 0 0; color: var(--muted); font-size: 13.5px; }
+.mood-banner .btn-accent { text-decoration: none; }
+.mood-close {
+  position: absolute; top: 8px; right: 10px; border: 0; background: transparent;
+  font-size: 22px; line-height: 1; color: var(--muted); padding: 4px 8px;
+}
+.mood-wrap { max-width: 780px; margin: 0 auto; gap: 14px; }
+.mood-head { display: flex; justify-content: space-between; align-items: center; }
+.mood-count { font-size: 13px; color: var(--muted); font-weight: 700; }
+.mood-progress { height: 6px; border-radius: 999px; background: #e7ebe4; overflow: hidden; }
+.mood-progress span { display: block; height: 100%; background: var(--accent); transition: width .25s; }
+.view h1.mood-q { font-size: 24px; margin: 6px 0 4px; }
+.mood-grid { display: grid; gap: 10px; }
+.mood-grid.colors { grid-template-columns: repeat(3, 1fr); }
+.mood-grid.scenes { grid-template-columns: repeat(3, 1fr); }
+.mood-grid.weather { grid-template-columns: repeat(4, 1fr); }
+.mood-grid.pace { grid-template-columns: repeat(2, 1fr); margin-bottom: 14px; }
+.mood-opt {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px;
+  border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--deep);
+  transition: border-color .15s, transform .15s;
+}
+.mood-opt:hover { border-color: #c9d3cb; }
+.mood-opt[aria-pressed="true"] { border-color: var(--green); background: #f1f6f2; transform: translateY(-1px); }
+.mood-opt-label { font-weight: 700; font-size: 14px; }
+.mood-opt small { color: var(--muted); font-size: 12px; }
+.mood-opt .swatch { width: 54px; height: 54px; border-radius: 50%; box-shadow: inset 0 0 0 3px rgba(255,255,255,.5); }
+.mood-opt.scene { padding: 0 0 10px; overflow: hidden; }
+.mood-opt.scene img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.mood-opt .wx { font-size: 34px; line-height: 1.1; }
+.mood-opt.pace { padding: 18px 10px; }
+.mood-companion { justify-content: center; }
+.battery-box { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0; }
+.battery { position: relative; width: 220px; height: 84px; border: 4px solid var(--deep); border-radius: 16px; padding: 6px; }
+.battery-fill { display: block; height: 100%; border-radius: 9px; transition: width .2s, background .2s; }
+.battery-cap { position: absolute; right: -14px; top: 26px; width: 9px; height: 26px; border-radius: 0 6px 6px 0; background: var(--deep); }
+.battery-num { font-size: 26px; color: var(--deep); }
+.battery-range { width: min(360px, 100%); accent-color: var(--green); }
+.mood-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.mood-actions .btn-accent[disabled] { opacity: .45; cursor: not-allowed; }
+.mood-shared { flex-direction: row; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.mood-shared .btn-accent { text-decoration: none; }
+.char-card { flex-direction: row; gap: 24px; align-items: flex-start; border-top: 5px solid var(--char); }
+.char-art { flex: none; width: 220px; aspect-ratio: 1; border-radius: 22px; overflow: hidden; position: relative;
+  background: color-mix(in srgb, var(--char) 14%, #fff); display: grid; place-items: center; }
+.char-emblem { width: 130px; height: 130px; border-radius: 50%; display: grid; place-items: center; font-size: 66px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+.char-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.char-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.view .char-text h1 { margin: 2px 0 0; color: var(--char); }
+.char-tag { margin: 0; font-weight: 700; color: var(--deep); }
+.char-text .desc { margin: 0 0 6px; }
+.gauges { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; background: #f5f7f4; margin-bottom: 6px; }
+.gauge-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--deep); }
+.gauge-bar { height: 8px; border-radius: 999px; background: #e1e6df; overflow: hidden; }
+.gauge-bar span { display: block; height: 100%; background: var(--char); border-radius: 999px; }
+.char-text .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.char-text .actions .btn-ghost { text-decoration: none; }
+@media (max-width: 640px) {
+  .mood-grid.colors, .mood-grid.scenes { grid-template-columns: repeat(2, 1fr); }
+  .mood-grid.weather { grid-template-columns: repeat(2, 1fr); }
+  .char-card { flex-direction: column; align-items: stretch; }
+  .char-art { width: 100%; max-width: 280px; margin: 0 auto; }
+  .mood-banner { padding: 14px 40px 14px 14px; }
+}

@@ -3,6 +3,7 @@
  *   #home              S01 홈
  *   #packages          2번 탭 업체·패키지
  *   #recommend         3번 탭 AI 추천 (js/recommend.js)
+ *   #mood[/result|/<캐릭터>]  1분 여행 무드 체크 (js/mood.js)
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
@@ -13,6 +14,7 @@ const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
   packages: { tab: "packages", audience: "visitor", render: renderPackagesTab },
   recommend: { tab: "recommend", audience: "visitor", render: renderRecommend },
+  mood: { tab: "recommend", audience: "visitor", render: renderMood },
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
@@ -203,6 +205,7 @@ async function renderHome(lang) {
       ),
     );
   return [
+    moodBanner(lang), // 1분 여행 무드 체크 (닫으면 이번 방문 동안 숨김)
     hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
     row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
     row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),
