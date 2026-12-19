@@ -114,7 +114,7 @@ h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spaci
   </div>
 </section>
 
-<div id="bar" role="status">선택한 활동 <b id="count">0</b>개 <a id="pkg" href="/#packages" target="_top">맞춤 패키지 보기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+<div id="bar" role="status">선택한 활동 <b id="count">0</b>개 <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
 
 <script>
 {
@@ -261,8 +261,8 @@ function sync(bump){
  $('picked').innerHTML=ids.length?ids.map(a=>`<li><span>${a.name}</span><button data-id="${a.id}" aria-label="${a.name} 빼기">빼기</button></li>`).join(''):'<li class="empty">아직 고른 활동이 없어요. 위로 올라가 숲길을 걸어 보세요.</li>';
  $('query').textContent='?activities='+ids.map(a=>a.id).join(',');
  try{localStorage.setItem('jejuWish5',JSON.stringify([...sel]))}catch(e){}
- // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 패키지 화면으로, 고른 활동을 함께 넘긴다
- $('pkg').href='/?activities='+ids.map(a=>a.id).join(',')+'#packages';
+ // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 맞춤 선택(AI 추천 조건) 화면으로, 고른 활동을 함께 넘긴다
+ $('pkg').href='/?activities='+ids.map(a=>a.id).join(',')+'#recommend/form';
  if(bump){const b=$('bar');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
 }
 $('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);sync(true)});

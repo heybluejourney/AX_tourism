@@ -166,7 +166,7 @@ h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spaci
   </div>
 </section>
 
-<div id="bar" role="status">선택 <b id="count">0</b>개 <a id="pkg" href="/#packages" target="_top">맞춤 패키지 보기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+<div id="bar" role="status">선택 <b id="count">0</b>개 <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
 
 <script>
 {
@@ -405,8 +405,8 @@ function sync(bump){
  $('pickedAll').innerHTML=cats.map(([t,arr])=>{const ids=arr.filter(x=>sel.has(x.id));return `<h3>${t}</h3><ul class="picked">${ids.length?ids.map(x=>`<li><span>${x.name}</span><button data-id="${x.id}" aria-label="${x.name} 빼기">빼기</button></li>`).join(''):'<li class="empty">아직 고른 항목이 없어요.</li>'}</ul>`}).join('');
  const qs='?'+cats.map(([,arr,k])=>k+'='+arr.filter(x=>sel.has(x.id)).map(x=>x.id).join(',')).join('&');
  $('query').textContent=qs;
- // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 패키지 화면으로, 고른 시술·원료를 함께 넘긴다
- $('pkg').href='/'+qs+'#packages';
+ // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 맞춤 선택(AI 추천 조건) 화면으로, 고른 시술·원료를 함께 넘긴다
+ $('pkg').href='/'+qs+'#recommend/form';
  try{localStorage.setItem('jejuBeauty2',JSON.stringify([...sel]))}catch(e){}
  if(bump){const el=$('bar');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 }
