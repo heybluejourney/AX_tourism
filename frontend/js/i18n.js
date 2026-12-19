@@ -349,6 +349,6 @@ const AREA_NAMES = {
 };
 
 const VISITOR_LANGS = ["ko", "zh-CN", "en"];
-const DEFAULT_LANG = "zh-CN";
+const DEFAULT_LANG = "ko";
 // API 데이터의 {ko, zh, en} 중 어떤 값을 쓸지
 const DATA_KEY = { "zh-CN": "zh", en: "en", ko: "ko" };
