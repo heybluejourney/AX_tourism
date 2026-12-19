@@ -873,3 +873,700 @@ body { font: var(--text-body); color: var(--color-text-primary); background: var
   opacity: 1 !important; transform: none !important; transition: none !important; }
 .card-gallery .img-dots i { transition: width .6s ease, background-color .6s ease; }
 @media (prefers-reduced-motion: reduce) { .card-gallery .cg-track { transition: none; } }
+
+/* =========================================================
+   F-11 · 무드 체크(백엔드 담당 팀원 작업)를 우리 톤앤매너로
+   - 역할 토큰(색·모서리·그림자)과 버튼·카드 반응을 사이트와 같게
+   - 기능·문구·순서는 그대로, 겉모습만
+   ========================================================= */
+/* 바닥글: 좁은 화면에서 왼쪽으로 밀려나던 것 고침 (머리글과 같은 정렬) */
+.site-foot { max-width: none !important; margin: 0 !important;
+  padding-left: max(var(--content-pad), calc((100% - var(--content-w)) / 2 + var(--content-pad))) !important;
+  padding-right: max(var(--content-pad), calc((100% - var(--content-w)) / 2 + var(--content-pad))) !important; }
+
+/* ---------- 팝업 ---------- */
+.mood-modal { background: rgba(12, 28, 20, .48) !important; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+.mood-panel { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-2), 0 24px 60px rgba(12,28,20,.25) !important;
+  padding: var(--space-5) var(--space-6) !important; }
+.mood-modal-top .lang-switch { background: var(--color-background); }
+.mood-skip { border-radius: var(--radius-full) !important; border: 1px solid var(--color-border) !important; color: var(--color-text-secondary) !important;
+  min-height: 36px; padding: 0 var(--space-4) !important; font-weight: 600; transition: background-color .18s, color .18s, box-shadow .18s; }
+.mood-skip:hover { background: var(--color-primary-soft) !important; color: var(--color-primary-strong) !important; border-color: var(--color-primary) !important; box-shadow: var(--hover-ring); }
+.mood-modal-intro { color: var(--color-text-secondary) !important; font-size: 14px !important; }
+.mood-wrap .eyebrow, .mood-head .eyebrow { color: var(--color-primary) !important; letter-spacing: 1.2px; }
+.mood-count { color: var(--color-text-secondary) !important; font-variant-numeric: tabular-nums; }
+.mood-progress { height: 6px !important; background: var(--color-primary-soft) !important; border-radius: var(--radius-full) !important; }
+.mood-progress span { background: var(--color-primary) !important; border-radius: var(--radius-full); transition: width .5s cubic-bezier(.45,0,.2,1) !important; }
+.mood-q { font: var(--text-title-1) !important; letter-spacing: -.5px; color: var(--color-text-primary); margin: var(--space-4) 0 !important; }
+
+/* 고르는 카드: 기본 흰 카드 → 올리면 연한 초록 띠 → 고르면 초록 테두리·바탕 + 체크 */
+.mood-grid { gap: var(--space-3) !important; }
+.mood-opt { position: relative; border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; background: var(--color-surface) !important;
+  box-shadow: var(--elevation-0); min-height: 44px; color: var(--color-text-primary);
+  transition: border-color .18s, background-color .18s, box-shadow .18s, transform .18s !important; }
+.mood-opt:hover { border-color: rgba(35,122,79,.5) !important; box-shadow: var(--hover-ring); transform: translateY(-2px); }
+.mood-opt[aria-pressed="true"] { border-color: var(--color-primary) !important; background: var(--color-primary-soft) !important;
+  box-shadow: inset 0 0 0 1px var(--color-primary) !important; transform: none; }
+.mood-opt[aria-pressed="true"]::after { content: ""; position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; z-index: 2;
+  background: var(--color-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+  box-shadow: 0 0 0 2px #fff; animation: fav-pop .3s ease; }
+.mood-opt:active { transform: scale(.98); }
+.mood-opt-label { font-size: 15px !important; }
+.mood-opt small { color: var(--color-text-secondary) !important; font-size: 13px !important; }
+.mood-opt.scene { padding: 0 0 var(--space-3) !important; }
+.mood-opt.scene img { aspect-ratio: 16 / 10 !important; background: var(--color-primary-soft); transition: transform .4s ease; }
+.mood-opt.scene:hover img { transform: scale(1.04); }
+.mood-opt[aria-pressed="true"] .swatch { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-primary) !important; }
+/* 배터리 */
+.battery-range { accent-color: var(--color-primary); }
+.battery-num { font-variant-numeric: tabular-nums; color: var(--color-text-primary); }
+/* 함께하는 사람 칩 = 사이트 칩과 같게 */
+.mood-companion button { border-radius: var(--radius-full) !important; min-height: 36px; }
+/* 이전·다음 */
+.mood-actions { margin-top: var(--space-4) !important; }
+.mood-actions .btn-accent, .mood-actions .btn-ghost { min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-s) !important; }
+.mood-actions .btn-accent[disabled] { opacity: 1 !important; }
+.mood-wrap .note { color: var(--color-text-secondary); font-size: 13px; }
+
+/* ---------- 결과·캐릭터 화면 ---------- */
+.char-card, .char-strip { border: 1px solid var(--color-border) !important; border-top: 4px solid var(--char) !important; border-radius: var(--radius-m) !important;
+  box-shadow: var(--elevation-1) !important; padding: var(--space-5) !important; gap: var(--space-5) !important; }
+.char-art { border-radius: var(--radius-m) !important;
+  background: radial-gradient(120% 120% at 30% 20%, color-mix(in srgb, var(--char) 14%, #fff) 0%, color-mix(in srgb, var(--char) 30%, #fff) 100%) !important; }
+.char-emblem { box-shadow: 0 10px 24px color-mix(in srgb, var(--char) 35%, transparent); }
+.char-text .eyebrow { color: var(--color-primary) !important; letter-spacing: 1.2px; }
+.char-text h1, .char-text h2 { color: var(--char) !important; font: var(--text-title-1) !important; font-size: 28px !important; letter-spacing: -.6px; }
+.char-tag { color: var(--color-text-primary) !important; }
+.char-mind { border-radius: var(--radius-s) !important; border-left: 4px solid var(--char) !important; background: color-mix(in srgb, var(--char) 8%, #fff) !important; }
+.char-mind span { color: var(--color-text-secondary) !important; font-size: 13px !important; }
+.gauges { border-radius: var(--radius-s) !important; background: var(--color-background) !important; }
+.gauge-bar { height: 8px !important; border-radius: var(--radius-full) !important; background: #e3e9e5 !important; }
+.gauge-bar span, .gauge-bar i { border-radius: var(--radius-full) !important; background: var(--char) !important; transition: width .8s cubic-bezier(.45,0,.2,1); }
+.gauge-top { font-size: 13px; }
+.char-text .actions .btn-ghost, .char-strip .btn-ghost { min-height: 44px; border-radius: var(--radius-s) !important; }
+
+/* 3일 흐름: 사이트 카드와 같은 모양, 위쪽 띠는 캐릭터 색 */
+.mood-flow { gap: var(--space-4) !important; }
+.mood-flow li { border: 1px solid var(--color-border) !important; border-top: 3px solid var(--char) !important; border-radius: var(--radius-m) !important;
+  background: var(--color-surface) !important; box-shadow: var(--elevation-1); padding: var(--space-3) var(--space-4) !important;
+  transition: transform .22s ease, box-shadow .22s ease; }
+.mood-flow li:hover { transform: translateY(-2px); box-shadow: var(--hover-ring), var(--elevation-2); }
+.mood-flow li::after { color: var(--color-text-secondary) !important; }
+.flow-day { color: var(--char) !important; font-weight: 700; font-size: 13px; }
+.mood-cta .btn-accent { min-height: 48px; padding: 0 var(--space-6) !important; border-radius: var(--radius-s) !important; box-shadow: var(--elevation-1); }
+.mood-shared { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-1) !important; }
+.char-day-title { border-bottom-color: color-mix(in srgb, var(--char) 30%, #fff) !important; }
+.mood-back .btn-ghost, .mood-back a { border-radius: var(--radius-full) !important; }
+
+/* 홈 "나중에 하기" 띠 */
+.mood-banner { border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; box-shadow: var(--elevation-1) !important;
+  background: linear-gradient(90deg, var(--color-primary-soft), #fff 60%) !important; }
+.mood-banner-text strong { color: var(--color-text-primary) !important; }
+.mood-banner-text p { color: var(--color-text-secondary) !important; font-size: 14px !important; }
+.mood-close { border-radius: 50% !important; min-width: 36px; min-height: 36px; }
+.mood-close:hover { background: var(--color-primary-soft); }
+
+@media (max-width: 760px) {
+  .mood-panel { padding: var(--space-4) !important; }
+  .mood-q { font: var(--text-title-2) !important; }
+  .char-card, .char-strip { padding: var(--space-4) !important; }
+}
+@media (prefers-reduced-motion: reduce) { .mood-opt, .mood-flow li, .gauge-bar span, .mood-progress span { transition: none !important; } }
+.mood-cta .btn-accent, .mood-actions .btn-accent, .mood-actions .btn-ghost, .char-text .actions .btn-ghost, .char-strip .btn-ghost, .mood-shared .btn-accent { display: inline-flex !important; align-items: center; justify-content: center; line-height: 1.2 !important; }
+
+/* =========================================================
+   F-12 · 내 여행 (js/trip.js, 시연)
+   예약 요청 대화 상자 · 내 여행 · 체험 도장 · 인증 카드 · 내 후기
+   ========================================================= */
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 머리글 "내 여행" */
+.top-right { display: flex; align-items: center; gap: var(--space-2); }
+.trip-link { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 var(--space-3); border-radius: var(--radius-full);
+  border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text-primary); font-size: 14px; font-weight: 700;
+  text-decoration: none; transition: background-color .18s, color .18s, box-shadow .18s, border-color .18s; }
+.trip-link:hover { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-primary-strong); box-shadow: var(--hover-ring); }
+.trip-link.active { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary, #fff); }
+.trip-link-icon { font-size: 13px; }
+.trip-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--radius-full); background: var(--brand-accent, #dc7c43);
+  color: #fff; font-size: 12px; line-height: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+.trip-link[hidden], .trip-count[hidden] { display: none !important; }
+@media (max-width: 760px) { .trip-link-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .trip-link { padding: 0 10px; } }
+
+/* 상세·추천의 예약 요청 버튼 */
+.trip-book { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-top: var(--space-4); }
+.trip-book .btn-accent { min-height: 48px; padding: 0 var(--space-6); border-radius: var(--radius-s); font-size: 16px; }
+.trip-book .hint { color: var(--color-text-secondary); font-size: 13px; }
+.rec-card .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.rec-card .actions .trip-book { margin-top: 0; }
+.rec-card .actions .trip-book .btn-accent { min-height: 44px; padding: 0 var(--space-5); font-size: 15px; }
+
+/* 대화 상자 */
+body.trip-lock { overflow: hidden; }
+.trip-modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: var(--space-4);
+  background: rgba(12, 28, 20, .48); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: trip-fade .2s ease; }
+.trip-modal.closing { animation: trip-fade .18s ease reverse forwards; }
+.trip-panel { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--color-surface); border-radius: var(--radius-m);
+  box-shadow: var(--elevation-2), 0 24px 60px rgba(12,28,20,.25); padding: var(--space-5) var(--space-6); animation: trip-rise .26s cubic-bezier(.2,.8,.2,1); }
+@keyframes trip-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes trip-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.trip-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-3); margin-bottom: var(--space-4); }
+.trip-panel-head h2 { font: var(--text-title-2); margin: 2px 0 0; color: var(--color-text-primary); }
+.trip-panel .eyebrow, .trip-head .eyebrow, .trip-cert .eyebrow { color: var(--color-primary); font-size: 13px; font-weight: 700; letter-spacing: 1.2px; margin: 0; }
+.trip-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--color-border); background: var(--color-surface);
+  font-size: 22px; line-height: 1; color: var(--color-text-secondary); cursor: pointer; transition: background-color .18s, box-shadow .18s; }
+.trip-x:hover { background: var(--color-primary-soft); color: var(--color-primary-strong); box-shadow: var(--hover-ring); }
+.trip-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.trip-field { display: flex; flex-direction: column; gap: 6px; }
+.trip-field.wide { grid-column: 1 / -1; }
+.trip-field label, .trip-label { font-size: 14px; font-weight: 700; color: var(--color-text-primary); }
+.trip-field input[type=date] { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-s);
+  font: inherit; font-size: 15px; color: var(--color-text-primary); background: var(--color-surface); }
+.trip-field input[type=date]:hover { border-color: var(--color-primary); box-shadow: var(--hover-ring); }
+.trip-stepper { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; }
+.trip-stepper output { min-width: 48px; text-align: center; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
+.trip-step { width: 44px; height: 44px; border-radius: var(--radius-s); border: 1px solid var(--color-border); background: var(--color-surface);
+  font-size: 20px; color: var(--color-primary-strong); cursor: pointer; transition: background-color .18s, box-shadow .18s, border-color .18s; }
+.trip-step:hover:not(:disabled) { background: var(--color-primary-soft); border-color: var(--color-primary); box-shadow: var(--hover-ring); }
+.trip-step:disabled { color: #5c6660; background: #e4e8e5; cursor: not-allowed; }
+.trip-contacts { margin: 0; }
+.trip-contacts button { min-height: 40px; border-radius: var(--radius-full) !important; padding: 0 var(--space-4); }
+.trip-field .hint { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
+.trip-summary { margin: var(--space-5) 0 var(--space-3); padding: var(--space-4); border-radius: var(--radius-s); background: var(--color-background); display: grid; gap: var(--space-3); }
+.trip-summary div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.trip-summary dt { color: var(--color-text-secondary); font-size: 14px; }
+.trip-summary dd { margin: 0; text-align: right; font-weight: 600; }
+.trip-summary dd strong { display: block; font-size: 22px; color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.trip-summary dd small { color: var(--color-text-secondary); font-size: 13px; font-weight: 400; }
+.trip-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-4); }
+.trip-actions.center { justify-content: center; }
+.trip-actions .btn-accent, .trip-actions .btn-ghost { min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-s); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn-ghost.danger { color: var(--color-error, #b3261e); }
+.btn-ghost.danger:hover { background: #fdecea; border-color: var(--color-error, #b3261e); box-shadow: 0 0 0 4px rgba(179,38,30,.12); }
+.trip-sent { text-align: center; padding: var(--space-4) 0 0; }
+.trip-sent-mark { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-primary); color: #fff;
+  font-size: 30px; animation: fav-pop .4s ease; }
+.trip-sent h2 { font: var(--text-title-2); margin: var(--space-3) 0 var(--space-2); }
+.trip-sent .trip-actions { justify-content: center; }
+
+/* 내 여행 화면 */
+.trip-head { margin: var(--space-2) 0 var(--space-5); }
+.trip-head h1 { font: var(--text-title-1); font-size: 28px; letter-spacing: -.6px; margin: var(--space-1) 0 var(--space-2); }
+.trip-head .desc { color: var(--color-text-secondary); margin: 0; }
+.trip-sec { margin: var(--space-6) 0 var(--space-3) !important; }
+.trip-empty { text-align: center; padding: var(--space-6) var(--space-5) !important; align-items: center; }
+.trip-empty-icon { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); font-size: 28px; }
+.trip-empty h2 { margin: var(--space-3) 0 var(--space-1) !important; }
+.trip-list { display: grid; gap: var(--space-4); }
+.trip-card { padding: var(--space-5) !important; gap: var(--space-3); border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; box-shadow: var(--elevation-1) !important; }
+.trip-card.is-cancelled { opacity: .72; }
+.trip-top { display: flex; gap: var(--space-4); align-items: flex-start; }
+.trip-thumb { flex: none; width: 132px; height: 100px; border-radius: var(--radius-s); object-fit: cover; background: var(--color-primary-soft); }
+.trip-main { min-width: 0; flex: 1; }
+.trip-main h3 { font: var(--text-title-2); margin: var(--space-2) 0 var(--space-1); }
+.trip-main h3 a { color: inherit; text-decoration: none; }
+.trip-main h3 a:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.trip-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; color: var(--color-text-secondary); font-size: 14px; }
+.trip-meta strong { color: var(--color-text-primary); font-variant-numeric: tabular-nums; }
+.trip-id { margin: var(--space-1) 0 0; color: var(--color-text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.trip-status.requested { background: var(--color-primary-soft); color: var(--color-primary-strong); }
+.trip-status.cancelled { background: #eceeed; color: #56605a; }
+.trip-progress-top { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+.trip-bar { height: 8px; border-radius: var(--radius-full); background: #e3e9e5; overflow: hidden; }
+.trip-bar span { display: block; height: 100%; border-radius: inherit; background: var(--color-primary); transition: width .6s cubic-bezier(.45,0,.2,1); }
+.trip-stamps { display: inline-flex; gap: 6px; }
+.trip-stamp { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1.5px dashed #b9c4bd; color: #8a948e; font-size: 15px; background: var(--color-surface); }
+.trip-stamp.on { border: 0; color: #fff; background: var(--color-primary); transform: rotate(-8deg); animation: trip-stamp .35s ease; }
+.trip-stamp.on.theme-medical { background: #2f6f8f; } .trip-stamp.on.theme-beauty { background: #b0476a; }
+.trip-stamp.on.theme-healing { background: #b8682c; } .trip-stamp.on.theme-wellness { background: #237a4f; }
+@keyframes trip-stamp { 0% { transform: scale(1.6) rotate(-20deg); opacity: 0; } 100% { transform: rotate(-8deg); opacity: 1; } }
+.trip-card > .hint { margin: 0; color: var(--color-text-secondary); font-size: 13px; }
+.trip-plan { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); }
+.trip-plan > li { display: grid; grid-template-columns: 64px 1fr; gap: var(--space-3); align-items: start; }
+.trip-day { font-size: 13px; font-weight: 700; color: var(--color-primary); padding-top: 12px; }
+.trip-items { display: grid; gap: var(--space-2); }
+.trip-item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: 56px; padding: var(--space-2) var(--space-3); text-align: left;
+  border: 1px solid var(--color-border); border-radius: var(--radius-s); background: var(--color-surface); color: var(--color-text-primary); cursor: pointer; font: inherit;
+  transition: border-color .18s, background-color .18s, box-shadow .18s; }
+.trip-item:hover { border-color: rgba(35,122,79,.5); box-shadow: var(--hover-ring); }
+.trip-item.on { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.trip-check { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid #9aa59f; color: #fff; font-size: 14px; font-weight: 700; }
+.trip-item.on .trip-check { background: var(--color-primary); border-color: var(--color-primary); animation: fav-pop .3s ease; }
+.trip-item-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.trip-item-text strong { font-size: 15px; }
+.trip-item-text small { color: var(--color-text-secondary); font-size: 13px; }
+.trip-item-state { flex: none; font-size: 13px; font-weight: 700; color: var(--color-text-secondary); }
+.trip-item.on .trip-item-state { color: var(--color-primary-strong); }
+.trip-card > .trip-actions { justify-content: flex-start; margin-top: var(--space-1); }
+
+/* 인증 카드 */
+.trip-cert { display: flex; gap: var(--space-5); align-items: center; padding: var(--space-5); border-radius: var(--radius-m);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--char) 12%, #fff), #fff 70%); border: 1px solid color-mix(in srgb, var(--char) 30%, #fff);
+  position: relative; overflow: hidden; animation: trip-rise .4s cubic-bezier(.2,.8,.2,1); }
+.trip-cert::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%;
+  border: 10px solid color-mix(in srgb, var(--char) 14%, transparent); }
+.trip-cert-art { flex: none; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: var(--char); font-size: 56px;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--char) 35%, transparent); }
+.trip-cert-body { min-width: 0; position: relative; z-index: 1; }
+.trip-cert-body h3 { font: var(--text-title-2); margin: var(--space-1) 0; }
+.trip-cert-sub { margin: 0 0 var(--space-2); color: var(--color-text-secondary); font-size: 14px; }
+.trip-cert-kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: var(--space-2); }
+.trip-cert-no { margin: 0 0 var(--space-3); color: var(--color-text-secondary); font-size: 13px; }
+.trip-cert .btn-ghost { min-height: 44px; padding: 0 var(--space-5); border-radius: var(--radius-s); }
+
+/* 내 후기 */
+.trip-review { padding: var(--space-4); border-radius: var(--radius-s); background: var(--color-background); }
+.trip-review h4 { margin: 0; font-size: 15px; }
+.trip-review p { margin: var(--space-2) 0 0; }
+.trip-review .hint { color: var(--color-text-secondary); font-size: 13px; }
+.trip-review-head { display: flex; justify-content: space-between; align-items: center; }
+.trip-stars { color: #d9902f; letter-spacing: 2px; }
+.trip-star-input { display: flex; gap: 2px; margin: var(--space-2) 0; }
+.trip-star-input button { width: 44px; height: 44px; border: 0; background: none; font-size: 28px; color: #b9c4bd; cursor: pointer; border-radius: var(--radius-s); transition: transform .15s, color .15s; }
+.trip-star-input button.on { color: #d9902f; }
+.trip-star-input button:hover { transform: scale(1.12); }
+.trip-review textarea { width: 100%; box-sizing: border-box; min-height: 88px; padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius-s);
+  font: inherit; font-size: 15px; resize: vertical; background: var(--color-surface); }
+.trip-review textarea:hover { border-color: var(--color-primary); }
+.trip-count-chars { display: block; text-align: right; }
+
+/* 알림 띠 */
+.trip-toast { position: fixed; left: 50%; bottom: 32px; z-index: 130; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  padding: 12px 20px; border-radius: var(--radius-full); background: #1c2420; color: #fff; font-size: 14px; font-weight: 600; box-shadow: var(--elevation-2);
+  transition: opacity .25s, transform .25s; }
+.trip-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 760px) {
+  .trip-panel { padding: var(--space-4); }
+  .trip-form { grid-template-columns: 1fr; }
+  .trip-top { flex-direction: column; }
+  .trip-thumb { width: 100%; height: 140px; }
+  .trip-cert { flex-direction: column; text-align: center; }
+  .trip-cert-kinds { justify-content: center; }
+  .trip-plan > li { grid-template-columns: 1fr; gap: 6px; }
+  .trip-day { padding-top: 0; }
+  .trip-toast { bottom: 84px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trip-modal, .trip-panel, .trip-cert, .trip-stamp.on, .trip-sent-mark, .trip-item.on .trip-check { animation: none !important; }
+  .trip-bar span, .trip-toast { transition: none; }
+}
+.trip-status.done { background: var(--color-primary); color: #fff; }
+/* 내 여행: PC는 머리글 단추, 휴대폰은 아래 탭 줄 다섯 번째 칸 */
+.tabbar .tab-trip { display: none; }
+@media (max-width: 899px) { /* 아래 탭 줄이 보이는 폭 (style.css 900px 기준과 같게) */
+  .top-right .trip-link { display: none !important; }
+  .tabbar:has(.tab-trip) { grid-template-columns: repeat(5, 1fr); }
+  .tabbar .tab-trip { display: flex; position: relative; }
+  .tabbar .tab-trip .trip-count { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; line-height: 18px; font-size: 11px; padding: 0 5px; }
+  .tabbar .tab-trip .trip-count[hidden] { display: none; }
+}
+
+/* =========================================================
+   F-13 · impeccable 점검 반영 (AI 티 나는 부분 정리)
+   1) 글자 크기를 7단계로: 13 · 14 · 16 · 18 · 20 · 24 · 32 (로고·숫자 배지만 12)
+   2) 제목 위 눈썹 글자(작은 대문자 꼬리표) 없애기
+   3) 둥근 상자 한쪽에만 붙은 색 띠 없애기 → 전체 테두리나 옅은 바탕으로
+   4) 테두리와 넓은 그림자를 한 상자에 같이 쓰지 않기 (평소 테두리만, 올리면 띠)
+   5) 글자 기호·이모지 아이콘 → SVG 아이콘 한 벌 (js/icons.js)
+   6) 보라색 웰니스 → 브랜드와 어울리는 짙은 청록, 장식용 흐림 효과 없애기
+   ========================================================= */
+:root {
+  --fs-caption: 13px; --fs-small: 14px; --fs-body: 16px; --fs-lead: 18px;
+  --fs-title-3: 20px; --fs-title-2: 24px; --fs-title-1: 32px;
+  --track-tight: -0.02em;
+  --wellness: #1d6b66;   /* 짙은 청록 · 흰 바탕 대비 6.2:1 */
+}
+
+/* 1. 글자 크기 */
+.view h1, .view .hero h1, .guide-hero h1, .trip-head h1, .char-text h1,
+.view .home-banner .hb-title { font-size: var(--fs-title-1) !important; line-height: 1.25 !important; letter-spacing: var(--track-tight) !important; }
+.view > h2, .view .pkg-row .section-head h2, .view .trip-sec, #rec-results > h2 { font-size: var(--fs-title-2) !important; line-height: 1.3; letter-spacing: var(--track-tight) !important; }
+.view h3, .pkg-card h3, .biz-card h3 { font-size: var(--fs-lead) !important; line-height: 1.4; letter-spacing: var(--track-tight); }
+.trip-main h3, .rec-title, .trip-cert-body h3, .trip-panel-head h2, .trip-sent h2 { font-size: var(--fs-title-3) !important; }
+.card-desc, .item-meta, .item-meta *, .guide-warn p, .guide-table td, .trip-meta, .mood-banner-text p { font-size: var(--fs-small) !important; }
+.rec-form .label, .trip-review h4, .char-mind strong, .total span, .total strong { font-size: var(--fs-body) !important; }
+.total strong { font-size: var(--fs-lead) !important; }
+.hint, .note, .badge, .map-note, .flow-day, .mood-opt small, .char-mind span, .caption, .demo-tag, .img-tag, .photo-note,
+.badge.recovery, .chk-st, .official-link small, .guide-table thead th, .sub-group .sub-label, .mood-flow small { font-size: var(--fs-caption) !important; }
+.brand-ko { font-size: 20px !important; font-weight: 700 !important; letter-spacing: var(--track-tight) !important; }
+.brand-en { font-size: 12px !important; letter-spacing: 0 !important; }
+.num-dot { font-size: 12px !important; font-weight: 700 !important; }
+.trip-count { font-size: 12px !important; }
+@media (max-width: 899px) { .tabbar a, .tabbar a span { font-size: var(--fs-caption) !important; } .demo-pill { font-size: 12px !important; } }
+/* 줄바꿈: 제목은 고르게, 본문은 마지막 줄 외톨이 없이 */
+.view h1, .view h2, .view h3, .trip-panel h2 { text-wrap: balance; }
+.view p, .trip-panel p { text-wrap: pretty; }
+/* 자간: 작은 글자에 넓은 자간·대문자 꾸밈 없애기 */
+.caption, .mood-wrap .eyebrow, .mood-head .eyebrow, .trip-stars { letter-spacing: 0 !important; text-transform: none !important; }
+
+/* 2. 눈썹 글자 없애기 (무드 체크 진행 표시 "1분 여행 무드 체크 1/5"는 진행 정보라서 남김) */
+.view .eyebrow, .home-banner .eyebrow, .hb-copy .eyebrow { display: none !important; }
+.mood-head .eyebrow { display: block !important; color: var(--color-text-secondary) !important; font-size: var(--fs-caption) !important; font-weight: 500 !important; }
+.trip-dlg-sub { margin: 4px 0 0; color: var(--color-text-secondary); font-size: var(--fs-small); }
+
+/* 3. 한쪽 색 띠 → 전체 테두리 · 옅은 바탕 */
+.pkg-card, .pkg-card.theme-medical, .pkg-card.theme-beauty, .pkg-card.theme-healing, .pkg-card.theme-wellness { border-top: 1px solid var(--color-border) !important; }
+.char-card, .char-strip { border: 1px solid color-mix(in srgb, var(--char) 35%, #fff) !important; }
+.char-mind { border-left: 0 !important; border-radius: var(--radius-s) !important; background: color-mix(in srgb, var(--char) 9%, #fff) !important; }
+.char-mind span { color: color-mix(in srgb, var(--char) 55%, #1c2420) !important; }
+.mood-flow li { border: 1px solid var(--color-border) !important; }
+.mood-flow li .flow-day { color: color-mix(in srgb, var(--char) 80%, #1c2420) !important; }
+.char-day-title { border-bottom: 1px solid var(--color-border) !important; }
+
+/* 4. 테두리 + 넓은 그림자 → 평소엔 테두리만 */
+.card, .mood-banner, .schedule, .trip-card, .char-card, .char-strip, .mood-shared, .rec-form, .guide-item, .guide-card, .biz-card, .pkg-card, .hero-cta {
+  box-shadow: none !important; }
+.card:hover, .pkg-card:hover, .biz-card:hover, .guide-card:hover, .mood-flow li:hover {
+  box-shadow: var(--hover-ring) !important; border-color: rgba(35,122,79,.45) !important; }
+.hero-cta:hover { box-shadow: var(--hover-ring) !important; }
+
+/* 5. 아이콘 */
+.ico { display: block; flex: none; }
+.tab-icon { display: inline-grid; place-items: center; line-height: 0; }
+.tab-icon .ico { width: 20px; height: 20px; }
+.rail-btn { display: inline-grid !important; place-items: center; }
+.guide-ico { display: inline-grid !important; place-items: center; }
+.spark { display: inline-grid; place-items: center; }
+.row-chip.fav-chip { display: inline-flex; align-items: center; gap: 6px; }
+.trip-link-icon { display: inline-grid; place-items: center; }
+.trip-stamp { width: 32px; height: 32px; }
+.trip-stamp .ico { width: 16px; height: 16px; }
+.trip-check .ico { width: 14px; height: 14px; stroke-width: 2.4; }
+.trip-sent-mark .ico { stroke-width: 2.4; }
+.trip-x { display: inline-grid; place-items: center; }
+.trip-cert-kinds .badge { display: inline-flex; align-items: center; gap: 5px; }
+.tabbar .tab-trip .trip-count { top: 0; }
+
+/* 6. 색 · 효과 */
+.badge.theme-badge.theme-wellness, .theme-badge.theme-wellness { background: var(--wellness) !important; color: #fff !important; }
+.trip-stamp.on.theme-wellness { background: var(--wellness) !important; }
+.hb-wellness::before { background: linear-gradient(90deg, rgba(12,48,46,.92) 0%, rgba(14,56,53,.82) 38%, rgba(14,56,53,.28) 66%, rgba(14,56,53,0) 85%) !important; }
+.mood-modal, .trip-modal, .eyebrow { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.mood-modal, .trip-modal { background: rgba(12, 28, 20, .56) !important; }
+/* 옅은 초록 위 보조 글자는 회색 대신 초록 기운 */
+.mood-banner-text p { color: #3f5a4b !important; }
+
+/* 7. 여백: 추천 폼 3·4번 칸 높이 어긋남, 제목 위가 아래보다 넓게 */
+.rec-form .rec-row > .rec-field { margin-top: 0 !important; }
+.view > h2, .view .trip-sec { margin-top: var(--space-6) !important; margin-bottom: var(--space-3) !important; }
+/* F-13 보완 */
+.mood-flow li, .mood-flow li:hover { box-shadow: none !important; }
+.mood-flow li:hover { box-shadow: var(--hover-ring) !important; }
+.mood-flow strong { font-size: var(--fs-body) !important; }
+.mood-close { display: inline-grid !important; place-items: center; }
+.trip-count { background: #b0531f !important; }  /* 흰 숫자 대비 4.9:1 (예전 3.0:1) */
+/* 휴대폰: 제목 단계를 한 칸씩 낮춤 (32→24, 24→20, 20→18) */
+@media (max-width: 760px) {
+  .view h1, .view .hero h1, .guide-hero h1, .trip-head h1, .char-text h1, .view .home-banner .hb-title { font-size: var(--fs-title-2) !important; }
+  .view > h2, .view .pkg-row .section-head h2, .view .trip-sec, #rec-results > h2 { font-size: var(--fs-title-3) !important; }
+  .trip-main h3, .rec-title, .trip-cert-body h3, .trip-panel-head h2, .trip-sent h2 { font-size: var(--fs-lead) !important; }
+}
+
+/* =========================================================
+   F-14 · 팀원 새 화면(main PR #13~#17)을 사이트 톤앤매너로
+   캐릭터 그림 · 캐릭터 맞춤 2번 탭 · 비짓제주 실제 장소 · 3일 추천 슬라이드 · 걸으며 보기 탭
+   ========================================================= */
+/* 캐릭터 그림: 바탕색이 그림과 이어지도록 상자 바탕을 그림 바탕에 맞추고 크기를 키움 */
+.char-art { background: color-mix(in srgb, var(--char) 14%, #fff) !important; border-radius: var(--radius-m) !important; overflow: hidden; }
+.char-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.char-card .char-art, .char-strip .char-art { box-shadow: none !important; }
+@media (min-width: 761px) { .char-card { grid-template-columns: 240px 1fr !important; } .char-card .char-art { width: 240px; height: 240px; } }
+
+/* 3일 추천: 큰 외곽선 숫자 "01"(AI 티) 없애고, 선택된 날짜 탭의 "1일차"가 보이게 */
+.ds-num { display: none !important; }
+.ds-tab[aria-selected="true"] .flow-day { color: rgba(255,255,255,.88) !important; }
+.ds-tab strong { font-size: var(--fs-body) !important; }
+.view .ds-head h2, .ds-slide-head h3 { letter-spacing: var(--track-tight); }
+.ds-view, .day-slider .ds-view { border-radius: var(--radius-m); }
+.ds-count { font-size: var(--fs-caption) !important; }
+
+/* 업체 카드 오른쪽 글자 화살표 → 선 아이콘 */
+.biz-card::after {
+  content: "" !important;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23237a4f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat !important; }
+a.biz-card:hover::after { background-color: var(--color-primary-soft) !important; }
+
+/* 비짓제주 실제 장소: 사이트 카드와 같은 테두리 · 글자 단계, 배지는 주황 대신 브랜드 보조색 옅은 바탕 */
+.vj-card { border: 1px solid var(--color-border) !important; box-shadow: none !important; border-radius: var(--radius-m) !important; }
+.vj-card:hover { box-shadow: var(--hover-ring) !important; border-color: rgba(35,122,79,.45) !important; }
+.vj-card h3 { font-size: var(--fs-lead) !important; }
+.vj-intro { font-size: var(--fs-small) !important; color: var(--color-text-secondary) !important; }
+.vj-meta, .vj-credit, .vj-hint { font-size: var(--fs-caption) !important; color: var(--color-text-secondary) !important; }
+.vj-card .card-top .badge.vj-badge { background: #fbece1 !important; color: #8f4413 !important; }  /* 대비 6.4:1 */
+.vj-chip { border-radius: var(--radius-m) !important; box-shadow: none !important; }
+.vj-chip-text small { font-size: var(--fs-caption) !important; }
+
+/* 걸으며 보기 탭: 사이트 선택 버튼과 같은 모양, 아이콘은 SVG */
+.walk-head h2 { font-size: var(--fs-title-3) !important; }
+.walk-tab { border: 1px solid var(--color-border) !important; border-radius: var(--radius-m) !important; background: var(--color-surface) !important; color: var(--color-text-primary) !important; font-size: var(--fs-body) !important; }
+.walk-tab:hover { border-color: rgba(35,122,79,.45) !important; box-shadow: var(--hover-ring); background: var(--color-surface) !important; }
+.walk-tab .walk-icon { display: inline-grid; place-items: center; color: var(--color-primary); }
+.walk-close { display: inline-flex !important; align-items: center; gap: 6px; background: rgba(12,28,20,.78) !important; }
+@media (max-width: 760px) { .char-card .char-art { width: 100%; max-width: 260px; aspect-ratio: 1; height: auto; margin: 0 auto; } }
+.mood-shared .btn-accent, .mood-shared a { white-space: nowrap; flex: none; }
+
+/* =========================================================
+   F-15 · impeccable 재점검 (설치한 impeccable 스킬 audit + craft-floor)
+   ========================================================= */
+/* 이모지 아이콘 → 캐릭터 그림 · SVG */
+.mood-emblems span, .mood-back-emblem { overflow: hidden; padding: 0 !important; }
+.mood-emblems span img, .mood-back-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.25); }
+.mood-grid.weather .wx { display: grid; place-items: center; color: var(--color-primary); line-height: 0; }
+.mood-opt.on .wx, .mood-opt[aria-pressed="true"] .wx, .mood-opt[aria-checked="true"] .wx { color: var(--color-primary-strong); }
+/* 무드 흐름 사이 글자 화살표 → 선 아이콘 */
+.mood-flow li:not(:last-child)::after {
+  content: "" !important; width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356605a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+@media (max-width: 760px) { .mood-flow li:not(:last-child)::after { transform: translateX(-50%) rotate(90deg) !important; } }
+/* 따뜻한 크림 바탕 위 보조 글자는 회색 대신 같은 색 기운 (6.6:1) */
+.vj-chip-text small { color: #6b5440 !important; }
+/* 모서리는 8 · 12 · 끝 둥글게 세 가지만 */
+.guide-ico { border-radius: var(--radius-s) !important; }
+.inp, .rec-form .inp, .guide-warn, .notice { border-radius: var(--radius-m) !important; }
+/* 테두리 + 넓은 그림자 겹침 정리 */
+.btn-accent { box-shadow: none !important; }
+/* PC 머리글 메뉴 글자 15px → 16px (본문 단계에 맞춤) */
+@media (min-width: 900px) { .tabbar a, .tabbar a span { font-size: var(--fs-body) !important; } }
+
+/* =========================================================
+   F-16 · 움직임 다듬기 (emil-design-eng 기준)
+   - 들어오고 나가는 것은 강한 ease-out, 색 바뀜은 ease
+   - 눌림 피드백 140ms, 작은 것 150~250ms, 대화 상자 240ms(닫힘은 더 빠르게 160ms)
+   - 마우스가 있는 기기에서만 hover 움직임, 움직임 줄이기 설정에서는 이동 없이 흐려지기만
+   ========================================================= */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --dur-press: 140ms; --dur-hover: 150ms; --dur-pop: 240ms; --dur-exit: 160ms;
+}
+
+/* 1. 버튼·칩: 색은 ease 150ms, 눌림(scale)은 ease-out 140ms */
+.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+.rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip {
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease,
+              box-shadow var(--dur-hover) ease, transform var(--dur-press) var(--ease-out) !important;
+}
+.walk-tab:active, .trip-link:active, .trip-x:active, .lang-switch button:active, .mood-close:active, .trip-step:active, .trip-chip:active { transform: scale(.97); }
+
+/* 2. 카드 hover: 떠오름은 ease-out 200ms. 마우스가 없는 기기(휴대폰)에서는 떠오름·사진 확대 없음 */
+.card, .pkg-card, .guide-card, .biz-card, .vj-card, .mood-flow li {
+  transition: transform 200ms var(--ease-out), box-shadow var(--dur-hover) ease, border-color var(--dur-hover) ease !important;
+}
+.pkg-card .card-img img, .card-gallery img { transition: transform 400ms var(--ease-out), opacity 300ms ease; }
+@media (hover: none), (pointer: coarse) {
+  .card:hover, .pkg-card:hover, .guide-card:hover, .biz-card:hover, .vj-card:hover, a.card:hover, .mood-flow li:hover { transform: none !important; }
+  .pkg-card:hover .card-img img, .pkg-card:hover .card-gallery img.on { transform: none !important; }
+  .card:hover, .pkg-card:hover, .biz-card:hover, .vj-card:hover, .btn-accent:hover, .btn-ghost:hover, .row-chip:hover, .chips button:hover { box-shadow: none !important; }
+}
+
+/* 3. 화면 등장: 다른 화면으로 옮겨 왔을 때만 한 번, 6px만 떠오름 (이전: 매번 다시 그릴 때마다 420~500ms) */
+@keyframes f16-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.view > *, .view .grid > .card { animation: none !important; }
+.view.route-enter > * { animation: f16-rise 320ms var(--ease-out) both !important; }
+.view.route-enter > *:nth-child(2) { animation-delay: 40ms !important; }
+.view.route-enter > *:nth-child(3) { animation-delay: 70ms !important; }
+.view.route-enter > *:nth-child(n+4) { animation-delay: 90ms !important; }
+/* 스크롤 카드 등장: 8px, 360ms ease-out (이전 14px, 600ms) */
+.reveal { opacity: 0; transform: translateY(8px); }
+.reveal.in { opacity: 1; transform: none; transition: opacity 360ms var(--ease-out) var(--d, 0ms), transform 360ms var(--ease-out) var(--d, 0ms) !important; }
+
+/* 4. 배너 글자 바뀜: 600ms ease → 420ms ease-out, 제목·설명·버튼 순서로 살짝 엇갈리게 */
+.hb-title, .home-banner .desc, .home-banner .hero-actions { transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out) !important; }
+.home-banner .desc { transition-delay: 40ms !important; }
+.home-banner .hero-actions { transition-delay: 70ms !important; }
+
+/* 5. 찜 하트: 작고 빠르게 (1 → 1.18 → 1, 240ms) */
+@keyframes f16-heart { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.fav-btn[aria-pressed="true"] svg { animation: f16-heart 240ms var(--ease-out) !important; }
+
+/* 6. 대화 상자·팝업: 바탕은 흐려지며 들어오고, 판은 .97에서 커지며 들어옴. 닫힘은 더 빠르게 */
+@keyframes f16-fade-in { from { opacity: 0; } }
+@keyframes f16-fade-out { to { opacity: 0; } }
+@keyframes f16-pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes f16-pop-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+.mood-modal, .trip-modal { animation: f16-fade-in 200ms var(--ease-out) both !important; }
+.mood-panel, .trip-panel { animation: f16-pop-in var(--dur-pop) var(--ease-out) both !important; transform-origin: center; }
+.mood-modal.closing, .trip-modal.closing { animation: f16-fade-out var(--dur-exit) ease-out forwards !important; }
+.mood-modal.closing .mood-panel, .trip-modal.closing .trip-panel { animation: f16-pop-out var(--dur-exit) ease-out forwards !important; }
+/* 무드 질문 넘김: 새 질문만 짧게 흐려지며 들어옴 */
+.mood-panel .mood-q, .mood-panel .mood-grid { animation: f16-fade-in 200ms ease both; }
+/* 걸으며 보기 전체 화면: 들어올 때 280ms, 나갈 때 180ms */
+.walk-overlay { animation: f16-fade-in 280ms var(--ease-out) both; }
+.walk-overlay iframe { animation: f16-pop-in 280ms var(--ease-out) both; }
+.walk-overlay.closing { animation: f16-fade-out 180ms ease-out forwards; }
+
+/* 7. 움직임 줄이기: 이동·확대는 없애고, 흐려지며 나타나기와 색 바뀜만 남김 (이전: 모든 전환을 0으로) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: 150ms !important; transition-delay: 0ms !important; }
+  .view.route-enter > *, .mood-panel, .trip-panel, .walk-overlay iframe, .fav-btn[aria-pressed="true"] svg { animation: f16-fade-in 150ms ease both !important; }
+  .mood-modal.closing .mood-panel, .trip-modal.closing .trip-panel { animation: f16-fade-out 120ms ease forwards !important; }
+  .reveal { transform: none !important; }
+  .card:hover, .pkg-card:hover, .guide-card:hover, .biz-card:hover, .btn-accent:active, .row-chip:active { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+      .rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip,
+      .card, .pkg-card, .guide-card, .biz-card, .vj-card, .mood-flow li) {
+    transition-property: background-color, color, border-color, box-shadow, opacity !important; }
+  :is(.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+      .rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip):active { transform: none !important; }
+}
+
+/* =========================================================
+   F-17 · 새 AI 추천 흐름(main PR #19)을 사이트 톤으로
+   - 화면을 둘로 나누는 구성은 그대로, 글자 크기·색·움직임만 맞춤
+   ========================================================= */
+/* 글자: 사이트 글자 단계에 맞춤, 대문자 자간 꼬리표 → 보통 글자 */
+.ws-kicker { font-size: var(--fs-small) !important; letter-spacing: 0 !important; text-transform: none !important; font-weight: 600 !important; color: rgba(255,255,255,.88) !important; }
+.ws-title { font: var(--text-display) !important; letter-spacing: -.5px !important; }
+.ws-desc, .ws-pick, .ws-cta { font-size: var(--fs-body) !important; }
+.ws-arrow, .ws-skip { display: inline-flex; align-items: center; gap: 6px; }
+.rs-num svg { display: block; }
+/* 흐림 효과 대신 단색 반투명 (사진 위 글자 대비 유지) */
+.ws-path span { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(8,14,10,.42) !important; }
+.ws-skip, .ws-top .rec-steps { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(8,14,10,.62) !important; }
+.ws-skip:hover, .ws-skip:focus-visible { background: rgba(8,14,10,.8) !important; }
+/* 시작 버튼: 큰 그림자 대신 얇은 그림자 하나 */
+.ws-cta { box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; color: var(--color-primary-strong) !important; }
+.ws-beauty .ws-cta { color: #8c3a5c !important; }
+
+/* 걸으며 고른 것: 한쪽 띠·눈썹 글자 대신 작은 제목, 관심사 색은 사이트 색으로 */
+.walk-picked { border-left: 0 !important; border: 1px solid var(--color-border) !important; }
+.wp-title { font: var(--text-title-3); margin: 0; color: var(--color-text-primary); }
+.wp-chip.theme-wellness { background: #e3f0ee !important; color: var(--wellness) !important; }
+.wp-chip.theme-medical { background: #e7eff4 !important; color: #2e6480 !important; }
+.wp-chip.theme-beauty { background: #f7e9ef !important; color: #8c3a5c !important; }
+
+/* 움직임 (F-16 기준): 등장 짧게, 늘어나는 폭은 0.5초, hover 움직임은 마우스 기기에서만 */
+@keyframes f17-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.ws-content { animation: f17-in 480ms var(--ease-out) both !important; }
+.ws-beauty .ws-content { animation-delay: 80ms !important; }
+.wp-chip { animation: f16-pop-in 240ms var(--ease-out) both !important; animation-delay: calc(var(--i) * 40ms) !important; }
+.ws-half { transition: flex-grow 500ms var(--ease-out) !important; }
+.ws-bg { transition: filter 300ms ease !important; }
+.ws-half:hover .ws-bg { animation-duration: 22s !important; } /* hover 때 속도를 바꾸면 사진이 툭 튐 → 그대로 */
+.ws-cta { transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-hover) ease !important; }
+.ws-arrow { transition: transform 200ms var(--ease-out) !important; }
+.ws-half:active .ws-cta { transform: scale(.97) !important; }
+@media (hover: none), (pointer: coarse) {
+  .walk-split:hover .ws-half, .walk-split .ws-half:hover { flex-grow: 1 !important; }
+  .walk-split:hover .ws-half:not(:hover) .ws-bg { filter: none !important; }
+  .ws-half:hover .ws-cta, .ws-half:hover .ws-arrow { transform: none !important; }
+  .ws-half:hover .ws-path span { animation: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-bg { animation: none !important; }
+  .ws-content, .wp-chip { animation: f16-fade-in 150ms ease both !important; }
+  .ws-half:active .ws-cta { transform: none !important; }
+}
+@media (max-width: 760px) { .ws-title { font: var(--text-title-2) !important; } }
+@media (max-width: 760px) and (max-height: 740px) { .ws-title { font: 700 var(--fs-title-3)/1.3 var(--sans) !important; } .ws-desc { font-size: var(--fs-small) !important; } }
+.walk-picked .wp-title { margin: 0 !important; }
+.walk-picked { padding-top: var(--space-5) !important; }
+.wp-again { color: var(--color-primary) !important; font-size: var(--fs-small) !important; font-weight: 600; text-decoration: none; }
+.wp-again:hover { text-decoration: underline; }
+
+/* =========================================================
+   F-18 · 업종별 큰 사진 슬라이드(main PR #20)를 사이트 톤으로
+   - 구성·자동 넘김·끌어서 넘기기는 그대로, 모양과 움직임만 맞춤
+   ========================================================= */
+.pkg-show { margin: var(--space-8, 48px) 0 var(--space-3) !important; }
+/* 슬라이드: 모서리 12, 그림자 하나, 아래 색 띠 없음 */
+.ps-slide { border-radius: var(--radius-m) !important; }
+.ps-slide.on { box-shadow: var(--elevation-2) !important; }
+.ps-slide::after { display: none !important; }
+/* 글자: 사이트 글자 단계 */
+.ps-body h3 { font: var(--text-display) !important; letter-spacing: -.5px !important; }
+.ps-desc { font-size: var(--fs-body) !important; }
+.ps-price { font-size: var(--fs-title-2) !important; letter-spacing: 0 !important; }
+.ps-thumb-text strong { font-size: var(--fs-small) !important; }
+/* 흐림 대신 단색 반투명 */
+.ps-body .ps-chip { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(8,14,10,.5) !important; }
+/* 상세보기 버튼: 얇은 그림자, 눌림 피드백 */
+.ps-view { box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; color: var(--color-primary-strong) !important;
+  transition: transform var(--dur-press) var(--ease-out), box-shadow var(--dur-hover) ease, background-color var(--dur-hover) ease !important; }
+.ps-view:hover, .ps-view:focus-visible { transform: none !important; background: #eef6f1 !important; box-shadow: 0 2px 8px rgba(0,0,0,.18) !important; }
+.ps-view:active { transform: scale(.97) !important; }
+.ps-arrow { display: inline-flex; transition: transform 200ms var(--ease-out) !important; }
+.ps-arrow svg { width: 18px; height: 18px; }
+.ps-toggle { font-size: inherit !important; letter-spacing: 0 !important; }
+.ps-toggle svg { width: 18px; height: 18px; }
+/* 작은 그림 목록: 모서리 12·8 */
+.ps-thumb { border-radius: var(--radius-m) !important; border-color: var(--color-border) !important;
+  transition: border-color var(--dur-hover) ease, box-shadow var(--dur-hover) ease, transform 200ms var(--ease-out) !important; }
+.ps-thumb img, .ps-thumb-ph { border-radius: var(--radius-s) !important; }
+/* 움직임 (F-16 기준): 넘김 0.8초 → 0.5초, 글자 등장 짧게 */
+.ps-track { transition: transform 500ms var(--ease-out) !important; }
+.ps-slide { transition: transform 500ms var(--ease-out), opacity 400ms ease, filter 400ms ease, box-shadow 400ms ease !important; }
+.ps-body > * { transform: translateY(8px) !important; transition: opacity 320ms var(--ease-out), transform 360ms var(--ease-out) !important; }
+.ps-slide.on .ps-body > * { transform: none !important; }
+.ps-slide.on .ps-body > :nth-child(2) { transition-delay: 40ms !important; }
+.ps-slide.on .ps-body > :nth-child(3) { transition-delay: 70ms !important; }
+.ps-slide.on .ps-body > :nth-child(4) { transition-delay: 90ms !important; }
+.ps-slide.on .ps-body > :nth-child(5) { transition-delay: 110ms !important; }
+@media (hover: none), (pointer: coarse) {
+  .ps-thumb:hover { transform: none !important; box-shadow: none !important; }
+  .ps-view:hover .ps-arrow { transform: none !important; }
+}
+@media (max-width: 760px) {
+  .ps-body h3 { font: var(--text-title-2) !important; }
+  .ps-price { font-size: var(--fs-title-3) !important; }
+  .ps-desc { font-size: var(--fs-small) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-body > *, .ps-slide.on .ps-body > * { transform: none !important; }
+}
+.ps-head > div:first-child { display: block !important; }
+.ps-head .desc { margin-top: var(--space-1) !important; }
+@media (max-width: 760px) {
+  /* 제목·설명은 한 줄 전체, 넘김 버튼은 그 아래 오른쪽 */
+  .ps-head { flex-wrap: wrap !important; align-items: flex-start !important; gap: var(--space-2) !important; }
+  .ps-head > div:first-child { flex: 1 1 100%; }
+  .ps-head .ds-ctl { margin-left: auto; }
+  /* 작은 그림 목록: 잘린 3칸 대신 옆으로 밀어 보기 */
+  .ps-thumbs { display: flex !important; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px 4px; }
+  .ps-thumbs::-webkit-scrollbar { display: none; }
+  .ps-thumb { flex: 0 0 210px; scroll-snap-align: start; }
+}
+
+/* =========================================================
+   F-19 · 실제 장소 슬라이드·무료 자연 코스(main PR #22)를 사이트 톤으로
+   ========================================================= */
+/* 코스 순서: 왼쪽 주황 띠 대신 번호 점 색으로만 '걷기' 구분, 모서리 12·8 */
+.course-step { border-radius: var(--radius-m) !important; border: 1px solid var(--color-border) !important; }
+.course-step.walk { border-left: 1px solid var(--color-border) !important; }
+.course-step .num-dot { background: var(--color-primary) !important; }
+.course-step.walk .num-dot { background: #8f4413 !important; }
+.course-thumb { border-radius: var(--radius-s) !important; }
+.course-gallery > * { border-radius: var(--radius-m); overflow: hidden; }
+/* 색: 무료 표시·맞춤 배지는 사이트 초록, 실제 장소 배지는 F-14 색 */
+.course-card .price { color: var(--color-primary-strong) !important; }
+.badge.course-fit { background: var(--color-primary-soft) !important; color: var(--color-primary-strong) !important; }
+.view > .card-top .badge.vj-badge, .course-step .badge.vj-badge { background: #fbece1 !important; color: #8f4413 !important; }
+/* 글자 단계 */
+.course-reason p { font-size: var(--fs-small) !important; }
+.rec-courses { margin-top: var(--space-6) !important; }
+
+/* =========================================================
+   F-20 · 지도 업체 소개 팝업(main PR #23)을 사이트 톤으로
+   ========================================================= */
+.biz-pop-wrap .leaflet-popup-content-wrapper { border-radius: var(--radius-m) !important; box-shadow: var(--elevation-2), 0 12px 28px rgba(12,28,20,.16) !important; }
+/* 위쪽 색 띠 대신 업종 배지 색으로만 구분 */
+.biz-pop { border-top: 0 !important; border-radius: var(--radius-m) !important; gap: var(--space-2) !important; padding: var(--space-4) !important;
+  animation: f16-pop-in 200ms var(--ease-out) both !important; }
+.biz-pop.theme-beauty { --pop: #a84d72 !important; } .biz-pop.theme-wellness { --pop: var(--wellness) !important; }
+.biz-pop.theme-medical { --pop: #2e6480 !important; } .biz-pop.theme-healing { --pop: var(--color-primary) !important; }
+/* 글자 단계 */
+.biz-pop h3 { font: 700 var(--fs-lead)/1.35 var(--sans) !important; color: var(--color-text-primary) !important; }
+.biz-pop-desc { font-size: var(--fs-small) !important; color: var(--color-text-secondary) !important; }
+.biz-pop-progs { border-radius: var(--radius-s) !important; }
+.biz-pop-progs li { font-size: var(--fs-small) !important; }
+.biz-pop-foot .hint { font-size: var(--fs-caption) !important; }
+/* 상세보기: 사이트 기본 버튼 모양, 눌림 피드백 */
+.biz-pop-more { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small) !important; padding: 8px 14px !important;
+  background: var(--color-primary) !important; transition: background-color var(--dur-hover) ease, transform var(--dur-press) var(--ease-out); }
+.biz-pop-more:hover { filter: none !important; background: var(--color-primary-strong) !important; }
+.biz-pop-more:active { transform: scale(.97); }
+.biz-pop-wrap a.leaflet-popup-close-button { border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .biz-pop { animation: f16-fade-in 150ms ease both !important; } .biz-pop-more:active { transform: none; } }
