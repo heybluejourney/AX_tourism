@@ -1,7 +1,9 @@
 /*
  * 화면 문구 모음.
- * - zh-CN, en : 방문객 화면(홈·2·3번 탭, 패키지 상세, 업체 소개)용. 언어를 추가하려면 같은 키로 새 묶음을 넣는다.
- * - ko        : 4번 탭(업체 입점) 전용. 업체 화면은 한국어로만 보여 준다.
+ * - ko, zh-CN, en : 방문객 화면(홈·2·3번 탭, 패키지 상세, 업체 소개)용. 언어를 추가하려면 같은 키로 새 묶음을 넣는다.
+ *   한국어는 입점한 제주 업체가 방문객 화면을 확인할 때 쓴다.
+ *   단, 홈의 중화권 패키지 줄은 간체, 동남아권 패키지 줄은 영문으로 고정이다 (한국어로 바꾸지 않는다).
+ * - ko 의 partner_* : 4번 탭(업체 입점) 전용. 업체 화면은 한국어로만 보여 준다.
  * DB 데이터(업체·패키지 이름 등)는 API가 {ko, zh, en} 으로 주므로 여기 없다.
  */
 const I18N = {
@@ -175,12 +177,89 @@ const I18N = {
     rec_no_health: "We do not collect health conditions or medical history.",
   },
   ko: {
-    brand: "제주 웰니스 업체 입점",
+    brand: "제주 웰니스",
     demo_banner: "시연용 · 가상 데이터",
-    tagline: "제주 업체 해외 홍보 · 입점",
+    tagline: "제주 의료 · 뷰티 · 힐링 · 웰니스",
+    home_eyebrow: "JEJU WELLNESS",
+    guide_entry: "입국·비자 안내",
+    guide_entry_eyebrow: "출발 전",
+    guide_entry_desc: "무비자 입국, K-ETA, 의료관광 비자 등 자주 묻는 항목과 공식 사이트 링크(확인 필요).",
+    guide_account: "계정 방식 안내",
+    guide_account_eyebrow: "가입 없이",
+    guide_account_desc: "방문객은 로그인하지 않아요. 비밀번호·건강 정보·결제 정보를 받지 않습니다.",
+    foot_note: "시연용 플랫폼 · 예약·결제·의료 상담을 제공하지 않습니다",
+    photo_note: "시연용 이미지 · 실제 업체 사진이 아닙니다",
+    home_note: "시연판: 업체·가격·일정은 모두 가상 데이터이며, 예약과 결제는 되지 않습니다.",
+    recommend_eyebrow: "AI TRAVEL MATCH",
+    cond_interest: "관심", cond_purpose: "여행 목적", cond_budget: "예산",
+    recommend_note: "AI는 입점 업체의 프로그램 데이터 안에서만 추천하며, 의료 상담을 하지 않습니다.",
+    tab_home: "홈",
+    tab_packages: "업체·패키지",
+    tab_recommend: "AI 추천",
+    home_hero_title: "제주에서 회복하고 재충전하세요",
+    home_hero_desc: "신제주의 의료·뷰티·힐링·웰니스 업체와 패키지를 한곳에서 만나 보세요.",
+    packages_title: "업체·패키지",
+    packages_desc: "신제주의 입점 업체와 패키지를 둘러보세요.",
+    packages_section_biz: "입점 업체",
+    packages_section_pkg: "전체 패키지",
+    recommend_title: "AI 패키지 추천",
+    recommend_desc: "관심사·목적·예산을 고르면 알맞은 패키지를 추천해 드려요.",
+    coming_soon: "준비 중",
+    filter_all: "전체",
+    cat_medical: "의료", cat_beauty: "뷰티", cat_healing: "힐링", cat_wellness: "웰니스",
+    theme_medical: "의료", theme_beauty: "뷰티", theme_healing: "힐링", theme_wellness: "웰니스",
+    tier_premium: "프리미엄", tier_standard: "스탠다드", tier_budget: "실속",
+    market_greater_china: "중화권판", market_southeast_asia: "동남아권판",
+    days: "{n}일",
+    day_n: "{n}일차",
+    minutes: "{n}분",
+    free: "무료",
+    total: "합계",
+    schedule: "일정",
+    programs: "프로그램·가격",
+    included_in: "이 업체가 들어간 패키지",
+    none: "아직 없음",
+    demo_price_note: "가격과 일정은 시연용 가상 데이터입니다.",
+    book_disabled: "예약 (시연판 미지원)",
+    medical_note: "이 플랫폼은 의료 진단이나 치료 조언을 하지 않습니다. 구체적인 상담·진료는 병원에 직접 확인하세요.",
+    back: "← 뒤로",
+    not_found: "내용을 찾을 수 없습니다.",
+    load_error: "데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.",
+    area: "지역",
+    new_partner: "신규 입점(시연)",
+    map_note: "가상 위치 · 실제 업체 주소가 아닙니다",
+    nearby_title: "가까운 업체(도보)",
+    walk_min: "도보 {n}분",
+    walk_note: "도보 시간은 직선거리로 어림한 값입니다.",
+    rec_interests: "관심사(여러 개 고를 수 있어요)",
+    rec_purpose: "여행 목적",
+    rec_budget: "1인 예산 상한(원)",
+    rec_days: "머무는 일수",
+    rec_companion: "동행",
+    rec_lang_note: "추천 이유는 지금 고른 언어로 보여 드려요.",
+    purpose_recovery: "진료 후 회복", purpose_rest: "휴식", purpose_beauty: "뷰티 케어", purpose_health: "건강 관리",
+    comp_solo: "혼자", comp_couple: "연인·부부", comp_group: "가족·친구",
+    rec_submit: "추천 받기",
+    rec_loading: "추천하는 중…",
+    rec_results: "추천 결과",
+    rec_curated: "미리 만든 패키지",
+    rec_custom: "주변 맞춤 패키지",
+    rec_reason_ai: "AI가 쓴 추천 이유",
+    rec_reason_template: "기본 추천 이유",
+    rec_max_walk: "가장 긴 도보 {n}분",
+    rec_none: "조건에 맞는 패키지가 없어요.",
+    rec_raise_budget: "예산을 {v}까지 올리면 추천을 볼 수 있어요.",
+    rec_raise_days: "{n}일 이상 머물면 추천을 볼 수 있어요.",
+    rec_apply: "이 조건으로 다시 추천",
+    rec_view_detail: "패키지 자세히 보기",
+    rec_view_anchor: "중심 업체 보기",
+    rec_rule_note: "패키지는 입점 업체 프로그램 중에서 규칙으로 고르고, AI는 추천 이유와 이름만 씁니다.",
+    rec_no_health: "건강 상태나 병력은 받지 않습니다.",
+    // 4번 탭(업체 입점) 전용: 머리글 이름·소개를 업체용으로 바꿔 보여 준다
+    partner_brand: "제주 웰니스 업체 입점",
+    partner_tagline: "제주 업체 해외 홍보 · 입점",
     partner_title: "업체 입점",
     partner_desc: "해외 홍보 자가진단부터 정보 입력, 간체 변환, 검토, 내보내기까지 이어집니다.",
-    coming_soon: "준비 중",
   },
 };
 
@@ -191,7 +270,7 @@ const AREA_NAMES = {
   "신제주": { "zh-CN": "新济州", en: "Shin-Jeju" },
 };
 
-const VISITOR_LANGS = ["zh-CN", "en"];
+const VISITOR_LANGS = ["ko", "zh-CN", "en"];
 const DEFAULT_LANG = "zh-CN";
 // API 데이터의 {ko, zh, en} 중 어떤 값을 쓸지
 const DATA_KEY = { "zh-CN": "zh", en: "en", ko: "ko" };

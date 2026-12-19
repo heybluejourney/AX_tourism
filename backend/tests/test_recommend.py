@@ -99,3 +99,15 @@ def test_ai_reason_used_only_when_safe(monkeypatch):
     assert out.results[0].reason_source == "template"  # 위험한 문장은 버림
     assert out.results[-1].reason_source == "ai"
     assert any(x.title.en == "Quiet Healing Trip" for x in out.results if x.kind == "custom")
+
+
+def test_korean_lang_gives_korean_reasons():
+    # 입점 업체가 방문객 화면을 한국어로 볼 때: 추천 이유도 한국어, 영어로 바뀌지 않는다
+    import re
+    with _client() as c:
+        r = _post(c, interests=["medical"], purpose="recovery", budget_krw=800000, days=3, lang="ko")
+    assert r["results"]
+    for x in r["results"]:
+        assert re.search(r"[가-힣]", x["reason"])
+        if any(i["business_category"] == "medical" for i in x["items"]):
+            assert "병원에 직접 확인" in x["reason"]

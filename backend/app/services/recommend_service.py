@@ -26,15 +26,18 @@ MAX_WALK = 15          # 맞춤 패키지: 중심 업체에서 도보 몇 분 �
 MAX_CUSTOM_DAYS = 3    # 맞춤 패키지 최대 일수
 PER_DAY_ITEMS = 3      # 하루짜리일 때. 여러 날이면 하루 2개로 여유 있게
 PER_DAY_MINUTES = 240
-ADVICE = ["建议您治疗", "适合您的病", "诊断", "处方", "diagnos", "prescri", "you should get treatment", "treat your"]
+ADVICE = ["建议您治疗", "适合您的病", "诊断", "处方", "diagnos", "prescri", "you should get treatment", "treat your",
+          "진단", "처방", "치료를 받", "완치", "효과를 보장", "최고", "인기"]
 
 THEME_NAME = {
     "zh-CN": {"medical": "医疗", "beauty": "美容", "healing": "疗愈", "wellness": "康养"},
     "en": {"medical": "medical", "beauty": "beauty", "healing": "healing", "wellness": "wellness"},
+    "ko": {"medical": "의료", "beauty": "뷰티", "healing": "힐링", "wellness": "웰니스"},
 }
 PURPOSE_NAME = {
     "zh-CN": {"recovery": "诊疗后休养", "rest": "放松休息", "beauty": "美丽变身", "health": "健康管理"},
     "en": {"recovery": "post-treatment recovery", "rest": "rest and relaxation", "beauty": "beauty", "health": "health care"},
+    "ko": {"recovery": "진료 후 회복", "rest": "휴식", "beauty": "뷰티 케어", "health": "건강 관리"},
 }
 
 
@@ -212,6 +215,13 @@ def _template_reason(r: RecResult, req: RecommendIn, interests: set[str]) -> str
         if medical:
             s += "医疗项目请直接与医院确认，本推荐不构成医疗建议。"
         return s
+    if lang == "ko":
+        s = f"{theme} 중심의 일정이라 {purpose} 목적의 여행에 잘 맞고, 총액이 예산 안에 들어와요. "
+        s += "모든 프로그램이 중심 업체 가까이에 있어 걸어서 오갈 수 있고, 일정도 빠듯하지 않아요." if r.kind == "custom" \
+            else "플랫폼이 미리 정리한 패키지라 일정과 업체가 정해져 있어요."
+        if medical:
+            s += " 의료 프로그램은 병원에 직접 확인해 주세요. 이 추천은 의료 조언이 아닙니다."
+        return s
     s = f"This {theme}-focused plan suits a trip for {purpose} and stays within your budget. "
     s += "All stops are within walking distance of the main partner, so the schedule stays relaxed." if r.kind == "custom" \
         else "It is a ready-made package with confirmed partners and schedule."
@@ -283,7 +293,7 @@ def recommend(db: Session, req: RecommendIn) -> RecommendOut:
         req.purpose = "rest"
     if req.companion not in COMPANIONS:
         req.companion = "solo"
-    if req.lang not in LANG_MARKET:
+    if req.lang not in THEME_NAME:  # zh-CN / en / ko 만 받는다. ko 는 언어권 가산점 없음
         req.lang = "en"
     interests = {t for t in req.interests if t in THEMES}
     results = _curated(db, req, interests) + _custom(db, req, interests)

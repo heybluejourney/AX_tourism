@@ -49,6 +49,7 @@ button { font: inherit; cursor: pointer; }
 .brand { font-weight: 800; font-size: 20px; letter-spacing: -0.8px; color: var(--deep); text-decoration: none; white-space: nowrap; }
 .brand b { color: var(--accent); margin-left: 4px; }
 .tagline { color: var(--muted); font-size: 13px; }
+.top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .top-right { display: flex; align-items: center; gap: 10px; }
 
 .lang-switch { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -56,6 +57,7 @@ button { font: inherit; cursor: pointer; }
 .lang-switch button[aria-pressed="true"] { background: var(--green); color: #fff; }
 /* 업체 탭(한국어 고정)에서는 언어 전환을 숨긴다 */
 body[data-audience="partner"] .lang-switch { display: none; }
+.lang-switch .lang-short { display: none; }
 
 .demo-pill {
   font-size: 12px; font-weight: 700; white-space: nowrap;
@@ -96,11 +98,18 @@ body[data-audience="partner"] .lang-switch { display: none; }
   .tab-icon { font-size: 15px; }
 }
 @media (max-width: 899px) { .tagline { display: none; } }
+/* 휴대폰 폭: 이름 옆에 언어 3개가 들어가도록 짧은 이름(한·中·EN)과 "시연용"만 보여 준다 */
+@media (max-width: 600px) {
+  .top-left { gap: 8px; }
+  .lang-switch .lang-long, .demo-pill .demo-sub { display: none; }
+  .lang-switch .lang-short { display: inline; }
+  .lang-switch button { padding: 5px 10px; font-size: 12px; min-width: 32px; }
+}
 @media (max-width: 480px) {
   .topbar { padding: 0 14px; gap: 8px; }
   .brand { font-size: 17px; }
   .demo-pill { font-size: 11px; padding: 4px 7px; }
-  .lang-switch button { padding: 5px 10px; font-size: 12px; }
+  .lang-switch button { padding: 5px 8px; }
 }
 
 /* ---------- 본문 ---------- */
