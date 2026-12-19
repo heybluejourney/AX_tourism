@@ -15,10 +15,22 @@ const MOOD_STEPS = 5;
 const MOOD_DAYS = 3;          // 결과 코스 기본 일수
 const MOOD_BUDGET = 300000;   // 결과 코스 기본 1인 예산
 
+// 색마다 그 색이 담긴 제주 사진 (database/image/color-*.jpg). 사진이 없으면 단색 동그라미로 보인다.
 const MOOD_COLORS = [
-  { id: "sea", hex: "#2f6f8f" }, { id: "forest", hex: "#3f7a52" }, { id: "tangerine", hex: "#e8892f" },
-  { id: "camellia", hex: "#c0393f" }, { id: "basalt", hex: "#5d625e" }, { id: "canola", hex: "#e7c43a" },
+  { id: "sea", hex: "#2f6f8f", img: "/media/color-sea.jpg" },
+  { id: "forest", hex: "#3f7a52", img: "/media/color-forest.jpg" },
+  { id: "tangerine", hex: "#e8892f", img: "/media/color-tangerine.jpg" },
+  { id: "camellia", hex: "#c0393f", img: "/media/color-camellia.jpg" },
+  { id: "basalt", hex: "#5d625e", img: "/media/color-basalt.jpg" },
+  { id: "canola", hex: "#e7c43a", img: "/media/color-canola.jpg" },
 ];
+
+// 색 동그라미: 바탕은 그 색, 위에 제주 사진 (사진이 없거나 못 불러오면 색만 남는다)
+function moodSwatch(c) {
+  const img = el("img", { src: c.img, alt: "", loading: "lazy", decoding: "async" });
+  img.addEventListener("error", () => img.remove());
+  return el("span", { class: "swatch", style: `background:${c.hex}` }, img);
+}
 // 장면 사진은 패키지 이미지(database/image)를 다시 쓴다
 const MOOD_SCENES = [
   { id: "meditation", img: "/media/pkg-wellness2.jpg" }, { id: "spa", img: "/media/pkg-recovery.jpg" },
@@ -248,10 +260,12 @@ function openMoodPopup() {
   const panel = el("div", { class: "mood-panel", tabindex: "-1" });
   const overlay = el("div", { class: "mood-modal", role: "dialog", "aria-modal": "true" }, panel);
   const onKey = (e) => { if (e.key === "Escape") close(true); };
+  const onHash = () => close(false); // 팝업이 떠 있는 채로 주소가 바뀌면 (뒤로 가기 등) 조용히 닫는다
   const close = (skipped) => {
     overlay.remove();
     document.body.classList.remove("modal-open");
     document.removeEventListener("keydown", onKey);
+    window.removeEventListener("hashchange", onHash);
     moodModal = null;
     if (skipped) render(); // 건너뛰면 홈에 "나중에 하기" 배너가 보이게 다시 그린다
   };
@@ -275,6 +289,7 @@ function openMoodPopup() {
   document.body.append(overlay);
   document.body.classList.add("modal-open");
   document.addEventListener("keydown", onKey);
+  window.addEventListener("hashchange", onHash);
   panel.focus();
 }
 
@@ -322,7 +337,7 @@ function moodQuestion(lang, opts = {}) {
     title = M("q1");
     body = el("div", { class: "mood-grid colors" }, MOOD_COLORS.map((c) =>
       moodOption(M(`color_${c.id}`), s.color === c.id, () => { s.color = c.id; redraw(); },
-        { cls: "color", children: [el("span", { class: "swatch", style: `background:${c.hex}` })] })));
+        { cls: "color", children: [moodSwatch(c)] })));
   } else if (s.step === 2) {
     title = M("q2");
     body = el("div", { class: "mood-grid scenes" }, MOOD_SCENES.map((sc) =>
