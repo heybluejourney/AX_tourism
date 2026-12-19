@@ -193,6 +193,7 @@ function message(text) {
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
 // 위쪽 소개(hero)는 고른 언어(한국어·간체·영문)를 따르지만, 두 패키지 줄은 한국어를 골라도 바뀌지 않는다.
 async function renderHome(lang) {
+  setTimeout(maybeOpenMoodPopup, 300); // 처음 들어오면 1분 여행 무드 체크 팝업 (이번 방문에 한 번)
   const pkgs = await api("/api/packages");
   const row = (market, titleKey, descKey, rowLang) =>
     el("section", { class: "pkg-row" },
@@ -205,7 +206,7 @@ async function renderHome(lang) {
       ),
     );
   return [
-    moodBanner(lang), // 1분 여행 무드 체크 (닫으면 이번 방문 동안 숨김)
+    moodBanner(lang), // 팝업을 건너뛴 사람을 위한 "나중에 하기" 입구 (닫으면 이번 방문 동안 숨김)
     hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
     row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
     row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),

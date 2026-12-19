@@ -1,5 +1,6 @@
 /*
  * 1분 여행 무드 체크 (방문객 화면, 한국어·간체·영문)
+ *   홈에 처음 들어오면 팝업으로 바로 시작 (이번 방문에 한 번, 건너뛰기 가능). 건너뛰면 홈 맨 위 배너로 나중에 할 수 있다.
  *   #mood            질문 5개 (색 → 장면 → 마음 날씨 → 몸 배터리 → 속도·동행)
  *   #mood/result     결과: 지금 나의 상태(게이지 3개) + 캐릭터 + 회복 코스
  *   #mood/<캐릭터>    공유 링크로 들어온 화면 (게이지 없이 캐릭터와 코스만)
@@ -55,6 +56,8 @@ const MOOD_POINTS = {
 
 const MOOD_TEXT = {
   ko: {
+    skip: "건너뛰기",
+    popup_intro: "1분이면 나에게 맞는 제주 캐릭터와 회복 코스를 찾아 드려요.",
     title: "1분 여행 무드 체크",
     banner_desc: "색·장면·마음·몸 배터리로 나에게 맞는 제주 캐릭터와 회복 코스를 찾아 드려요.",
     start: "시작하기", close: "닫기", next: "다음", back: "이전", see_result: "결과 보기",
@@ -90,6 +93,8 @@ const MOOD_TEXT = {
     desc_dol: "제주를 오래 지켜 온 돌하르방처럼 그동안 많이 버텨 왔어요. 한방차·자세 관리·스트레칭으로 몸을 차분히 돌보는 일정을 골랐어요. 건강검진·한방 진료는 원하면 AI 추천에서 직접 추가할 수 있어요.",
   },
   "zh-CN": {
+    skip: "跳过",
+    popup_intro: "只需1分钟，为你找到适合的济州角色与放松路线。",
     title: "1分钟旅行心情测试",
     banner_desc: "通过颜色、场景、心情和身体电量，找到适合你的济州角色与放松路线。",
     start: "开始测试", close: "关闭", next: "下一步", back: "上一步", see_result: "查看结果",
@@ -125,6 +130,8 @@ const MOOD_TEXT = {
     desc_dol: "就像长久守护济州的石头爷爷，你已经坚持了很久。我们挑选了韩方茶、体态管理和拉伸，温和地照顾身体。如需体检或韩医诊疗，可在AI推荐中自行添加。",
   },
   en: {
+    skip: "Skip",
+    popup_intro: "In one minute, find your Jeju character and a recovery course.",
     title: "1-Minute Travel Mood Check",
     banner_desc: "Pick a color, a scene, your mood and body battery to meet your Jeju character and a recovery course.",
     start: "Start", close: "Close", next: "Next", back: "Back", see_result: "See my result",
@@ -220,6 +227,57 @@ async function moodFetchCourse(charId, lang, s) {
   return moodCourse[key];
 }
 
+// ---------- 처음 들어올 때 팝업 ----------
+
+let moodModal = null;
+
+function moodIntroSeen() {
+  try { return sessionStorage.getItem("moodIntroSeen") === "1"; } catch { return false; }
+}
+
+// 홈에 처음 들어오면 (이번 방문에 한 번) 팝업으로 바로 질문을 시작한다
+function maybeOpenMoodPopup() {
+  if (moodModal || moodIntroSeen()) return;
+  try { sessionStorage.setItem("moodIntroSeen", "1"); } catch {}
+  openMoodPopup();
+}
+
+function openMoodPopup() {
+  if (moodModal) return;
+  moodReset();
+  const panel = el("div", { class: "mood-panel", tabindex: "-1" });
+  const overlay = el("div", { class: "mood-modal", role: "dialog", "aria-modal": "true" }, panel);
+  const onKey = (e) => { if (e.key === "Escape") close(true); };
+  const close = (skipped) => {
+    overlay.remove();
+    document.body.classList.remove("modal-open");
+    document.removeEventListener("keydown", onKey);
+    moodModal = null;
+    if (skipped) render(); // 건너뛰면 홈에 "나중에 하기" 배너가 보이게 다시 그린다
+  };
+  const draw = () => {
+    const lang = getVisitorLang();
+    overlay.setAttribute("aria-label", mt(lang, "title"));
+    panel.replaceChildren(
+      el("div", { class: "mood-modal-top" },
+        // 처음 온 외국인이 바로 언어를 바꿀 수 있게 팝업 안에도 언어 선택
+        el("div", { class: "lang-switch", role: "group", "aria-label": "Language" },
+          [["ko", "한"], ["zh-CN", "中"], ["en", "EN"]].map(([l, label]) =>
+            el("button", { type: "button", "data-lang": l, lang: l, "aria-pressed": String(l === lang), text: label,
+              onclick: () => { setVisitorLang(l); render(); draw(); } }))),
+        el("button", { type: "button", class: "mood-skip", text: mt(lang, "skip"), onclick: () => close(true) })),
+      el("p", { class: "mood-modal-intro", text: mt(lang, "popup_intro") }),
+      ...moodQuestion(lang, { redraw: draw, onDone: () => close(false), scrollTop: () => panel.scrollTo(0, 0) }),
+    );
+  };
+  moodModal = overlay;
+  draw();
+  document.body.append(overlay);
+  document.body.classList.add("modal-open");
+  document.addEventListener("keydown", onKey);
+  panel.focus();
+}
+
 // ---------- 홈 배너 ----------
 
 function moodBannerClosed() {
@@ -227,7 +285,8 @@ function moodBannerClosed() {
 }
 
 function moodBanner(lang) {
-  if (moodBannerClosed()) return null;
+  // 팝업이 아직 안 떴거나 떠 있는 동안에는 숨기고, 건너뛴 뒤에 "나중에 하기" 입구로 보여 준다
+  if (moodBannerClosed() || !moodIntroSeen() || moodModal) return null;
   const box = el("section", { class: "mood-banner" },
     el("div", { class: "mood-emblems", "aria-hidden": "true" },
       MOOD_CHAR_ORDER.map((k) => el("span", { style: `background:${MOOD_CHARS[k].color}`, text: MOOD_CHARS[k].emblem }))),
@@ -253,10 +312,11 @@ function moodStepReady(s) {
   return { 1: !!s.color, 2: s.scenes.length > 0, 3: !!s.weather, 4: true, 5: !!s.pace }[s.step];
 }
 
-function moodQuestion(lang) {
+// opts.redraw: 다시 그리기 (기본: 화면 전체), opts.onDone: 결과 보기를 눌렀을 때, opts.scrollTop: 다음 질문으로 넘어갈 때
+function moodQuestion(lang, opts = {}) {
   const s = moodState;
   const M = (k, v) => mt(lang, k, v);
-  const redraw = () => render();
+  const redraw = opts.redraw || (() => render());
   let title, body;
   if (s.step === 1) {
     title = M("q1");
@@ -319,8 +379,9 @@ function moodQuestion(lang) {
             if (!moodStepReady(s)) return;
             if (last) {
               s.result = { char: moodCharacter(s), gauges: moodGauges(s) };
+              if (opts.onDone) opts.onDone();
               location.hash = "#mood/result";
-            } else { s.step += 1; redraw(); window.scrollTo(0, 0); }
+            } else { s.step += 1; redraw(); (opts.scrollTop || (() => window.scrollTo(0, 0)))(); }
           } })),
       el("p", { class: "note", text: M("disclaimer") }),
     ),
