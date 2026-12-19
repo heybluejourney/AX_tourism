@@ -37,6 +37,14 @@ LIGHT_FROM = 3         # 수술 날로부터 며칠 뒤부터 가벼운 일정�
 MAX_LIGHT = 4          # 회복 기간에 넣는 가벼운 일정 최대 개수 (이틀에 한 번)
 MAX_COURSES = 3        # '제주 숲길에서 바다까지' 무료 자연 코스 몇 개
 NEAR_COURSE_KM = 6     # 신제주에서 이 거리 안이면 가까운 코스 (하루 일정에도 넣기 쉬움)
+# 걸으며 보기 "제주 숲길에서 바다까지"의 활동 이름 (frontend/js/recommend.js WALK_PICKS.activities 와 같은 키)
+WALK_ACTIVITY_NAME = {
+    "gotjawal": {"ko": "곶자왈 걷기", "zh-CN": "榧子林漫步", "en": "Gotjawal forest walk"},
+    "songi": {"ko": "화산송이 걷기", "zh-CN": "火山石赤足步行", "en": "volcanic scoria barefoot walk"},
+    "geo": {"ko": "지질 체험", "zh-CN": "地质体验", "en": "geology walk"},
+    "yoga": {"ko": "편백숲 요가", "zh-CN": "扁柏林瑜伽", "en": "hinoki forest yoga"},
+    "surf": {"ko": "바다 서핑", "zh-CN": "海上冲浪", "en": "surfing"},
+}
 ADVICE = ["建议您治疗", "适合您的病", "诊断", "处方", "diagnos", "prescri", "you should get treatment", "treat your",
           "진단", "처방", "치료를 받", "완치", "효과를 보장", "최고", "인기"]
 
@@ -349,27 +357,31 @@ def _i18n(d: dict) -> I18nText:
     return I18nText(ko=d.get("ko", ""), zh=d.get("zh", ""), en=d.get("en", ""))
 
 
-def _course_reason(c: dict, req: RecommendIn) -> str:
+def _course_reason(c: dict, req: RecommendIn, match: list[str]) -> str:
     lang = req.lang if req.lang in PURPOSE_NAME else "en"
     purpose = PURPOSE_NAME[lang][req.purpose]
     near = c["distance_km"] <= NEAR_COURSE_KM
     gentle = req.purpose == "recovery" and not c["climb"]
+    names = ", ".join(WALK_ACTIVITY_NAME[a][lang] for a in match)
     if lang == "zh-CN":
-        s = f"按照{purpose}的旅行目的挑选的路线。走完后可以顺路去附近的餐厅或小店歇歇脚。"
+        s = f"与您边走边选的活动（{names}）相连的真实地点。" if match else ""
+        s += f"按照{purpose}的旅行目的挑选的路线。走完后可以顺路去附近的餐厅或小店歇歇脚。"
         s += "离新济州很近，短行程也能去。" if near else "需要乘车前往的半天路线，适合安排在比较空闲的一天。"
         return s + ("路线以平缓的林间步道为主，可以慢慢走。" if gentle else "")
     if lang == "ko":
-        s = f"{purpose} 목적에 맞춰 고른 코스예요. 다 걷고 나면 근처 식당이나 가게에 들러 쉬어 갈 수 있어요. "
+        s = f"걸으며 고른 활동({names})과 이어지는 실제 장소예요. " if match else ""
+        s += f"{purpose} 목적에 맞춰 고른 코스예요. 다 걷고 나면 근처 식당이나 가게에 들러 쉬어 갈 수 있어요. "
         s += "신제주에서 가까워 짧은 일정에도 다녀올 수 있어요." if near else "차로 이동하는 반나절 코스라 여유 있는 날에 맞아요."
         return s + (" 오르막이 적은 숲길이라 천천히 걷기 좋아요." if gentle else "")
-    s = f"Picked for a trip focused on {purpose}. After the walk you can rest at a nearby place to eat or shop. "
+    s = f"It links to what you picked on your walk ({names}). " if match else ""
+    s += f"Picked for a trip focused on {purpose}. After the walk you can rest at a nearby place to eat or shop. "
     s += "It is close to Shin-Jeju, so it fits even a short stay." if near else "It is a half-day trip by car, best on a day with free time."
     return s + (" The trail is mostly gentle, so you can take it slowly." if gentle else "")
 
 
 def _nature_courses(req: RecommendIn) -> list[RecCourse]:
     """무료 자연 코스를 규칙으로 고른다 (AI는 이유만 쓴다).
-    여행 목적이 맞는 코스 먼저, 하루 일정이면 신제주에서 가까운 코스 먼저,
+    걸으며 보기에서 고른 활동과 이어지는 코스가 맨 앞, 그다음 여행 목적이 맞는 코스, 하루 일정이면 신제주에서 가까운 코스 먼저,
     진료 후 회복이면 오름 오르막이 있는 코스는 뺀다.
     점수가 같으면 가까운 코스(바다·수목원)와 먼 코스(숲·곶자왈)를 번갈아 골라 숲에서 바다까지 섞이게 한다."""
     pool = []
@@ -377,19 +389,20 @@ def _nature_courses(req: RecommendIn) -> list[RecCourse]:
         if req.purpose == "recovery" and c["climb"]:
             continue
         near = c["distance_km"] <= NEAR_COURSE_KM
-        score = 3 * (req.purpose in c["purposes"])
+        match = [a for a in req.walk if a in c.get("activities", [])]
+        score = 3 * (req.purpose in c["purposes"]) + (8 + len(match) if match else 0)  # 고른 활동이 목적·거리보다 우선
         if req.days <= 1:
             score += 2 if near else -2
-        pool.append((score, i, near, c))
+        pool.append((score, i, near, c, match))
     picked: list[tuple] = []
     while pool and len(picked) < MAX_COURSES:
         best = min(pool, key=lambda x: (-x[0], sum(p[2] == x[2] for p in picked), x[1]))
         picked.append(best)
         pool.remove(best)
     return [RecCourse(id=c["id"], title=_i18n(c["title"]), summary=_i18n(c["summary"]), photo=c["photo"],
-                      distance_km=c["distance_km"], climb=c["climb"], places=c["places"],
-                      reason=_course_reason(c, req), reason_source="template")
-            for _, _, _, c in picked]
+                      distance_km=c["distance_km"], climb=c["climb"], walk_match=match, places=c["places"],
+                      reason=_course_reason(c, req, match), reason_source="template")
+            for _, _, _, c, match in picked]
 
 
 # ---------- 추천 이유 ----------
@@ -455,9 +468,11 @@ def _add_reasons(results: list[RecResult], req: RecommendIn, interests: set[str]
         "walk": [p["title"].get("ko", "") for p in c.places if p["role"] == "walk"],
         "stops": [p["title"].get("ko", "") for p in c.places if p["role"] == "stop"],
         "near_shin_jeju": c.distance_km <= NEAR_COURSE_KM, "climb": c.climb,
+        "matches_walk_picks": [WALK_ACTIVITY_NAME[a]["ko"] for a in c.walk_match],
     } for c in courses]
     conditions = {"interests": sorted(interests), "purpose": req.purpose, "companion": req.companion,
-                  "days": req.days, "within_budget": True}
+                  "days": req.days, "within_budget": True,
+                  "walk_picks": [WALK_ACTIVITY_NAME[a]["ko"] for a in req.walk]}  # 걸으며 보기에서 고른 활동
     try:
         ai = {x.id: x for x in gen.recommend(req.lang, conditions, payload).items}
     except AIError:
@@ -508,6 +523,7 @@ def recommend(db: Session, req: RecommendIn) -> RecommendOut:
     if req.lang not in THEME_NAME:  # zh-CN / en / ko 만 받는다. ko 는 언어권 가산점 없음
         req.lang = "en"
     req.subs = [s for s in req.subs if s in SUB_THEME]
+    req.walk = [a for a in dict.fromkeys(req.walk) if a in WALK_ACTIVITY_NAME]
     # 세부 항목만 골라도 그 업종을 고른 것으로 본다
     interests = {t for t in req.interests if t in THEMES} | set(_picked(req))
     curated = _curated(db, req, interests)

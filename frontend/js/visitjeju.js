@@ -34,6 +34,8 @@ const VJ_TEXT = {
     rec_course_hint: "고른 여행 목적과 일정에 맞춘 무료 자연 코스예요. 예약 없이 패키지 일정 사이에 다녀올 수 있어요.",
     rec_course_recovery: "시술·수술을 받았다면 병원에서 괜찮다고 한 활동만 해 주세요. 이 추천은 의료 조언이 아니에요.",
     credit: "출처: 제주관광공사 비짓제주",
+    rec_course_hint_walk: "걸으며 고른 활동을 실제 제주 장소로 이어 둔 무료 자연 코스예요. 예약 없이 패키지 일정 사이에 다녀올 수 있어요.",
+    walk_badge: "걸으며 고른 {names}",
   },
   "zh-CN": {
     near_title: "顺路可去的地方",
@@ -65,6 +67,8 @@ const VJ_TEXT = {
     rec_course_hint: "根据您选择的旅行目的和天数挑选的免费自然路线，无需预约，可安排在套餐行程之间。",
     rec_course_recovery: "如接受了治疗或手术，请只进行医院允许的活动。本推荐不构成医疗建议。",
     credit: "来源：济州观光公社 VISIT JEJU",
+    rec_course_hint_walk: "把您边走边选的活动连到济州真实地点的免费自然路线，无需预约，可安排在套餐行程之间。",
+    walk_badge: "边走边选：{names}",
   },
   en: {
     near_title: "Places to visit nearby",
@@ -96,6 +100,8 @@ const VJ_TEXT = {
     rec_course_hint: "Free nature courses picked for your purpose and length of stay. No booking needed; fit them between package days.",
     rec_course_recovery: "If you had a treatment or surgery, only do activities your clinic has approved. This is not medical advice.",
     credit: "Source: Jeju Tourism Organization, VISIT JEJU",
+    rec_course_hint_walk: "Free nature courses that link what you picked on your walk to real places in Jeju. No booking needed; fit them between package days.",
+    walk_badge: "From your walk: {names}",
   },
 };
 
@@ -232,13 +238,15 @@ async function vjCharSection(charId, lang, name, color) {
 const COURSE_NEAR_KM = 6; // 신제주에서 이보다 가까우면 "가까워요", 멀면 "차·택시로"
 
 // reason: 3번 탭 AI 추천에서 붙이는 추천 이유 { text, source: "ai" | "template" }
-function vjCourseCard(c, lang, fitName, reason) {
+// badge: 카드 위에 따로 붙일 표시 (예: 걸으며 고른 활동)
+function vjCourseCard(c, lang, fitName, reason, badge) {
   return el("a", { class: "card vj-card course-card", href: `#course/${encodeURIComponent(c.id)}` },
     vjImg(c.photo, vjPick(c.title, lang), "vj-img"),
     el("div", { class: "card-top" },
       el("span", { class: "badge vj-badge", text: vt(lang, "course_badge") }),
       el("span", { class: "badge muted", text: vt(lang, "half_day") }),
-      c.fit && fitName ? el("span", { class: "badge course-fit", text: vt(lang, "course_fit", { name: fitName }) }) : null),
+      c.fit && fitName ? el("span", { class: "badge course-fit", text: vt(lang, "course_fit", { name: fitName }) }) : null,
+      badge ? el("span", { class: "badge course-fit", text: badge }) : null),
     el("h3", { text: vjPick(c.title, lang) }),
     el("p", { class: "card-desc vj-intro", text: vjPick(c.summary, lang) }),
     el("div", { class: "vj-meta", text: vt(lang, "course_meta", { n: c.places.length, km: c.distance_km }) }),
@@ -253,15 +261,22 @@ function vjCourseCard(c, lang, fitName, reason) {
 
 // ④ 3번 탭 AI 추천 결과 아래 "제주 숲길에서 바다까지": 고른 목적·일정에 맞춘 무료 자연 코스
 // 고르기는 서버 규칙(recommend_service._nature_courses), 이유는 AI(실패하면 기본 문장)
+// 숲길 걸으며 보기에서 고른 활동과 이어지는 코스는 맨 앞에 오고, 카드에 그 활동 이름을 붙인다
 function vjRecCourseSection(courses, lang, purpose) {
   if (!courses || !courses.length) return [];
+  const actName = (k) => {
+    const p = typeof WALK_PICKS !== "undefined" && WALK_PICKS.activities[k];
+    return p ? (p[DATA_KEY[lang]] || p.en) : k;
+  };
+  const walked = courses.some((c) => (c.walk_match || []).length);
   return [
     el("section", { class: "rec-courses" },
       el("h2", { text: vt(lang, "rec_course_title") }),
-      el("p", { class: "desc vj-hint", text: vt(lang, "rec_course_hint") }),
+      el("p", { class: "desc vj-hint", text: vt(lang, walked ? "rec_course_hint_walk" : "rec_course_hint") }),
       purpose === "recovery" ? el("p", { class: "note medical", text: vt(lang, "rec_course_recovery") }) : null,
       el("div", { class: "grid grid-3 rec-course-grid" },
-        courses.map((c) => vjCourseCard(c, lang, null, { text: c.reason, source: c.reason_source }))),
+        courses.map((c) => vjCourseCard(c, lang, null, { text: c.reason, source: c.reason_source },
+          (c.walk_match || []).length ? vt(lang, "walk_badge", { names: c.walk_match.map(actName).join(" · ") }) : null))),
       el("p", { class: "note vj-credit", text: `${vt(lang, "credit")} · ${vt(lang, "course_note")}` })),
   ];
 }

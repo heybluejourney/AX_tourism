@@ -32,6 +32,8 @@ function recBody(lang) {
   return {
     interests: [...recState.interests], subs: [...recState.subs], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
     days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, lang,
+    // 숲길 걸으며 보기에서 고른 활동 → 무료 자연 코스 순서에 쓴다 (gotjawal, songi, geo, yoga, surf)
+    walk: recState.walk && recState.walk.kind === "nature" ? recState.walk.picks.map((p) => p.key).filter(Boolean) : [],
   };
 }
 
@@ -224,7 +226,7 @@ function applyWalkPicks() {
   if (!["activities", "beauty", "ingredient"].some((k) => q.has(k))) return;
   const picks = [];
   Object.keys(WALK_PICKS).forEach((k) => (q.get(k) || "").split(",").filter(Boolean).forEach((v) => {
-    if (WALK_PICKS[k][v]) picks.push(WALK_PICKS[k][v]);
+    if (WALK_PICKS[k][v]) picks.push({ ...WALK_PICKS[k][v], key: v });
   }));
   history.replaceState(null, "", location.pathname + location.hash);
   const kind = q.has("activities") ? "nature" : "beauty";

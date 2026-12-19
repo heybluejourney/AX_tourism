@@ -249,6 +249,7 @@ def _build_course(c: dict, by_id: dict[str, dict], items: list[dict]) -> dict | 
     return {
         "id": c["id"], "title": _lang_dict(c.get("title")), "summary": _lang_dict(c.get("summary")),
         "chars": c.get("chars", []), "purposes": c.get("purposes", []), "climb": bool(c.get("climb")),
+        "activities": c.get("activities", []),
         "photo": walks[0]["photo"] or walks[0]["thumb"],
         "distance_km": places[0]["from_prev_km"], "places": places,
     }

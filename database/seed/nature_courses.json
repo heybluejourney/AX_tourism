@@ -1,5 +1,5 @@
 {
-  "_note": "2번 탭 '무료 자연 코스'. walk 는 비짓제주(database/visitjeju/visitjeju.json) 장소 id 로, 걷는 순서대로 적는다. 마지막 걷는 곳 근처의 음식점·가게 2곳은 서버가 비짓제주 데이터에서 자동으로 고른다. chars 는 무드 체크 캐릭터 id (맞는 캐릭터 화면에서 먼저 보인다). 입장료가 없는 숲·해변·오름 위주로 골랐지만, 비짓제주 데이터에는 요금 정보가 없으므로 발표 전에 각 장소 요금·통제 여부를 확인한다. 비짓제주 장소가 아니라 우리 가상 업체와 섞지 않으며, 가격·예약이 없다. purposes 는 3번 탭 AI 추천의 여행 목적(rest 휴식·health 건강 관리·beauty 뷰티 케어·recovery 진료 후 회복) 중 맞는 것, climb 은 오름 오르막이 있는지 (진료 후 회복을 고르면 climb 코스는 추천하지 않는다).",
+  "_note": "2번 탭 '무료 자연 코스'. walk 는 비짓제주(database/visitjeju/visitjeju.json) 장소 id 로, 걷는 순서대로 적는다. 마지막 걷는 곳 근처의 음식점·가게 2곳은 서버가 비짓제주 데이터에서 자동으로 고른다. chars 는 무드 체크 캐릭터 id (맞는 캐릭터 화면에서 먼저 보인다). 입장료가 없는 숲·해변·오름 위주로 골랐지만, 비짓제주 데이터에는 요금 정보가 없으므로 발표 전에 각 장소 요금·통제 여부를 확인한다. 비짓제주 장소가 아니라 우리 가상 업체와 섞지 않으며, 가격·예약이 없다. purposes 는 3번 탭 AI 추천의 여행 목적(rest 휴식·health 건강 관리·beauty 뷰티 케어·recovery 진료 후 회복) 중 맞는 것, climb 은 오름 오르막이 있는지 (진료 후 회복을 고르면 climb 코스는 추천하지 않는다). activities 는 3번 탭 '제주 숲길에서 바다까지' 걸으며 보기(walk/index.html)에서 고르는 활동(gotjawal 곶자왈 걷기·songi 화산송이 걷기·geo 지질 체험·yoga 편백숲 요가·surf 바다 서핑) 중 이 코스와 이어지는 것 (고른 활동과 맞는 코스가 추천 맨 앞에 온다).",
   "courses": [
     {
       "id": "saryeoni",
@@ -16,6 +16,10 @@
         "recovery"
       ],
       "climb": false,
+      "activities": [
+        "songi",
+        "yoga"
+      ],
       "title": {
         "ko": "사려니숲길 삼나무 숲 걷기",
         "zh": "思连伊林荫道 杉树林漫步",
@@ -42,6 +46,10 @@
         "recovery"
       ],
       "climb": false,
+      "activities": [
+        "gotjawal",
+        "geo"
+      ],
       "title": {
         "ko": "선흘곶자왈 동백동산 숲 걷기",
         "zh": "善屹戈特贾瓦尔·冬柏东山 森林漫步",
@@ -68,6 +76,9 @@
         "recovery"
       ],
       "climb": false,
+      "activities": [
+        "gotjawal"
+      ],
       "title": {
         "ko": "화순곶자왈 생태탐방숲길 걷기",
         "zh": "华顺戈特贾瓦尔 生态探访林道漫步",
@@ -95,6 +106,10 @@
         "health"
       ],
       "climb": true,
+      "activities": [
+        "surf",
+        "geo"
+      ],
       "title": {
         "ko": "이호테우 해변에서 도두봉까지 바닷가 산책",
         "zh": "从梨湖木筏海岸到道头峰 海边散步",
@@ -123,6 +138,9 @@
         "health"
       ],
       "climb": true,
+      "activities": [
+        "yoga"
+      ],
       "title": {
         "ko": "한라수목원과 민오름 숲 산책",
         "zh": "汉拿树木园与敏岳 森林散步",
@@ -146,6 +164,9 @@
         "health"
       ],
       "climb": true,
+      "activities": [
+        "geo"
+      ],
       "title": {
         "ko": "새별오름 능선 걷기",
         "zh": "晓星岳 山脊漫步",
