@@ -109,10 +109,13 @@ RECOMMEND_PROMPT = """너는 제주 웰니스 의료관광 플랫폼의 추천 �
 - 숫자·가격·시간·거리를 쓰지 않는다 (화면이 따로 보여 준다).
 - 결과에 없는 업체·프로그램·혜택을 지어내지 않는다.
 - 효능·치료 효과를 보장하지 않고, 의료 진단·치료 조언을 하지 않는다. 의료 프로그램이 있으면 "병원과 직접 확인" 취지의 한 문장을 넣는다.
-- 순위·인기·최상급 표현(第一, 最好, 网红, best, No.1 등)을 쓰지 않는다.
+- 순위·인기·최상급 표현(第一, 最好, 网红, best, No.1, 최고, 1위, 인기 등)을 쓰지 않는다.
 - title_zh, title_en 은 custom 결과만 채운다 (숫자 금지, 15자/40자 이내). curated 는 빈 문자열.
 - id 는 그대로 돌려준다.
 """
+
+
+LANG_NAME = {"zh-CN": "중국어 간체", "en": "영어", "ko": "한국어"}
 
 
 def _recommend(self, lang: str, conditions: dict, results: list[dict]) -> AiReasons:
@@ -121,7 +124,7 @@ def _recommend(self, lang: str, conditions: dict, results: list[dict]) -> AiReas
     prompt = RECOMMEND_PROMPT.format(
         conditions=json.dumps(conditions, ensure_ascii=False),
         results=json.dumps(results, ensure_ascii=False, indent=2),
-        lang_name="중국어 간체" if lang == "zh-CN" else "영어",
+        lang_name=LANG_NAME.get(lang, "영어"),
     )
     waits = list(RETRY_WAITS)
     while True:

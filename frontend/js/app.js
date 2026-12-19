@@ -139,13 +139,14 @@ function message(text) {
 // ---------- 화면 ----------
 
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
+// 위쪽 소개(hero)는 고른 언어(한국어·간체·영문)를 따르지만, 두 패키지 줄은 한국어를 골라도 바뀌지 않는다.
 async function renderHome(lang) {
   const pkgs = await api("/api/packages");
   const row = (market, titleKey, descKey, rowLang) =>
     el("section", { class: "pkg-row" },
       el("div", { class: "section-head" },
-        el("h2", { lang: rowLang, text: t(lang, titleKey) }),
-        el("p", { class: "desc", lang: rowLang, text: t(lang, descKey) }),
+        el("h2", { lang: rowLang, text: t(rowLang, titleKey) }),
+        el("p", { class: "desc", lang: rowLang, text: t(rowLang, descKey) }),
       ),
       el("div", { class: "grid grid-4" },
         sortByTheme(pkgs.filter((p) => p.market === market)).map((p) => packageCard(p, lang, { lockLang: true })),
@@ -354,13 +355,21 @@ async function render() {
   const lang = route.audience === "partner" ? "ko" : getVisitorLang();
   const visitorLang = getVisitorLang();
 
+  // 업체 탭에서는 머리글 이름·소개를 업체용 문구(partner_brand 등)로 바꿔 쓴다
+  const headKey = (key) => (route.audience === "partner" && I18N.ko[`partner_${key}`] ? `partner_${key}` : key);
+
   document.documentElement.lang = lang;
   document.body.dataset.audience = route.audience;
-  document.title = t(lang, "brand");
+  document.title = t(lang, headKey("brand"));
 
   document.querySelectorAll("[data-i18n]").forEach((node) => {
-    node.textContent = t(lang, node.dataset.i18n) || t(visitorLang, node.dataset.i18n);
+    const key = headKey(node.dataset.i18n);
+    node.textContent = t(lang, key) || t(visitorLang, key);
   });
+  // 시연용 표시는 "시연용 · 가상 데이터"를 둘로 나눠 넣는다 (휴대폰 폭에서는 앞부분만 보인다)
+  const [demoMain, ...demoRest] = t(lang, "demo_banner").split("·");
+  document.querySelector(".demo-pill .demo-main").textContent = demoMain.trim();
+  document.querySelector(".demo-pill .demo-sub").textContent = demoRest.length ? ` · ${demoRest.join("·").trim()}` : "";
   document.querySelectorAll(".tabbar a").forEach((a) => {
     const on = a.dataset.tab === route.tab;
     a.classList.toggle("active", on);
