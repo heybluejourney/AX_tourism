@@ -103,6 +103,8 @@ async function renderPartner(_lang, step) {
     }
   }
   if (!step) return pStart(app);
+  // [팀원 C] 신청서가 없거나 아직 승인 전인데 주소로 바로 3~5단계를 열면 오류가 나던 것 → 갈 수 있는 단계로 보낸다
+  if (["convert", "review", "export"].includes(step) && !(app && app.status === "approved")) step = app ? "info" : "diagnosis";
   const body = await ({
     diagnosis: pDiagnosis, info: pInfo, convert: pConvert, review: pReview, export: pExport, account: pAccountGuide,
   }[step] || pDiagnosis)(app);
