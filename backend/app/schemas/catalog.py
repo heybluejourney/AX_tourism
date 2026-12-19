@@ -30,6 +30,7 @@ class BusinessOut(BaseModel):
     description: I18nText
     is_demo: bool
     is_new: bool = False
+    image: str = ""  # 업체 대표 사진 /media/... (업체 종류에 맞춘 시연용 이미지)
     programs: list[ProgramOut]
 
 
