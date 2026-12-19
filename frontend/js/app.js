@@ -323,10 +323,14 @@ async function renderHome(lang) {
   };
   const rowCn = row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN");
   const rowSea = row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en");
+  const g = await homeG(lang, pkgs); // [시안 G] 홈 구성 (js/home-g.js). 예전 배너·무드 띠(homeBanner·moodBanner)는 쓰지 않음
   return [
-    moodBanner(lang), // 무드 체크 팝업을 건너뛴 사람을 위한 "나중에 하기" 입구 (닫으면 이번 방문 동안 숨김, js/mood.js)
-    homeBanner(lang),
+    g.hero,
+    g.about,
+    g.cats,
     ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
+    g.stats,
+    g.cta,
     el("section", { class: "guide-strip" },
       el("a", { class: "card guide-card", href: "#entry" },
         el("span", { class: "guide-ico", "aria-hidden": "true" }, icon("plane", 22)),
@@ -491,12 +495,11 @@ function hero(lang, eyebrowKey, titleKey, descKey, img, actions = null) {
     track, el("span", { class: "photo-note", text: t(lang, "photo_note") }));
   if (imgs.length > 1) {
     let i = 0, paused = REDUCED_MOTION, timer = null;
-    const dots = imgs.map((_, k) => el("button", { type: "button", class: "hc-dot", "aria-label": `${k + 1} / ${imgs.length}`,
-      "aria-current": k === 0 ? "true" : "false", onclick: () => { go(k); restart(); } }));
+    const ind = gDots(imgs.length, (k) => { go(k); restart(); }); // [시안 G] 넘김 표시
     const go = (n) => {
       i = (n + imgs.length) % imgs.length;
       track.style.transform = `translateX(-${i * 100}%)`;
-      dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+      ind.set(i);
     };
     const tick = () => {
       if (!box.isConnected) { clearInterval(timer); return; }
@@ -532,7 +535,7 @@ function hero(lang, eyebrowKey, titleKey, descKey, img, actions = null) {
       const dx = e.changedTouches[0].clientX - x0; x0 = null;
       if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); restart(); }
     });
-    box.append(prev, next, el("div", { class: "hc-bar" }, pause, el("div", { class: "hc-dots" }, dots)));
+    box.append(prev, next, el("div", { class: "hc-bar" }, pause, ind));
   }
   return el("section", { class: `hero${imgs.length > 1 ? " hero-carousel-on" : ""}` }, intro, box);
 }
@@ -578,7 +581,7 @@ async function renderPackagesTab(lang) {
 
   return [
     moodBackChip(lang), // 무드 체크를 끝낸 뒤 전체 보기로 바꿨으면 "캐릭터 맞춤 보기" 버튼
-    el("p", { class: "eyebrow", text: "JEJU WELLNESS TRAVEL" }),
+    el("p", { class: "eyebrow", text: gT(lang).kicker }), // [시안 G] 화면 언어로
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
     // 패키지: 업종별 큰 사진 슬라이드 ① 의료 ② 웰니스 ③ 뷰티·힐링 (js/pkgshow.js)
@@ -614,7 +617,7 @@ function bizPopup(b, lang) {
       el("li", {}, el("span", { text: pick(p.name, lang) }), el("strong", { text: priceText(p, lang) })))) : null,
     el("div", { class: "biz-pop-foot" },
       el("span", { class: "hint", text: [X.programs.replace("{n}", progs.length), minPrice ? X.from.replace("{p}", won(minPrice, lang)) : ""].filter(Boolean).join(" · ") }),
-      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), icon("arrowRight", 16) /* [F-20] 글자 화살표 → 아이콘 */)),
+      el("a", { class: "biz-pop-more", href: `#business/${encodeURIComponent(b.id)}` }, el("span", { text: X.more }), el("span", { "aria-hidden": "true", text: " →" }))),
   );
 }
 
@@ -766,7 +769,7 @@ function revealOnScroll() {
   document.querySelectorAll("#view > *, #view .rail-track > .pkg-card, #view .grid > .card").forEach((node, k) => {
     if (node.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.9) return;
     node.classList.add("reveal");
-    node.style.setProperty("--d", `${[0, 50, 90, 120, 140, 155][k % 6]}ms`); // [F-16] 점점 좁아지는 간격 (같은 간격보다 자연스러움)
+    node.style.setProperty("--d", `${Math.min(k % 6, 5) * 60}ms`);
     revealIO.observe(node);
   });
 }
@@ -816,8 +819,6 @@ async function render() {
     nodes = [message(t(lang, "load_error"))];
   }
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
-  // [F-16] 화면 등장 애니메이션은 다른 화면으로 옮겨 왔을 때만 (칩·필터를 누를 때마다 다시 나오지 않게)
-  view.classList.toggle("route-enter", (location.hash.split("/")[0] || "#home") !== lastRevealRoute);
   view.replaceChildren(...nodes.filter(Boolean));
   runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
   tripHeader(visitorLang, route); // [시안 F-12] 머리글 "내 여행" 링크

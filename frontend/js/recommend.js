@@ -146,18 +146,18 @@ function recSkeleton(lang) {
  * (숲길 페이지는 walk/index.html?theme=wellness 로 열면 편백숲 요가 쉼터부터 보여 준다)
  */
 const WALK_TABS = [
-  { key: "nature", icon: "wellness", src: "walk/index.html" },  // [F-14] 이모지 → SVG 아이콘 이름
-  { key: "beauty", icon: "beauty", src: "beauty/index.html" },
+  { key: "nature", icon: "🌿", src: "walk/index.html" },
+  { key: "beauty", icon: "💆", src: "beauty/index.html" },
 ];
 
 // 걸으며 보기 첫 화면·맞춤 선택에 쓰는 문구 (방문객 화면이라 세 언어)
 const WALK_TEXT = {
   ko: {
     steps: ["걸으며 보기", "맞춤 선택", "추천 결과"],
-    nature: { kicker: "자연", title: "제주 숲길에서 바다까지",
+    nature: { kicker: "01 · 자연", title: "제주 숲길에서 바다까지",
       desc: "곶자왈 숲길로 걸어 들어가 화산송이, 편백숲 요가를 지나 바다 서핑까지. 스크롤로 걸으며 하고 싶은 활동을 골라요.",
       path: ["곶자왈 숲길", "화산송이·지질", "편백숲 요가", "바다 서핑"], cta: "숲길 걷기 시작" },
-    beauty: { kicker: "뷰티·의료", title: "거울 앞 뷰티 가이드",
+    beauty: { kicker: "02 · 뷰티·의료", title: "거울 앞 뷰티 가이드",
       desc: "거울 속 얼굴 부위를 눌러 시술 안내를 보고, 제주 원료 화장품까지 골라요.",
       path: ["이마·눈매", "쌍꺼풀·코·입술", "제주 원료 화장품"], cta: "거울 앞에 서기" },
     pick: "어느 길로 걸어 볼까요?",
@@ -167,10 +167,10 @@ const WALK_TEXT = {
   },
   "zh-CN": {
     steps: ["边走边看", "定制选择", "推荐结果"],
-    nature: { kicker: "自然", title: "从济州林间小路走到大海",
+    nature: { kicker: "01 · 自然", title: "从济州林间小路走到大海",
       desc: "走进榧子林（Gotjawal）小路，经过火山石、扁柏林瑜伽，一直走到海边冲浪。边滚动边挑选想做的活动。",
       path: ["榧子林小路", "火山石·地质", "扁柏林瑜伽", "海上冲浪"], cta: "开始林间漫步" },
-    beauty: { kicker: "美容·医疗", title: "镜子前的美容指南",
+    beauty: { kicker: "02 · 美容·医疗", title: "镜子前的美容指南",
       desc: "点击镜中的面部部位查看项目介绍，再挑选济州原料化妆品。",
       path: ["额头·眼周", "双眼皮·鼻子·嘴唇", "济州原料化妆品"], cta: "站到镜子前" },
     pick: "想走哪条路？",
@@ -180,10 +180,10 @@ const WALK_TEXT = {
   },
   en: {
     steps: ["Walk through", "Fine-tune", "Your picks"],
-    nature: { kicker: "Nature", title: "From Jeju forest trails to the sea",
+    nature: { kicker: "01 · Nature", title: "From Jeju forest trails to the sea",
       desc: "Walk into a Gotjawal forest, past volcanic scoria and hinoki forest yoga, all the way to surfing. Pick what you'd like to do as you scroll.",
       path: ["Gotjawal forest", "Scoria · geology", "Hinoki forest yoga", "Surfing"], cta: "Start the forest walk" },
-    beauty: { kicker: "Beauty · Medical", title: "Beauty guide at the mirror",
+    beauty: { kicker: "02 · Beauty · Medical", title: "Beauty guide at the mirror",
       desc: "Tap parts of the face in the mirror to see treatment guides, then pick Jeju-ingredient cosmetics.",
       path: ["Forehead · eyes", "Eyelids · nose · lips", "Jeju-ingredient cosmetics"], cta: "Step up to the mirror" },
     pick: "Which way would you like to walk?",
@@ -253,7 +253,7 @@ function walkIntro(lang) {
         el("span", { class: "ws-title", text: x.title }),
         el("span", { class: "ws-desc", text: x.desc }),
         el("span", { class: "ws-path" }, x.path.map((p, i) => el("span", { style: `--i:${i}`, text: p }))),
-        el("span", { class: "ws-cta" }, el("span", { text: x.cta }), el("span", { class: "ws-arrow", "aria-hidden": "true" }, icon("arrowRight", 18))),
+        el("span", { class: "ws-cta" }, el("span", { text: x.cta }), el("span", { class: "ws-arrow", "aria-hidden": "true", text: "→" })),
       ));
   };
   return el("section", { class: "walk-split" },
@@ -263,7 +263,7 @@ function walkIntro(lang) {
       recSteps(lang, 1),
       el("p", { class: "ws-pick", text: W.pick })),
     el("div", { class: "ws-foot" },
-      el("a", { class: "ws-skip", href: "#recommend/form" }, el("span", { text: W.skip }), icon("arrowRight", 16)),
+      el("a", { class: "ws-skip", href: "#recommend/form", text: `${W.skip} →` }),
       recState.result ? el("a", { class: "ws-skip", href: "#recommend/form", text: W.prev }) : null,
       W.lang_note ? el("span", { class: "ws-note", text: W.lang_note }) : null),
   );
@@ -275,7 +275,7 @@ function recSteps(lang, now) {
   return el("ol", { class: "rec-steps", "aria-label": W.steps.join(" → ") },
     W.steps.map((label, i) => {
       const n = i + 1;
-      const inner = [el("span", { class: "rs-num" }, n < now ? icon("check", 14) : String(n)), el("span", { text: label })];
+      const inner = [el("span", { class: "rs-num", text: n < now ? "✓" : String(n) }), el("span", { text: label })];
       return el("li", { class: n === now ? "now" : n < now ? "done" : "" , "aria-current": n === now ? "step" : null },
         n === 1 && now > 1 ? el("a", { href: "#recommend", title: W.again }, inner) : inner);
     }));
@@ -289,7 +289,7 @@ function walkPicked(lang) {
   const key = DATA_KEY[lang];
   return el("section", { class: "card walk-picked" },
     el("div", { class: "wp-head" },
-      el("h2", { class: "wp-title", text: W.picked }),
+      el("span", { class: "eyebrow", text: W.picked }),
       el("a", { class: "wp-again", href: "#recommend", text: W.again })),
     el("div", { class: "wp-chips" }, w.picks.map((p, i) => el("span", { class: `wp-chip theme-${p.theme}`, style: `--i:${i}`, text: p[key] || p.en }))),
     el("p", { class: "hint", text: W.picked_hint }),
@@ -300,9 +300,7 @@ function walkPicked(lang) {
 function openWalk(w, lang) {
   document.querySelector(".walk-overlay")?.remove();
   const close = () => {
-    // [F-16] 닫힐 때 짧게 사라진다
-    overlay.classList.add("closing");
-    setTimeout(() => overlay.remove(), REDUCED_MOTION ? 0 : 180);
+    overlay.remove();
     document.documentElement.classList.remove("walk-open");
     removeEventListener("keydown", onKey);
     removeEventListener("hashchange", close);
@@ -310,7 +308,7 @@ function openWalk(w, lang) {
   const onKey = (e) => { if (e.key === "Escape") close(); };
   const overlay = el("div", { class: "walk-overlay", role: "dialog", "aria-modal": "true", "aria-label": t(lang, `walk_${w.key}`) },
     el("iframe", { src: w.src, title: t(lang, `walk_${w.key}`) }),
-    el("button", { type: "button", class: "walk-close", onclick: close }, icon("x", 18), t(lang, "walk_close")),
+    el("button", { type: "button", class: "walk-close", text: `✕ ${t(lang, "walk_close")}`, onclick: close }),
   );
   document.body.append(overlay);
   document.documentElement.classList.add("walk-open");
