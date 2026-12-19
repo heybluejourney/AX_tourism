@@ -27,7 +27,7 @@ const PKG_SHOWS = [
   { key: "wellness", themes: ["wellness"] },
   { key: "other", themes: ["beauty", "healing"] },
 ];
-const PS_THEME_COLOR = { medical: "#2e6480", beauty: "#a84d72", healing: "#3f7f5c", wellness: "#1d6b66" }; // [F-18] 사이트 업종 색과 통일
+const PS_THEME_COLOR = { medical: "#2e6480", beauty: "#b8577a", healing: "#3f7f5c", wellness: "#7a5ca8" };
 const PS_AUTO_MS = 6500;
 
 function pkgShowcase(allPkgs, lang, show, num) {
@@ -79,7 +79,7 @@ function pkgShowcase(allPkgs, lang, show, num) {
           el("span", { class: "ps-demo", text: t(lang, "demo_banner").split("·")[0].trim() })),
         el("div", { class: "ps-actions" },
           el("a", { class: "ps-view", href: `#package/${encodeURIComponent(pkg.id)}`, draggable: "false" },
-            el("span", { text: X.view }), el("span", { class: "ps-arrow", "aria-hidden": "true" }, arrow("arrowRight", "→")) /* [F-18] 글자 화살표 → 아이콘 */),
+            el("span", { text: X.view }), el("span", { class: "ps-arrow", "aria-hidden": "true", text: "→" })),
           heartFor(pkg))),
     );
   });
@@ -98,6 +98,7 @@ function pkgShowcase(allPkgs, lang, show, num) {
       el("small", { text: won(pkg.total_price_krw, lang) })),
     el("span", { class: "ps-bar", "aria-hidden": "true" })));
   const counter = el("span", { class: "ds-counter", "aria-live": "polite" });
+  const ind = gDots(n, (k) => go(k), title); // [시안 G] 사진 위 넘김 표시
   const toggle = el("button", { type: "button", class: "rail-btn ps-toggle", onclick: () => { paused = !paused; sync(); } });
   const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => go(cur - 1) }, arrow("chevronLeft", "←"));
   const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => go(cur + 1) }, arrow("chevronRight", "→"));
@@ -124,6 +125,7 @@ function pkgShowcase(allPkgs, lang, show, num) {
       if (k === cur) { b.classList.remove("run"); void b.offsetWidth; } // 진행 막대를 처음부터
     });
     counter.textContent = `${cur + 1} / ${n}`;
+    ind.set(cur);
     place();
     sync();
   }
@@ -168,10 +170,11 @@ function pkgShowcase(allPkgs, lang, show, num) {
     } },
     el("div", { class: "ps-head" },
       el("div", {},
+        el("span", { class: "ps-num", text: String(num).padStart(2, "0") }),
         el("h2", { text: title }),
         el("p", { class: "desc", text: desc })),
-      el("div", { class: "ds-ctl" }, counter, n > 1 ? toggle : null, prev, next)),
-    stage,
+      el("div", { class: "ds-ctl" }, n > 1 ? toggle : null, prev, next)),
+    el("div", { class: "ps-stage-wrap" }, stage, n > 1 ? ind : null),
     el("div", { class: "ps-thumbs", style: `--n:${n}; --dur:${PS_AUTO_MS}ms` }, thumbs),
   );
 

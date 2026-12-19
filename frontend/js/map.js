@@ -2,7 +2,7 @@
  * OpenStreetMap 지도 (Leaflet, 키 없음). 업체 위치는 모두 가상 위치다.
  * makeMap() 은 지도 자리를 먼저 만들고, 화면에 붙은 뒤 runMapInits() 가 실제 지도를 그린다.
  */
-const CAT_COLOR = { medical: "#2e6480", beauty: "#a84d72", healing: "#3f7f5c", wellness: "#1d6b66", vj: "#e8892f" }; // [F-20] 웰니스·뷰티 색을 사이트 업종 색과 통일 // vj: 비짓제주 실제 장소
+const CAT_COLOR = { medical: "#2e6480", beauty: "#b8577a", healing: "#3f7f5c", wellness: "#7a5ca8", vj: "#e8892f" }; // vj: 비짓제주 실제 장소
 const SHIN_JEJU = [33.4865, 126.4860];
 let pendingMaps = [];
 let liveMaps = [];
