@@ -17,6 +17,8 @@ h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spaci
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* 공통: 위쪽 바로가기, 설명 패널, 체크 버튼 */
 .steps{position:fixed;left:50%;top:14px;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;max-width:calc(100vw - 24px);z-index:45;padding:7px 14px;border-radius:22px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);transition:opacity .3s}
+/* [팀원 C] 가운데 정렬(left:50%) 때문에 폭이 화면 절반으로 묶여 두 줄로 꺾이던 것 → 내용 폭만큼 한 줄로. 제목은 낱말 중간에서 끊기지 않게 */
+.steps{width:max-content}.box h1,.box p,.title h1,#outro h1{word-break:keep-all}
 .steps b{font-size:11.5px;color:var(--muted);font-weight:600}
 .steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;color:var(--ink);min-height:28px}
 .steps i{width:10px;height:10px;border-radius:50%;border:1.8px solid var(--ink);background:var(--card);flex:none;transition:.3s}

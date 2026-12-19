@@ -1690,3 +1690,41 @@ body[data-audience="partner"] .g-util .lang-switch { display: none; }
   #view .pt-prev-body { padding: 24px 20px !important; }
   #view .pt-cta { width: 100%; justify-content: center; }
 }
+
+/* ── 로고: 뤼미에르 (팀원 C, 12/20) ── */
+.topbar .brand.brand-logo{display:flex!important;flex-direction:row!important;align-items:center!important;gap:0!important;height:auto!important;padding:0!important;background:none!important}
+.topbar .brand.brand-logo img{display:block!important;height:52px!important;width:auto!important;max-width:none!important}
+@media (max-width:600px){.topbar .brand.brand-logo img{height:42px!important}}
+
+/* 업체 입점: 좁은 화면에서 단계 줄이 가로 스크롤일 때 사진 카드가 찌그러지지 않게 숨긴다 (팀원 C, 12/20) */
+@media (max-width: 899px) {
+  #view .p-side .p-side-photo { display: none !important; }
+  #view .p-side { align-items: center; }
+  #view .p-side .p-step { flex: 0 0 auto; white-space: nowrap; }
+}
+
+/* 지도: 크림 바탕에 맞춘 깔끔한 테두리, 타일 사이 틈 없애기 (팀원 C, 12/20) */
+#view .map-box .map { border-radius: var(--radius-s) !important; border: 1px solid var(--g-line) !important; background: #eef0ea !important; overflow: hidden; }
+#view .map-box .leaflet-tile-pane { filter: saturate(.55) sepia(.12) contrast(.96) brightness(1.03); }
+#view .map-box .map.map-offline::after { content: "지도를 불러오지 못했어요 · 인터넷 연결을 확인해 주세요"; position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 500;
+  padding: 6px 12px; border-radius: 999px; background: #fffdf9; border: 1px solid var(--g-line); font-size: 12px; color: var(--color-text-secondary); }
+#view .map-box .leaflet-container { font-family: var(--sans) !important; }
+#view .map-box .leaflet-control-attribution { font-size: 10px !important; background: rgba(255,253,249,.85) !important; }
+#view .map-box .leaflet-bar a { color: var(--g-dark) !important; }
+
+/* 업체 입점 첫 화면 사진: 팀이 만든 원래 배치(사진 6장 3단 + 떠 있는 표시 3개)를 그대로 쓴다 (팀원 C, 12/20)
+   고친 것만: 사진이 천천히 확대되다 칸보다 작아져 반복·이음새가 보이던 애니메이션을 끄고 칸에 꽉 맞춤,
+   떠 있는 표시가 사진 위에서도 읽히게 옅은 그림자, '시연용 이미지' 글자를 어두운 알약 위에 */
+#view .pt-mosaic .pt-tile { background-size: cover !important; background-repeat: no-repeat !important; background-position: center !important;
+  animation: pt-rise .8s cubic-bezier(.22, 1, .36, 1) both !important; animation-delay: calc(var(--i) * 90ms) !important; }
+#view .pt-mosaic .pt-float { box-shadow: 0 6px 18px rgba(24, 33, 28, .14) !important; animation: pt-rise .8s .5s cubic-bezier(.22, 1, .36, 1) both !important; }
+#view .pt-mosaic .pt-float.f2 { animation-delay: .65s !important; } #view .pt-mosaic .pt-float.f3 { animation-delay: .8s !important; }
+#view .pt-mosaic .pt-note { left: 10px !important; bottom: 10px !important; padding: 3px 9px !important; border-radius: 999px !important;
+  background: rgba(24,33,28,.6) !important; color: #fff !important; font-size: 11px !important; line-height: 1.3 !important; }
+@media (prefers-reduced-motion: reduce) { #view .pt-mosaic .pt-tile, #view .pt-mosaic .pt-float { animation: none !important; } }
+
+/* 무드 체크 팝업·일차 슬라이더: 코드로 옮긴 포커스(tabindex=-1)에 민트 테두리가 그려지던 것 없애기.
+   키보드로 버튼을 옮길 때의 테두리(:focus-visible)는 버튼마다 그대로 남는다 (팀원 C, 12/20) */
+.mood-panel:focus, .mood-panel:focus-visible, [tabindex="-1"]:focus { outline: none !important; box-shadow: none !important; }
+/* 자가진단 결과의 '보완 필요/준비됨' 표시가 칸 너비로 길게 늘어나던 것 → 글자 길이만큼 (팀원 C, 12/20) */
+#view div.badge { width: fit-content !important; }

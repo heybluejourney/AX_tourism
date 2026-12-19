@@ -25,6 +25,17 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="제주 웰니스 의료관광 플랫폼 (시연용)", lifespan=lifespan)
 
+
+# [팀원 C] 화면 파일(html·js·css)은 브라우저가 옛 버전을 들고 있지 않게 매번 서버에 확인하게 한다.
+# 고친 디자인이 새로고침만으로 바로 보이게 하려는 것. 사진(/media)은 그대로 캐시한다.
+@app.middleware("http")
+async def no_stale_frontend(request, call_next):
+    response = await call_next(request)
+    path = request.url.path
+    if not path.startswith(("/api", "/media")) and (path == "/" or path.endswith((".html", ".js", ".css"))):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 app.include_router(health.router)
 app.include_router(catalog.router)
 app.include_router(onboarding.router)
