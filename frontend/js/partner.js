@@ -10,11 +10,19 @@
  * 진행 중인 신청 번호는 이 브라우저의 localStorage(partnerAppId)에 둔다.
  */
 const P_STEPS = [
-  { id: "diagnosis", label: "자가진단" },
-  { id: "info", label: "정보 입력" },
-  { id: "convert", label: "간체 변환" },
-  { id: "review", label: "검토·승인" },
-  { id: "export", label: "내보내기" },
+  { id: "diagnosis", label: "자가진단", img: "/media/pkg-medical2.jpg", desc: "질문 몇 개로 해외 홍보 준비가 어디까지 됐는지 확인해요." },
+  { id: "info", label: "정보 입력", img: "/media/pkg-tea1.jpg", desc: "프로그램·가격·운영 시간처럼 바뀌지 않는 사실만 적어요." },
+  { id: "convert", label: "간체 변환", img: "/media/pkg-beauty5.jpg", desc: "한국어 원문(A)과 간체(A′)를 나란히 놓고 한국어 해석으로 확인해요." },
+  { id: "review", label: "검토·승인", img: "/media/pkg-recovery2.jpg", desc: "가격·예약·효능·의료광고 표현을 자동 검사하고 사장님이 승인해요." },
+  { id: "export", label: "내보내기", img: "/media/pkg-wellness3.jpg", desc: "플랫폼·샤오홍슈·따종디엔핑용 글을 복사하거나 TXT로 받아요." },
+];
+// 업체 입점 화면 사진 (database/image, Gemini로 만든 시연용 이미지)
+const P_HERO_IMGS = ["/media/pkg-medical2.jpg", "/media/pkg-beauty5.jpg", "/media/pkg-class.jpg", "/media/pkg-wellness.jpg", "/media/pkg-rest2.jpg", "/media/pkg-spa.jpg"];
+const P_CAT_CARDS = [
+  { id: "medical", img: "/media/pkg-medical.jpg", eg: "건강검진 · 피부 시술 · 한방 · 성형 상담" },
+  { id: "beauty", img: "/media/pkg-beauty4.jpg", eg: "에스테틱 · 네일 · 헤어 · 퍼스널컬러 · 화장품" },
+  { id: "healing", img: "/media/pkg-class2.jpg", eg: "공예 · 요리 · 베이킹 · 떡 만들기 클래스" },
+  { id: "wellness", img: "/media/pkg-wellness2.jpg", eg: "요가 · 명상 · 스파 · 족욕 · 다도" },
 ];
 const P_CATEGORIES = { medical: "의료", beauty: "뷰티", healing: "힐링", wellness: "웰니스" };
 const P_CHANNELS = { platform: "플랫폼 소개 (간체·영문)", xiaohongshu: "샤오홍슈", dianping: "따종디엔핑" };
@@ -104,7 +112,13 @@ async function renderPartner(_lang, step) {
 function pSidebar(step, app) {
   const approved = app && app.status === "approved";
   const reachable = { diagnosis: true, info: true, convert: approved, review: approved, export: approved };
+  const idx = P_STEPS.findIndex((s) => s.id === step);
+  const cur = P_STEPS[idx];
   return el("aside", { class: "p-side" },
+    cur ? el("div", { class: "p-side-photo", style: `background-image:url('${cur.img}')` },
+      el("span", { class: "p-side-step", text: `STEP ${idx + 1} / ${P_STEPS.length}` }),
+      el("strong", { text: cur.label }),
+      el("span", { class: "p-side-bar", "aria-hidden": "true" }, el("i", { style: `width:${((idx + 1) / P_STEPS.length) * 100}%` }))) : null,
     el("div", { class: "caption", text: "입점 작업공간" }),
     P_STEPS.map((s, i) =>
       el("button", {
@@ -121,31 +135,92 @@ function pSidebar(step, app) {
 }
 
 // ---------- 시작 ----------
+// 사진 모자이크 머리 → 이런 업체가 입점해요(업종 사진 카드, 누르면 그 업종으로 자가진단) → 입점 5단계 → 간체 변환 미리보기 → 마지막 띠
 
-function pStart(app) {
+async function pStart(app) {
+  let businesses = [];
+  try { businesses = await api("/api/businesses"); } catch {}
+  const count = (cat) => businesses.filter((b) => b.category === cat).length;
+  const begin = (cat) => {
+    if (cat) { pState.diag = { category: cat, answers: {} }; pState.diagResult = null; }
+    pGo(app && !cat ? (app.status === "approved" ? "convert" : "info") : "diagnosis");
+  };
+  const mainCta = el("button", { type: "button", class: "btn-accent pt-cta", onclick: () => begin() },
+    el("span", { text: app ? "이어서 하기" : "무료 해외 홍보 자가진단 시작" }), el("span", { class: "pt-arrow", "aria-hidden": "true", text: "→" }));
+
+  const hero = el("section", { class: "pt-hero" },
+    el("div", { class: "pt-hero-text" },
+      el("p", { class: "eyebrow", text: "제주 업체 해외 홍보" }),
+      el("h1", {}, "우리 업체를 ", el("em", { text: "중화권·동남아" }), " 관광객에게 알려 보세요."),
+      el("p", { class: "desc", text: "자가진단부터 정보 입력, 간체 변환, 사장님 검토, 내보내기까지 한 번에 준비해요. 승인한 업체는 방문객 화면에 신규 입점으로 보여요." }),
+      el("div", { class: "hero-actions" },
+        mainCta,
+        app ? el("button", { type: "button", class: "btn-ghost", text: "새로 시작",
+          onclick: () => { localStorage.removeItem("partnerAppId"); pState.diag = { category: "", answers: {} }; pState.diagResult = null; pGo("diagnosis"); } }) : null),
+      businesses.length ? el("div", { class: "pt-stats" },
+        el("span", {}, el("strong", { text: String(businesses.length) }), "곳이 입점 중"),
+        ...Object.keys(P_CATEGORIES).map((c) => el("span", { class: `pt-stat theme-${c}` }, P_CATEGORIES[c], el("b", { text: String(count(c)) })))) : null,
+      app ? el("p", { class: "hint", text: `진행 중인 신청 #${app.id} · ${app.status === "approved" ? "정보 승인됨" : "작성 중"}` }) : null),
+    el("div", { class: "pt-mosaic", "aria-hidden": "true" },
+      P_HERO_IMGS.map((src, i) => el("div", { class: `pt-tile t${i + 1}`, style: `background-image:url('${src}'); --i:${i}` })),
+      el("span", { class: "pt-float f1" }, el("b", { text: "✓" }), "간체 변환 완료"),
+      el("span", { class: "pt-float f2" }, el("b", { text: "小红书" }), "소개글 준비"),
+      el("span", { class: "pt-float f3" }, el("b", { text: "3/3" }), "사실 검수 통과"),
+      el("span", { class: "photo-note pt-note", text: "시연용 이미지" })),
+  );
+
+  const cats = el("section", { class: "pt-section" },
+    el("div", { class: "pt-head" },
+      el("h2", { text: "이런 업체가 입점해요" }),
+      el("p", { class: "desc", text: "업종을 누르면 그 업종으로 자가진단을 바로 시작해요." })),
+    el("div", { class: "pt-cats" }, P_CAT_CARDS.map((c) =>
+      el("button", { type: "button", class: `pt-cat theme-${c.id}`, onclick: () => begin(c.id) },
+        el("span", { class: "pt-cat-img", style: `background-image:url('${c.img}')` }),
+        el("span", { class: "pt-cat-shade" }),
+        el("span", { class: "pt-cat-body" },
+          el("span", { class: "pt-cat-name" }, P_CATEGORIES[c.id], businesses.length ? el("small", { text: `${count(c.id)}곳` }) : null),
+          el("span", { class: "pt-cat-eg", text: c.eg }),
+          el("span", { class: "pt-cat-go", text: "이 업종으로 진단 →" }))))),
+  );
+
+  const steps = el("section", { class: "pt-section" },
+    el("div", { class: "pt-head" },
+      el("h2", { text: "입점은 5단계면 끝나요" }),
+      el("p", { class: "desc", text: "AI는 번역 초안만 돕고, 가격·예약·효능 같은 사실은 사장님이 적고 승인해요." })),
+    el("ol", { class: "pt-steps" }, P_STEPS.map((st, i) =>
+      el("li", { class: "pt-step", style: `--i:${i}` },
+        el("span", { class: "pt-step-img", style: `background-image:url('${st.img}')` },
+          el("span", { class: "pt-step-num", text: String(i + 1).padStart(2, "0") })),
+        el("strong", { text: st.label }),
+        el("span", { class: "pt-step-desc", text: st.desc })))),
+  );
+
+  const preview = el("section", { class: "pt-section pt-preview" },
+    el("div", { class: "pt-prev-photo", style: "background-image:url('/media/pkg-rest2.jpg')" },
+      el("span", { class: "photo-note", text: "예시 · 시연용 이미지" })),
+    el("div", { class: "pt-prev-body" },
+      el("p", { class: "eyebrow", text: "간체 변환 미리보기 · 예시" }),
+      el("h2", { text: "원문과 번역을 나란히, 한국어 해석으로 확인해요" }),
+      el("div", { class: "pt-ab" },
+        el("div", { class: "pt-ab-row" }, el("span", { class: "pt-ab-tag", text: "A 한국어 원문" }),
+          el("p", { text: "제주 감귤 껍질을 띄운 족욕과 따뜻한 한방차로 여행 피로를 풀어 보세요. 1인 2만 원, 예약은 전화로 받아요." })),
+        el("div", { class: "pt-ab-row zh" }, el("span", { class: "pt-ab-tag", text: "A′ 간체" }),
+          el("p", { lang: "zh-CN", text: "用漂着济州柑橘皮的足浴和温热的韩方茶，舒缓旅途的疲劳。每人2万韩元，电话预约。" })),
+        el("div", { class: "pt-ab-row rt" }, el("span", { class: "pt-ab-tag", text: "다시 한국어로" }),
+          el("p", { text: "제주 감귤 껍질을 띄운 족욕과 따뜻한 한방차로 여행의 피로를 풀어요. 1인 2만 원, 전화 예약." }))),
+      el("div", { class: "pt-checks" },
+        ["가격 원문과 같음", "예약 방법 같음", "효능·치료 표현 없음"].map((c) => el("span", {}, el("b", { text: "✓" }), c)))),
+  );
+
+  const band = el("section", { class: "pt-band", style: "background-image:url('/media/color-sea.jpg')" },
+    el("div", { class: "pt-band-body" },
+      el("h2", { text: "3분이면 자가진단이 끝나요" }),
+      el("p", { text: "가입 없이 시작하고, 신청 번호는 이 브라우저에 저장돼요." }),
+      el("button", { type: "button", class: "pt-band-btn", onclick: () => begin() }, app ? "이어서 하기 →" : "무료 자가진단 시작 →")));
+
   return [
-    el("section", { class: "hero" },
-      el("div", { class: "intro" },
-        el("p", { class: "eyebrow", text: "제주 업체 해외 홍보" }),
-        el("h1", { text: "우리 업체를 중화권·동남아 관광객에게 알려 보세요." }),
-        el("p", { class: "desc", text: "자가진단부터 정보 입력, 간체 변환, 사장님 검토, 내보내기까지 한 번에 준비합니다. 승인한 업체는 방문객 화면에 신규 입점으로 보여요." }),
-        el("div", { class: "hero-actions" },
-          el("button", { type: "button", class: "btn-accent", text: app ? "이어서 하기 →" : "무료 해외 홍보 자가진단 시작 →",
-            onclick: () => pGo(app ? (app.status === "approved" ? "convert" : "info") : "diagnosis") }),
-          app ? el("button", { type: "button", class: "btn-ghost", text: "새로 시작",
-            onclick: () => { localStorage.removeItem("partnerAppId"); pState.diag = { category: "", answers: {} }; pState.diagResult = null; pGo("diagnosis"); } }) : null,
-        ),
-      ),
-      el("div", { class: "hero-photo", style: "background-image:url('images/hero_recommend.jpg')", role: "img", "aria-label": "시연용 연출 이미지" },
-        el("span", { class: "photo-note", text: "시연용 연출 이미지" })),
-    ),
-    el("div", { class: "grid grid-3" },
-      [["업체에 맞는 진단", "해외 홍보 준비가 어디까지 됐는지 질문 몇 개로 확인해요."],
-       ["간체·영문 변환", "한국어 원문(A)과 간체 결과(A′)를 나란히 놓고 한국어 해석으로 확인해요."],
-       ["사실 기반 검수", "가격·예약·효능·의료광고 표현을 자동으로 검사하고 사장님이 승인해요."]]
-        .map(([h, p]) => el("div", { class: "card" }, el("h3", { text: h }), el("p", { class: "card-desc", text: p }))),
-    ),
-    el("p", { class: "notice", text: "작동형 시연입니다. 샤오홍슈·따종디엔핑 자동 게시는 구현하지 않았고(미구현·시연), 결과는 복사·TXT로 내보냅니다." }),
+    hero, cats, steps, preview, band,
+    el("p", { class: "notice", text: "작동형 시연입니다. 샤오홍슈·따종디엔핑 자동 게시는 구현하지 않았고(미구현·시연), 결과는 복사·TXT로 내보냅니다. 사진은 Gemini로 만든 시연용 이미지예요." }),
     el("p", { class: "note" }, el("a", { href: "#partner/account", text: "계정 방식 안내 보기 →" })),
   ];
 }
