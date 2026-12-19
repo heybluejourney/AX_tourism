@@ -130,28 +130,67 @@ async function api(path) {
 
 // ---------- 공통 조각 ----------
 
+// [시안 F] 찜: 이 기기 브라우저에만 저장 (계정·서버 없음)
+const FAV_KEY = "fav_pkgs";
+const favs = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+function toggleFav(id) {
+  favs.has(id) ? favs.delete(id) : favs.add(id);
+  localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
+}
+
 function packageCard(pkg, lang, { lockLang = false } = {}) {
   // lockLang: 홈처럼 카드가 자기 언어(중화권=간체, 동남아=영문)로 고정될 때
   const cardLang = lockLang ? pkg.default_lang : lang;
-  const go = () => {
+  const go = (e) => {
+    e.preventDefault();
     // 카드를 누르면 그 패키지 언어로 바꾼다 → 2·3번 탭에도 반영
     if (lockLang) setVisitorLang(pkg.default_lang);
     location.hash = `#package/${encodeURIComponent(pkg.id)}`;
   };
+  const heart = el("button", { type: "button", class: "fav-btn", "aria-pressed": String(favs.has(pkg.id)),
+    "aria-label": t(cardLang, favs.has(pkg.id) ? "fav_remove" : "fav_add"),
+    onclick: (e) => {
+      e.stopPropagation();
+      toggleFav(pkg.id);
+      const on = favs.has(pkg.id);
+      heart.setAttribute("aria-pressed", String(on));
+      heart.setAttribute("aria-label", t(cardLang, on ? "fav_remove" : "fav_add"));
+    } });
+  heart.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  // 카드 전체를 누르면 상세로 (제목 링크가 카드 전체를 덮음). 찜 버튼은 그 위에 따로 눌림.
   return el(
-    "a",
-    { class: `card pkg-card theme-${pkg.theme}`, href: `#package/${pkg.id}`, lang: cardLang, onclick: (e) => { e.preventDefault(); go(); } },
+    "div",
+    { class: `card pkg-card theme-${pkg.theme}`, lang: cardLang },
+    themeCover(pkg),
+    heart,
     el("div", { class: "card-top" },
-      el("span", { class: `badge theme-badge theme-${pkg.theme}`, text: t(cardLang, `theme_${pkg.theme}`) }),
-      el("span", { class: "badge muted", text: t(cardLang, "days", { n: pkg.days }) }),
+      el("span", { class: `badge theme-pill theme-${pkg.theme}`, text: `${t(cardLang, `theme_${pkg.theme}`)} · ${t(cardLang, "days", { n: pkg.days })}` }),
     ),
-    el("h3", { text: pick(pkg.title, cardLang) }),
+    el("h3", {}, el("a", { class: "card-link", href: `#package/${pkg.id}`, onclick: go, text: pick(pkg.title, cardLang) })),
     el("p", { class: "card-desc", text: pick(pkg.summary, cardLang) }),
     el("div", { class: "card-bottom" },
       el("strong", { class: "price", text: won(pkg.total_price_krw, cardLang) }),
       el("span", { class: "demo-tag", text: t(cardLang, "demo_banner").split("·")[0].trim() }),
     ),
+    el("span", { class: "card-more", "aria-hidden": "true", text: `${t(cardLang, "card_more")} →` }),
   );
+}
+
+// [시안 F] 카드 그림: 패키지 첫 프로그램 종류로 고른 장면 일러스트(직접 그린 그림, 실제 업체 사진 아님).
+// 그림으로 무슨 패키지인지 먼저 알아보게 한다(기억보다 알아보기, 닐슨 6).
+const SUB_ILLUST = {
+  procedure: "clinic", surgery: "recovery", checkup: "checkup",
+  esthetic: "esthetic", cosmetics: "esthetic", nail: "salon", hair: "salon", makeup: "makeup",
+  craft: "craft", cooking: "cooking",
+  bodytherapy: "spa", yoga: "yoga", meditation: "yoga", fitness: "active",
+};
+const THEME_ILLUST = { medical: "clinic", beauty: "esthetic", healing: "craft", wellness: "yoga" };
+function illustFor(pkg) {
+  const sub = pkg.items && pkg.items[0] && pkg.items[0].program && pkg.items[0].program.sub;
+  return `images/illust/${SUB_ILLUST[sub] || THEME_ILLUST[pkg.theme] || "yoga"}.svg`;
+}
+function themeCover(pkg, cls = "pkg-cover") {
+  return el("div", { class: `${cls} theme-${pkg.theme}`, style: `background-image:url('${illustFor(pkg)}')`, "aria-hidden": "true" });
 }
 
 function businessCard(biz, lang) {
@@ -182,43 +221,121 @@ function message(text) {
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
 // 위쪽 소개(hero)는 고른 언어(한국어·간체·영문)를 따르지만, 두 패키지 줄은 한국어를 골라도 바뀌지 않는다.
 async function renderHome(lang) {
+  // [시안 E] 홈 목적: 둘러보고, 맞는 것은 AI로 찾으러 간다.
+  // 주요 행동 하나(히어로 버튼) · 시장별 줄은 옆으로 넘기기(잘린 카드 = 더 있음) · 내 언어권 줄 먼저
   const pkgs = await api("/api/packages");
-  const row = (market, titleKey, descKey, rowLang) =>
-    el("section", { class: "pkg-row" },
+  const row = (market, titleKey, descKey, rowLang) => {
+    const list = sortByTheme(pkgs.filter((p) => p.market === market));
+    const track = el("div", { class: "rail-track", tabindex: "0", role: "region", "aria-label": t(rowLang, titleKey) },
+      list.map((p) => packageCard(p, lang, { lockLang: true })));
+    // [시안 F] 줄 안에서 업종 거르기 (화면 전체를 다시 그리지 않음)
+    const themesHere = THEMES.filter((th) => list.some((p) => p.theme === th));
+    const chips = el("div", { class: "row-chips", role: "group", "aria-label": t(rowLang, "filter_all") });
+    const pickTheme = (th) => {
+      chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.th === th)));
+      const shown = list.filter((p) => th === "all" || (th === "fav" ? favs.has(p.id) : p.theme === th));
+      track.replaceChildren(...(shown.length ? shown.map((p) => packageCard(p, lang, { lockLang: true }))
+        : [el("p", { class: "rail-empty", lang: rowLang, text: t(rowLang, "fav_empty") })]));
+      track.scrollLeft = 0; requestAnimationFrame(sync);
+    };
+    ["all", ...themesHere, "fav"].forEach((th) => chips.append(el("button", {
+      type: "button", class: `row-chip${th === "fav" ? " fav-chip" : ""}`, "data-th": th, "aria-pressed": String(th === "all"), lang: rowLang,
+      text: th === "all" ? t(rowLang, "filter_all") : th === "fav" ? `♡ ${t(rowLang, "fav_chip")}` : t(rowLang, `theme_${th}`), onclick: () => pickTheme(th) })));
+    const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
+    const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), text: "←", onclick: () => step(-1) });
+    const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), text: "→", onclick: () => step(1) });
+    const sync = () => {
+      prev.disabled = track.scrollLeft < 8;
+      next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
+    };
+    track.addEventListener("scroll", sync, { passive: true });
+    requestAnimationFrame(sync);
+    return el("section", { class: "pkg-row" },
       el("div", { class: "section-head" },
         el("h2", { lang: rowLang, text: t(rowLang, titleKey) }),
         el("p", { class: "desc", lang: rowLang, text: t(rowLang, descKey) }),
+        el("div", { class: "rail-ctl" },
+          el("a", { class: "rail-all", href: "#packages", text: `${t(lang, "home_row_more")} ${list.length}` }),
+          prev, next),
       ),
-      el("div", { class: "grid grid-4" },
-        sortByTheme(pkgs.filter((p) => p.market === market)).map((p) => packageCard(p, lang, { lockLang: true })),
-      ),
+      chips,
+      track,
     );
+  };
+  const rowCn = row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN");
+  const rowSea = row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en");
   return [
-    hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
-    row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
-    row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),
+    hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg", [
+      el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "home_cta_ai")),
+      el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") }),
+    ]),
+    searchBar(lang),
+    ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
     el("section", { class: "guide-strip" },
       el("a", { class: "card guide-card", href: "#entry" },
-        el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
-        el("h3", { text: t(lang, "guide_entry") }),
-        el("p", { class: "card-desc", text: t(lang, "guide_entry_desc") }),
+        el("span", { class: "guide-ico", "aria-hidden": "true", text: "✈" }),
+        el("div", {},
+          el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
+          el("h3", { text: t(lang, "guide_entry") }),
+          el("p", { class: "card-desc", text: t(lang, "guide_entry_desc") }),
+          el("span", { class: "guide-btn", text: `${t(lang, "guide_open")} ›` }),
+        ),
       ),
       el("a", { class: "card guide-card", href: "#account" },
-        el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
-        el("h3", { text: t(lang, "guide_account") }),
-        el("p", { class: "card-desc", text: t(lang, "guide_account_desc") }),
+        el("span", { class: "guide-ico", "aria-hidden": "true", text: "◎" }),
+        el("div", {},
+          el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
+          el("h3", { text: t(lang, "guide_account") }),
+          el("p", { class: "card-desc", text: t(lang, "guide_account_desc") }),
+          el("span", { class: "guide-btn", text: `${t(lang, "guide_open")} ›` }),
+        ),
       ),
     ),
     el("p", { class: "notice", text: t(lang, "home_note") }),
   ];
 }
 
-function hero(lang, eyebrowKey, titleKey, descKey, img) {
+// [시안 F] 홈 검색 막대: 추천 폼의 실제 항목(테마·일정·동행)을 미리 채우고 AI 추천 탭으로 보낸다.
+function searchBar(lang) {
+  const ICON = {
+    "sb-theme": '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+    "sb-days": '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    "sb-with": '<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.5 14.2c2.2.2 3.6 1.8 4 4.3"/>',
+  };
+  const sel = (id, label, opts, cur) => {
+    const ico = el("span", { class: "sb-ico", "aria-hidden": "true" });
+    ico.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[id]}</svg>`;
+    return el("label", { class: "sb-field", for: id }, ico,
+      el("span", { class: "sb-text" },
+        el("span", { class: "sb-label", text: label }),
+        el("select", { id, class: "sb-select" }, opts.map(([v, txt]) => el("option", { value: String(v), text: txt, ...(String(v) === String(cur) ? { selected: "" } : {}) })))));
+  };
+  const curTheme = recState.interests.size === 1 ? [...recState.interests][0] : "any";
+  return el("form", { class: "search-bar", onsubmit: (e) => {
+      e.preventDefault();
+      const f = e.currentTarget;
+      const th = f.querySelector("#sb-theme").value;
+      recState.interests = th === "any" ? new Set() : new Set([th]);
+      recState.subs = new Set();
+      recState.days = Number(f.querySelector("#sb-days").value);
+      recState.companion = f.querySelector("#sb-with").value;
+      recState.result = null;
+      location.hash = "#recommend";
+    } },
+    sel("sb-theme", t(lang, "sb_theme"), [["any", t(lang, "sb_any")], ...REC_THEMES.map((k) => [k, t(lang, `theme_${k}`)])], curTheme),
+    sel("sb-days", t(lang, "sb_days"), [1, 2, 3, 7, 14].map((v) => [v, t(lang, "days", { n: v })]), recState.days),
+    sel("sb-with", t(lang, "sb_with"), ["solo", "couple", "group"].map((k) => [k, t(lang, `comp_${k}`)]), recState.companion),
+    el("button", { type: "submit", class: "sb-go", text: `${t(lang, "sb_go")} →` }),
+  );
+}
+
+function hero(lang, eyebrowKey, titleKey, descKey, img, actions = null) {
   return el("section", { class: "hero" },
     el("div", { class: "intro" },
       el("p", { class: "eyebrow", text: t(lang, eyebrowKey) }),
       el("h1", { text: t(lang, titleKey) }),
       el("p", { class: "desc", text: t(lang, descKey) }),
+      actions ? el("div", { class: "hero-actions" }, actions) : null,
     ),
     el("div", { class: "hero-photo", style: `background-image:url('${img}')`, role: "img", "aria-label": t(lang, "photo_note") },
       el("span", { class: "photo-note", text: t(lang, "photo_note") }),
@@ -281,6 +398,7 @@ async function renderPackageDetail(lang, id) {
 
   return [
     backLink(lang),
+    themeCover(pkg, "detail-cover"),
     el("div", { class: "card-top" },
       el("span", { class: `badge theme-badge theme-${pkg.theme}`, text: t(lang, `theme_${pkg.theme}`) }),
       el("span", { class: "badge muted", text: t(lang, `market_${pkg.market}`) }),
@@ -411,7 +529,7 @@ async function render() {
   const [demoMain, ...demoRest] = t(lang, "demo_banner").split("·");
   document.querySelector(".demo-pill .demo-main").textContent = demoMain.trim();
   document.querySelector(".demo-pill .demo-sub").textContent = demoRest.length ? ` · ${demoRest.join("·").trim()}` : "";
-  document.querySelectorAll(".tabbar a").forEach((a) => {
+  document.querySelectorAll(".tabbar a, .top-nav a").forEach((a) => {
     const on = a.dataset.tab === route.tab;
     a.classList.toggle("active", on);
     if (on) a.setAttribute("aria-current", "page");
