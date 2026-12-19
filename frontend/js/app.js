@@ -7,6 +7,7 @@
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
+ *   #course/<id>       무료 자연 코스 상세 (비짓제주 실제 장소, js/visitjeju.js)
  *   #account           S11 계정 방식 안내 (js/guide.js)
  *   #entry             S12 입국·비자 안내 (js/guide.js)
  */
@@ -18,6 +19,7 @@ const ROUTES = {
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
+  course: { tab: "packages", audience: "visitor", render: renderCourseDetail },
   account: { tab: null, audience: "visitor", render: renderAccount },
   entry: { tab: null, audience: "visitor", render: renderEntry },
 };
@@ -543,7 +545,10 @@ async function renderPackagesTab(lang) {
   //       이 값으로 패키지를 골라 보여 주는 건 아직 안 했다. new URLSearchParams(location.search)
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
-  const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
+  const [businesses, pkgs, courses] = await Promise.all([
+    api("/api/businesses"), api("/api/packages"),
+    vjCourseSection(lang), // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js). 데이터가 없으면 빈 목록
+  ]);
   const list = el("div", { class: "grid grid-3" });
   const chips = el("div", { class: "chips", role: "group" });
   const mapBox = makeMap([], { height: 340, note: t(lang, "map_note") });
@@ -576,6 +581,7 @@ async function renderPackagesTab(lang) {
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
     // 패키지: 업종별 큰 사진 슬라이드 ① 의료 ② 웰니스 ③ 뷰티·힐링 (js/pkgshow.js)
     ...PKG_SHOWS.map((s, i) => pkgShowcase(pkgs, lang, s, i + 1)),
+    ...courses, // 무료 자연 코스 (비짓제주 실제 장소, js/visitjeju.js)
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
     mapBox,

@@ -1,0 +1,161 @@
+{
+  "_note": "2번 탭 '무료 자연 코스'. walk 는 비짓제주(database/visitjeju/visitjeju.json) 장소 id 로, 걷는 순서대로 적는다. 마지막 걷는 곳 근처의 음식점·가게 2곳은 서버가 비짓제주 데이터에서 자동으로 고른다. chars 는 무드 체크 캐릭터 id (맞는 캐릭터 화면에서 먼저 보인다). 입장료가 없는 숲·해변·오름 위주로 골랐지만, 비짓제주 데이터에는 요금 정보가 없으므로 발표 전에 각 장소 요금·통제 여부를 확인한다. 비짓제주 장소가 아니라 우리 가상 업체와 섞지 않으며, 가격·예약이 없다. purposes 는 3번 탭 AI 추천의 여행 목적(rest 휴식·health 건강 관리·beauty 뷰티 케어·recovery 진료 후 회복) 중 맞는 것, climb 은 오름 오르막이 있는지 (진료 후 회복을 고르면 climb 코스는 추천하지 않는다).",
+  "courses": [
+    {
+      "id": "saryeoni",
+      "walk": [
+        "CONT_000000000500281"
+      ],
+      "chars": [
+        "dol",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "title": {
+        "ko": "사려니숲길 삼나무 숲 걷기",
+        "zh": "思连伊林荫道 杉树林漫步",
+        "en": "Saryeoni Forest Trail Cedar Walk"
+      },
+      "summary": {
+        "ko": "붉은 화산송이 흙길을 따라 키 큰 삼나무 사이를 천천히 걷는 숲길이에요. 다 걷고 나면 근처에서 따뜻한 한 끼로 마무리해요.",
+        "zh": "沿着红色火山土小路，在高大的杉树之间慢慢散步。走完后在附近吃一顿暖暖的饭再回程。",
+        "en": "Walk slowly along red volcanic-scoria paths between tall cedar trees, then finish with a warm meal nearby."
+      }
+    },
+    {
+      "id": "seonheul-gotjawal",
+      "walk": [
+        "CONT_000000000500156"
+      ],
+      "chars": [
+        "camellia",
+        "dol"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "recovery"
+      ],
+      "climb": false,
+      "title": {
+        "ko": "선흘곶자왈 동백동산 숲 걷기",
+        "zh": "善屹戈特贾瓦尔·冬柏东山 森林漫步",
+        "en": "Seonheul Gotjawal: Dongbaek-dongsan Forest Walk"
+      },
+      "summary": {
+        "ko": "용암 위에 자란 곶자왈 숲과 습지를 따라 걷는 길이에요. 겨울에서 봄 사이에는 동백꽃도 만날 수 있어요.",
+        "zh": "沿着熔岩上生长的戈特贾瓦尔森林与湿地漫步。冬季到春季还能遇见山茶花。",
+        "en": "A trail through Gotjawal forest grown over lava, and its wetland. From winter to spring you may see camellias in bloom."
+      }
+    },
+    {
+      "id": "hwasun-gotjawal",
+      "walk": [
+        "CNTS_000000000018797"
+      ],
+      "chars": [
+        "dol",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "health",
+        "recovery"
+      ],
+      "climb": false,
+      "title": {
+        "ko": "화순곶자왈 생태탐방숲길 걷기",
+        "zh": "华顺戈特贾瓦尔 生态探访林道漫步",
+        "en": "Hwasun Gotjawal Eco Forest Trail Walk"
+      },
+      "summary": {
+        "ko": "제주 남서쪽 곶자왈 숲 사이로 난 생태탐방로를 걸어요. 나무와 덩굴이 어우러진 숲 속을 조용히 걷기 좋아요.",
+        "zh": "走在济州西南部戈特贾瓦尔森林中的生态步道上，适合在树木与藤蔓交织的林间安静散步。",
+        "en": "An eco trail through Gotjawal forest in southwest Jeju, good for a quiet walk among trees and vines."
+      }
+    },
+    {
+      "id": "iho-dodubong",
+      "walk": [
+        "CNTS_200000000007344",
+        "CONT_000000000500143"
+      ],
+      "chars": [
+        "sumbi",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "health"
+      ],
+      "climb": true,
+      "title": {
+        "ko": "이호테우 해변에서 도두봉까지 바닷가 산책",
+        "zh": "从梨湖木筏海岸到道头峰 海边散步",
+        "en": "Seaside Walk from Iho Tewoo Beach to Dodubong"
+      },
+      "summary": {
+        "ko": "신제주에서 가까운 바다예요. 해변을 걷고 낮은 오름 도두봉에 올라 바다와 공항 쪽 풍경을 바라봐요.",
+        "zh": "离新济州很近的海边。沿海滩散步，再登上低矮的道头峰，眺望大海与机场方向的风景。",
+        "en": "The sea close to Shin-Jeju. Stroll the beach, then climb the low Dodubong peak for views of the sea and the airport side."
+      }
+    },
+    {
+      "id": "arboretum-minoreum",
+      "walk": [
+        "CONT_000000000500689",
+        "CNTS_000000000021534"
+      ],
+      "chars": [
+        "camellia",
+        "dol",
+        "halla"
+      ],
+      "purposes": [
+        "rest",
+        "beauty",
+        "health"
+      ],
+      "climb": true,
+      "title": {
+        "ko": "한라수목원과 민오름 숲 산책",
+        "zh": "汉拿树木园与敏岳 森林散步",
+        "en": "Halla Arboretum and Minoreum Forest Stroll"
+      },
+      "summary": {
+        "ko": "신제주 바로 옆 수목원과 낮은 오름을 잇는 가까운 숲 산책이에요. 프로그램 사이 짧은 시간에도 다녀올 수 있어요.",
+        "zh": "连接新济州旁树木园与低矮火山锥的近郊森林散步，在项目之间的短暂空闲也能去。",
+        "en": "A short forest stroll linking the arboretum next to Shin-Jeju with a low volcanic cone. Easy to fit between programs."
+      }
+    },
+    {
+      "id": "saebyeol-oreum",
+      "walk": [
+        "CONT_000000000500309"
+      ],
+      "chars": [
+        "halla"
+      ],
+      "purposes": [
+        "health"
+      ],
+      "climb": true,
+      "title": {
+        "ko": "새별오름 능선 걷기",
+        "zh": "晓星岳 山脊漫步",
+        "en": "Saebyeol Oreum Ridge Walk"
+      },
+      "summary": {
+        "ko": "제주 서쪽 들판에 솟은 오름이에요. 능선에 오르면 사방이 트여 제주 서부 풍경을 한눈에 볼 수 있어요. 가을에는 억새로 유명해요.",
+        "zh": "耸立在济州西部原野上的火山锥。登上山脊，四周视野开阔，可以一览济州西部风景。秋天以芒草闻名。",
+        "en": "A volcanic cone rising from the fields of western Jeju. From the ridge the view opens in every direction. It is known for silver grass in autumn."
+      }
+    }
+  ]
+}

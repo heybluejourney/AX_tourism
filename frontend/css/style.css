@@ -647,6 +647,30 @@ body.modal-open { overflow: hidden; }
 .vj-intro { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .vj-meta { font-size: 13px; color: var(--muted); }
 .vj-credit { margin-top: 10px; }
+/* 자유시간 명소: 옆으로 넘기는 줄 (줄 모양은 홈의 .rail-track·.rail-btn 을 그대로 쓴다) */
+.vj-rail-head { display: flex; align-items: center; gap: 8px 16px; margin: 4px 0 0; }
+.vj-rail-head .vj-hint { margin: 0; flex: 1; min-width: 0; }
+.vj-rail-head .rail-ctl { flex: none; }
+.rail-track.vj-rail-track { margin-top: 10px; }
+.vj-rail-track > .vj-card { min-width: 0; }
+/* 무료 자연 코스 (2번 탭 카드 + #course 상세) */
+a.course-card { color: inherit; text-decoration: none; }
+.course-card .card-bottom { margin-top: auto; }
+.course-card .price { color: #2f6b47; }
+.badge.course-fit { background: #e6f2ea; color: #2f6b47; font-weight: 700; }
+.view > .card-top .badge.vj-badge, .course-step .badge.vj-badge { background: #fbeee2; color: #a65517; font-weight: 700; }
+.course-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .course-gallery { grid-template-columns: 1fr 1fr; } .course-gallery > :nth-child(3) { display: none; } }
+.course-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.course-step { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+.course-step.walk { border-left: 4px solid #e8892f; }
+.course-step .num-dot { background: #e8892f; margin-top: 2px; }
+.course-thumb { flex: none; width: 88px; height: 88px; border-radius: 12px; overflow: hidden; background: #f1efe9; }
+.course-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.course-step-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.course-step-text .card-top { margin: 0; }
+.course-step-text .card-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 560px) { .course-thumb { width: 64px; height: 64px; } }
 .vj-day { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3e6e0; }
 .vj-day-title { font-size: 12px; font-weight: 700; color: #a65517; margin-bottom: 6px; }
 .vj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -912,3 +936,8 @@ body[data-view="recommend"] #view { max-width: none; padding: 0; }
   .ps-track, .ps-slide, .ps-body > * { transition: none; }
   .ps-slide.on .ps-media > img, .ps-slide.on .ps-media.n2 > img:nth-child(2) { animation: none; }
 }
+/* 3번 탭 AI 추천: 제주 숲길에서 바다까지 */
+.rec-courses { margin-top: 28px; }
+.rec-courses .vj-hint { margin: -6px 0 12px; }
+.course-reason { margin: 4px 14px 2px; }
+.course-reason p { margin: 4px 0 0; font-size: 13.5px; line-height: 1.6; }

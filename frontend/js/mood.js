@@ -658,9 +658,10 @@ async function renderCharPackages(lang, charId) {
   }));
   // 비짓제주: 자유시간 명소 + 날마다 첫 업체 근처 장소 (데이터가 없으면 둘 다 비어 있다)
   const bizById = Object.fromEntries(businesses.map((b) => [b.id, b]));
-  const [vjSpots, vjNear] = await Promise.all([
+  const [vjSpots, vjNear, vjCourses] = await Promise.all([
     vjCharSection(charId, lang, name, c.color),
     vjDaysNearby(days.map(({ list }) => ({ items: list.length ? [{ business_id: list[0].id }] : [] })), bizById),
+    vjCourseSection(lang, charId, name), // 무료 자연 코스: 이 캐릭터에 맞는 코스가 먼저
   ]);
   const slider = moodDaySlider(lang, charId, days, vjNear.days);
   const flowJump = moodFlow(charId, lang);
@@ -695,6 +696,7 @@ async function renderCharPackages(lang, charId) {
     fit.length
       ? el("div", { class: "grid grid-4" }, sortByTheme(fit).map((p) => packageCard(p, lang)))
       : el("p", { class: "desc", text: M("pk_no_pkg") }),
+    ...vjCourses, // 비짓제주 실제 장소: 무료 자연 코스 (visitjeju.js)
     ...vjSpots, // 비짓제주 실제 장소: 자유시간 명소 (visitjeju.js)
     slider, // 3일 추천 슬라이드
     el("h2", { text: t(lang, "packages_section_biz") }),
