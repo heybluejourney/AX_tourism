@@ -7,3 +7,6 @@ data_api.md
 
 # 로컬 SQLite DB (seed 파일에서 다시 만들 수 있음)
 database/*.db
+
+# 패키지 이미지: 원본 PNG(1~9MB)는 올리지 않고 웹용 JPG(가로 1600px)만 올린다
+database/image/*.png

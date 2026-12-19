@@ -37,23 +37,25 @@ button { font: inherit; cursor: pointer; }
   position: sticky;
   top: 0;
   z-index: 30;
-  height: var(--header-h);
+  min-height: var(--header-h);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 0 5%;
+  gap: 14px;
+  padding: 0 28px;
   background: #fff;
   border-bottom: 1px solid var(--line);
 }
-.brand { font-weight: 800; font-size: 20px; letter-spacing: -0.8px; color: var(--deep); text-decoration: none; white-space: nowrap; }
-.brand b { color: var(--accent); margin-left: 4px; }
-.tagline { color: var(--muted); font-size: 13px; }
+/* 플랫폼 이름: 위 한국어, 아래 영어 */
+.brand { display: flex; flex-direction: column; line-height: 1.15; color: var(--deep); text-decoration: none; white-space: nowrap; }
+.brand-ko { font-weight: 800; font-size: 19px; letter-spacing: -0.8px; }
+.brand-en { font-weight: 600; font-size: 12px; color: var(--muted); letter-spacing: 0.2px; }
+.brand b { color: var(--accent); }
+.tagline { color: var(--muted); font-size: 12.5px; white-space: nowrap; margin-left: auto; }
 .top-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.top-right { display: flex; align-items: center; gap: 10px; }
+.top-right { display: flex; align-items: center; gap: 10px; flex: none; }
 
-.lang-switch { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
-.lang-switch button { border: 0; background: transparent; padding: 6px 14px; font-size: 13px; color: var(--muted); }
+.lang-switch { display: flex; flex: none; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang-switch button { border: 0; background: transparent; padding: 6px 12px; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .lang-switch button[aria-pressed="true"] { background: var(--green); color: #fff; }
 /* 업체 탭(한국어 고정)에서는 언어 전환을 숨긴다 */
 body[data-audience="partner"] .lang-switch { display: none; }
@@ -84,20 +86,27 @@ body[data-audience="partner"] .lang-switch { display: none; }
 .tabbar a.active { color: var(--green); font-weight: 700; }
 .tab-icon { font-size: 18px; line-height: 1; }
 
+/* PC: 탭을 머리글 안, 소개 문구 오른쪽에 둔다 */
 @media (min-width: 900px) {
   body { padding-bottom: 0; }
   .tabbar {
-    position: sticky; top: var(--header-h); bottom: auto;
-    display: flex; justify-content: center; gap: 6px;
-    height: auto; padding: 10px 5%;
-    background: var(--bg); border-top: 0; border-bottom: 1px solid var(--line);
+    position: static; display: flex; gap: 2px; flex: none;
+    height: auto; padding: 0; background: transparent; border-top: 0;
   }
-  .tabbar a { flex-direction: row; gap: 8px; padding: 8px 18px; border-radius: 12px; font-size: 14px; color: #53635a; }
+  .tabbar a { flex-direction: row; gap: 6px; padding: 8px 12px; border-radius: 12px; font-size: 14px; color: #53635a; white-space: nowrap; }
   .tabbar a:hover { background: #ecefe9; }
   .tabbar a.active { background: var(--soft); color: var(--deep); }
-  .tab-icon { font-size: 15px; }
+  .tab-icon { font-size: 14px; }
 }
-@media (max-width: 899px) { .tagline { display: none; } }
+/* 폭이 좁은 PC: 소개 문구를 숨겨 한 줄을 지킨다 */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .topbar { gap: 10px; padding: 0 18px; }
+  .tagline { display: none; }
+  .tabbar { margin-left: auto; }
+  .tabbar a { padding: 8px 9px; font-size: 13.5px; }
+  .tabbar .tab-icon { display: none; }
+}
+@media (max-width: 899px) { .tagline { display: none; } .top-right { margin-left: auto; } }
 /* 휴대폰 폭: 이름 옆에 언어 3개가 들어가도록 짧은 이름(한·中·EN)과 "시연용"만 보여 준다 */
 @media (max-width: 600px) {
   .top-left { gap: 8px; }
@@ -106,8 +115,9 @@ body[data-audience="partner"] .lang-switch { display: none; }
   .lang-switch button { padding: 5px 10px; font-size: 12px; min-width: 32px; }
 }
 @media (max-width: 480px) {
-  .topbar { padding: 0 14px; gap: 8px; }
-  .brand { font-size: 17px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-ko { font-size: 16px; }
+  .brand-en { font-size: 10.5px; }
   .demo-pill { font-size: 11px; padding: 4px 7px; }
   .lang-switch button { padding: 5px 8px; }
 }
@@ -241,7 +251,7 @@ a.card:hover, a.card:focus-visible { border-color: var(--green); box-shadow: 0 6
 
 /* ---------- 4번 탭 업체 입점 (시안의 작업공간 레이아웃) ---------- */
 .p-shell { display: grid; grid-template-columns: 210px 1fr; gap: 28px; align-items: start; }
-.p-side { position: sticky; top: calc(var(--header-h) + 70px); }
+.p-side { position: sticky; top: calc(var(--header-h) + 20px); }
 .caption { font-size: 11px; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; margin: 4px 0 14px; }
 .p-step {
   width: 100%; text-align: left; padding: 12px; border: 0; border-radius: 12px; background: transparent;
@@ -440,3 +450,23 @@ label.card.consent { flex-direction: row; }
 body[data-audience="partner"] .site-foot { display: none; }
 .card > .badge.verify { align-self: flex-start; }
 .guide-table .badge { display: inline-block; border-radius: 8px; line-height: 1.5; }
+
+/* ---------- 세부 항목·수술 회복 일정 ---------- */
+.sub-group {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  margin: 8px 0 0; padding: 10px 12px 0; border-radius: 14px; background: #f3f6f2;
+  border-left: 4px solid var(--line);
+}
+.sub-group.theme-medical { border-left-color: var(--medical); }
+.sub-group.theme-beauty { border-left-color: var(--beauty); }
+.sub-group.theme-healing { border-left-color: var(--healing); }
+.sub-group.theme-wellness { border-left-color: var(--wellness); }
+.sub-group .sub-label { font-size: 12.5px; font-weight: 700; color: var(--deep); min-width: 52px; margin-bottom: 14px; }
+.sub-group .chips { margin-bottom: 10px; }
+.sub-group .chips button { font-size: 13px; padding: 5px 12px; }
+.sub-group .hint { flex-basis: 100%; margin: -6px 0 10px; }
+.badge.recovery { margin-left: 6px; background: #fbe9dd; color: #9a4a1c; font-weight: 600; font-size: 11.5px; }
+.day.rest, .rec-day.rest { background: transparent; border-style: dashed; }
+.rec-day.rest { border: 1px dashed var(--line); border-radius: 12px; padding: 8px 12px; }
+.rest-note { margin: 0; color: var(--muted); font-size: 13px; }
+.surgery-hint { margin-bottom: 14px; }

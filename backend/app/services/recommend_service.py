@@ -3,11 +3,15 @@
 고르고 묶는 일은 전부 규칙으로 한다. AI(Gemini)는 추천 이유와 맞춤 패키지 이름만 쓴다.
 - 미리 만든 패키지: 예산·일수 안에서 관심·목적·언어권이 가장 잘 맞는 1개
 - 맞춤 패키지: 관심 업종의 중심 업체 하나를 고르고, 도보 15분 안의 업체 프로그램으로 하루 2~3개씩 채운 1~2개
+- 수술 일정: 세부 항목에서 '수술'을 직접 골랐을 때만. 상담 → 수술 → 다음 날 경과 확인 → 가벼운 일정만 →
+  회복 마지막 날 경과 확인. 회복 기간을 포함한 체류 일수가 충분할 때만 내보낸다.
+세부 항목(app/common/taxonomy.py)을 고르면 그 업종은 고른 항목의 프로그램만 쓴다.
 예산·일수를 넘는 패키지는 절대 내보내지 않는다. 건강 상태·병력은 받지 않는다.
 """
 from sqlalchemy.orm import Session
 
 from app.common.geo import distance_m, walk_min
+from app.common.taxonomy import DEFAULT_RECOVERY_DAYS, OPT_IN_SUBS, SUB_THEME
 from app.core.config import get_settings
 from app.models.catalog import Business
 from app.repositories import catalog_repository as repo
@@ -18,7 +22,8 @@ from app.services.catalog_service import package_out, program_out
 from app.services.generators import AIError, get_generator
 
 THEMES = ("medical", "beauty", "healing", "wellness")
-PURPOSE_THEMES = {"recovery": ("medical", "healing"), "rest": ("healing", "wellness"),
+# 힐링 = 공예·요리 체험 클래스, 웰니스 = 요가·명상·바디테라피·운동
+PURPOSE_THEMES = {"recovery": ("medical", "wellness"), "rest": ("wellness", "healing"),
                   "beauty": ("beauty", "medical"), "health": ("wellness", "medical")}
 COMPANION_THEMES = {"solo": (), "couple": ("healing", "beauty"), "group": ("healing", "wellness")}
 LANG_MARKET = {"zh-CN": "greater_china", "en": "southeast_asia"}
@@ -26,6 +31,8 @@ MAX_WALK = 15          # 맞춤 패키지: 중심 업체에서 도보 몇 분 �
 MAX_CUSTOM_DAYS = 3    # 맞춤 패키지 최대 일수
 PER_DAY_ITEMS = 3      # 하루짜리일 때. 여러 날이면 하루 2개로 여유 있게
 PER_DAY_MINUTES = 240
+LIGHT_FROM = 3         # 수술 날로부터 며칠 뒤부터 가벼운 일정을 넣을지 (수술 2일차 → 5일차부터)
+MAX_LIGHT = 4          # 회복 기간에 넣는 가벼운 일정 최대 개수 (이틀에 한 번)
 ADVICE = ["建议您治疗", "适合您的病", "诊断", "处方", "diagnos", "prescri", "you should get treatment", "treat your",
           "진단", "처방", "치료를 받", "완치", "효과를 보장", "최고", "인기"]
 
@@ -45,6 +52,29 @@ def _clean(text: str) -> str:
     return text.replace("（虚拟）", "").replace(" (Demo)", "").strip()
 
 
+# ---------- 세부 항목 ----------
+
+def _picked(req: RecommendIn) -> dict[str, set[str]]:
+    """고른 세부 항목을 업종별로. {"medical": {"surgery"}, ...}"""
+    out: dict[str, set[str]] = {}
+    for sub in req.subs:
+        if sub in SUB_THEME:
+            out.setdefault(SUB_THEME[sub], set()).add(sub)
+    return out
+
+
+def _allowed(category: str, prog, picked: dict[str, set[str]]) -> bool:
+    """세부 항목 조건에 맞는 프로그램인지. 수술은 직접 골랐을 때만, 업종 안에서 고른 게 있으면 그것만."""
+    chosen = picked.get(category)
+    if prog.sub in OPT_IN_SUBS and not (chosen and prog.sub in chosen):
+        return False
+    return not chosen or prog.sub in chosen
+
+
+def _is_surgery(prog) -> bool:
+    return prog.sub == "surgery" and not prog.step
+
+
 # ---------- 점수 ----------
 
 def _theme_score(theme: str, req: RecommendIn, interests: set[str]) -> float:
@@ -56,6 +86,7 @@ def _theme_score(theme: str, req: RecommendIn, interests: set[str]) -> float:
 
 def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResult]:
     market = LANG_MARKET.get(req.lang)
+    picked = _picked(req)
     scored = []
     for p in repo.list_packages(db):
         out = package_out(p)
@@ -64,6 +95,14 @@ def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResu
         s = _theme_score(out.theme, req, interests) + (1 if out.market == market else 0)
         if out.theme not in interests and interests:
             continue  # 관심을 골랐으면 그 테마만
+        # 세부 항목: 패키지 테마의 프로그램이 모두 고른 항목이어야 한다 (수술 패키지는 수술을 골랐을 때만)
+        core = [i for i in out.items if i.business_category == out.theme]
+        if not core or not all(_allowed(i.business_category, i.program, picked) for i in core):
+            continue
+        if any(i.program.sub in OPT_IN_SUBS and not _allowed(i.business_category, i.program, picked) for i in out.items):
+            continue
+        if picked.get(out.theme):
+            s += 1  # 세부 항목까지 맞으면 조금 더 앞에
         scored.append((s, -out.total_price_krw, out))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
     results = []
@@ -88,11 +127,15 @@ def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResu
 def _build(anchor: Business, near: list[tuple[Business, int, int]], req: RecommendIn,
            interests: set[str], wanted: set[str]):
     plan_days = min(req.days, MAX_CUSTOM_DAYS)
+    picked = _picked(req)
     pool = []  # (점수, 업체, 프로그램)
     for biz in [anchor] + [b for b, _, _ in near]:
         if biz.category not in wanted:
             continue
         for prog in biz.programs:
+            # 수술·수술 상담·경과 확인은 수술 일정(_surgery)에서만 묶는다
+            if prog.sub == "surgery" or prog.step == "aftercare" or not _allowed(biz.category, prog, picked):
+                continue
             pool.append((_theme_score(biz.category, req, interests), biz, prog))
     budget = req.budget_krw
     per_day = PER_DAY_ITEMS if plan_days == 1 else 2
@@ -156,7 +199,7 @@ def _custom(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResul
     anchor_themes = set(wanted)
     if wanted == {"medical"}:
         # 의료만 고르면 진료 뒤 쉬어 갈 곳(목적의 다른 업종)을 함께 묶는다. 병원 하루 두 곳은 넣지 않는다.
-        wanted |= set(PURPOSE_THEMES[req.purpose]) - {"medical"} or {"healing"}
+        wanted |= set(PURPOSE_THEMES[req.purpose]) - {"medical"} or {"wellness"}
     businesses = repo.list_businesses(db)
     anchors = [b for b in businesses if b.category in anchor_themes]
     built = []
@@ -202,6 +245,89 @@ def _custom(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResul
     return results
 
 
+# ---------- 수술 일정 ----------
+
+def _surgery_plans(db: Session, req: RecommendIn, interests: set[str], fit: bool = True):
+    """수술 하나마다 일정 하나. fit=True 면 예산·일수 안의 것만. (체류 일수, 총액, 병원, 수술, 일정) 목록."""
+    picked = _picked(req)
+    if "surgery" not in picked.get("medical", set()):
+        return []
+    plans = []
+    for clinic in repo.list_businesses(db, "medical"):
+        surgeries = [p for p in clinic.programs if _is_surgery(p)]
+        if not surgeries:
+            continue
+        consult = next((p for p in clinic.programs if p.sub == "surgery" and p.step == "consult"), None)
+        after = next((p for p in clinic.programs if p.sub == "surgery" and p.step == "aftercare"), None)
+        near = None
+        for op in surgeries:
+            op_day = 2 if consult else 1
+            stay = op_day + (op.recovery_days or DEFAULT_RECOVERY_DAYS)
+            base = op.price_krw + (consult.price_krw if consult else 0) + (2 * after.price_krw if after else 0)
+            if fit and (stay > req.days or base > req.budget_krw):
+                continue
+            plan: dict[int, list] = {}
+            if consult:
+                plan[1] = [(clinic, consult)]
+            plan[op_day] = [(clinic, op)]
+            if after:
+                plan[op_day + 1] = [(clinic, after)]   # 수술 다음 날 경과 확인
+                plan[stay] = [(clinic, after)]         # 회복 마지막 날 경과 확인
+            total = base
+            # 가벼운 일정: 수술 며칠 뒤부터 이틀에 한 번, 병원에서 걸어갈 수 있는 곳만
+            if near is None:
+                near = repo.nearby(db, clinic, MAX_WALK)
+            light = sorted(
+                [((3 if b.category in interests else 0) - w / 15, b, p) for b, _, w in near for p in b.programs
+                 if p.light and _allowed(b.category, p, picked)],
+                key=lambda x: (-x[0], x[2].price_krw))
+            used = set()
+            for d in range(op_day + LIGHT_FROM, stay, 2):
+                if sum(1 for k in plan if k not in (1, op_day, op_day + 1, stay)) >= MAX_LIGHT:
+                    break
+                pick = next(((b, p) for _, b, p in light if b.id not in used and total + p.price_krw <= req.budget_krw), None)
+                if pick is None:
+                    break
+                plan[d] = [pick]
+                used.add(pick[0].id)
+                total += pick[1].price_krw
+            plans.append((stay, total, clinic, op, plan))
+    return plans
+
+
+def _surgery(db: Session, req: RecommendIn, interests: set[str], exclude: set[str] = frozenset()) -> list[RecResult]:
+    # 체류 일수를 가장 알차게 쓰는 수술 일정부터, 같으면 싼 것. 최대 2개.
+    # exclude: 미리 만든 패키지에 이미 나온 수술 프로그램 (같은 수술 일정이 두 번 나오지 않게)
+    plans = [x for x in _surgery_plans(db, req, interests) if x[3].id not in exclude]
+    plans = sorted(plans, key=lambda x: (req.days - x[0], x[1]))[:2]
+    results = []
+    for stay, total, clinic, op, plan in plans:
+        items = []
+        for d in sorted(plan):
+            prev = None
+            for biz, prog in plan[d]:
+                w = walk_min(distance_m(prev.lat, prev.lng, biz.lat, biz.lng)) if prev else None
+                items.append(RecItem(day=d, program=program_out(prog), business_id=biz.id, business_category=biz.category,
+                                     business_name=I18nText(ko=biz.name_ko, zh=biz.name_zh, en=biz.name_en),
+                                     is_new=biz.is_new, lat=biz.lat, lng=biz.lng, walk_min_from_prev=w))
+                prev = biz
+        title = I18nText(ko=f"{op.name_ko} · 회복 {stay}일", zh=f"{op.name_zh}与恢复 {stay}天",
+                         en=f"{op.name_en} & Recovery, {stay} Days")
+        results.append(RecResult(kind="custom", id=f"surgery-{op.id}", theme="medical", title=title, days=stay,
+                                 total_price_krw=total, max_walk_min=0, anchor_business_id=clinic.id,
+                                 items=items, reason="", reason_source="template"))
+    return results
+
+
+def _surgery_hint(db: Session, req: RecommendIn, interests: set[str]) -> dict | None:
+    """수술을 골랐는데 수술 일정이 하나도 안 맞을 때, 가장 짧은 수술 일정에 필요한 일수·예산."""
+    plans = _surgery_plans(db, req, interests, fit=False)
+    if not plans:
+        return None
+    stay, total, *_ = min(plans, key=lambda x: (x[0], x[1]))
+    return {"min_days": stay, "min_budget_krw": -(-total // 10_000) * 10_000}
+
+
 # ---------- 추천 이유 ----------
 
 def _template_reason(r: RecResult, req: RecommendIn, interests: set[str]) -> str:
@@ -209,6 +335,16 @@ def _template_reason(r: RecResult, req: RecommendIn, interests: set[str]) -> str
     theme = THEME_NAME[lang][r.theme]
     purpose = PURPOSE_NAME[lang][req.purpose]
     medical = any(i.business_category == "medical" for i in r.items)
+    surgery = any(_is_surgery(i.program) for i in r.items)
+    if surgery:
+        return {
+            "zh-CN": f"这是以{theme}为主的行程，总价在您的预算之内。术后第二天起只安排复诊和轻松行程，没有安排的日子为休息日。"
+                     "恢复期与可进行的活动请务必与医院确认，本推荐不构成医疗建议。",
+            "ko": f"{theme} 중심의 일정이고, 총액이 예산 안에 들어와요. 수술 다음 날부터는 경과 확인과 가벼운 일정만 넣었고, "
+                  "일정이 없는 날은 쉬는 날이에요. 회복 기간과 활동은 꼭 병원에 직접 확인해 주세요. 이 추천은 의료 조언이 아닙니다.",
+        }.get(lang, f"This {theme}-focused plan stays within your budget. From the day after surgery there are only check-ups "
+                    "and light activities, and days without plans are for rest. Please confirm recovery time and activities "
+                    "directly with the clinic; this is not medical advice.")
     if lang == "zh-CN":
         s = f"这是以{theme}为主的行程，适合{purpose}的旅行目的，总价在您的预算之内。"
         s += "所有项目都在中心商家附近，可步行往返，行程不会太赶。" if r.kind == "custom" else "这是平台整理好的套餐，行程和商家都已确定。"
@@ -246,7 +382,7 @@ def _add_reasons(results: list[RecResult], req: RecommendIn, interests: set[str]
     payload = [{
         "id": r.id, "kind": r.kind, "theme": r.theme, "days": r.days,
         "items": [{"day": i.day, "program": i.program.name.ko, "business": _clean(i.business_name.ko),
-                   "category": i.business_category} for i in r.items],
+                   "category": i.business_category, "sub": i.program.sub, "step": i.program.step} for i in r.items],
     } for r in results]
     conditions = {"interests": sorted(interests), "purpose": req.purpose, "companion": req.companion,
                   "days": req.days, "within_budget": True}
@@ -267,7 +403,7 @@ def _add_reasons(results: list[RecResult], req: RecommendIn, interests: set[str]
 # ---------- 맞는 결과가 없을 때 ----------
 
 def _has_result(db: Session, req: RecommendIn, interests: set[str]) -> bool:
-    return bool(_curated(db, req, interests) or _custom(db, req, interests))
+    return bool(_curated(db, req, interests) or _surgery_plans(db, req, interests) or _custom(db, req, interests))
 
 
 def _suggestion(db: Session, req: RecommendIn, interests: set[str]) -> dict:
@@ -295,8 +431,15 @@ def recommend(db: Session, req: RecommendIn) -> RecommendOut:
         req.companion = "solo"
     if req.lang not in THEME_NAME:  # zh-CN / en / ko 만 받는다. ko 는 언어권 가산점 없음
         req.lang = "en"
-    interests = {t for t in req.interests if t in THEMES}
-    results = _curated(db, req, interests) + _custom(db, req, interests)
+    req.subs = [s for s in req.subs if s in SUB_THEME]
+    # 세부 항목만 골라도 그 업종을 고른 것으로 본다
+    interests = {t for t in req.interests if t in THEMES} | set(_picked(req))
+    curated = _curated(db, req, interests)
+    shown_ops = {i.program.id for r in curated for i in r.items if _is_surgery(i.program)}
+    results = curated + _surgery(db, req, interests, shown_ops) + _custom(db, req, interests)
     _add_reasons(results, req, interests)
+    hint = None
+    if results and "surgery" in req.subs and not any(_is_surgery(i.program) for r in results for i in r.items):
+        hint = _surgery_hint(db, req, interests)
     return RecommendOut(results=results, suggestion=None if results else _suggestion(db, req, interests),
-                        ai_mode=get_settings().ai_mode)
+                        surgery_hint=hint, ai_mode=get_settings().ai_mode)

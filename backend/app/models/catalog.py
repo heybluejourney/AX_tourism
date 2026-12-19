@@ -41,6 +41,14 @@ class Program(Base):
     name_en: Mapped[str] = mapped_column(String)
     price_krw: Mapped[int] = mapped_column(Integer)
     duration_min: Mapped[int] = mapped_column(Integer)
+    # 세부 항목 (app/common/taxonomy.py): procedure·surgery·checkup / cosmetics… / craft·cooking / yoga…
+    sub: Mapped[str] = mapped_column(String, default="")
+    # 수술: 수술 뒤 회복 일수 (시연용 예시 값)
+    recovery_days: Mapped[int] = mapped_column(Integer, default=0)
+    # consult(상담) / aftercare(수술 후 경과 확인, 수술비 포함) / "" (그 밖)
+    step: Mapped[str] = mapped_column(String, default="")
+    # 수술 회복 기간에 넣을 수 있는 가벼운 일정 (명상·다도·공예 클래스 등)
+    light: Mapped[bool] = mapped_column(Boolean, default=False)
 
     business: Mapped[Business] = relationship(back_populates="programs")
 
