@@ -348,3 +348,86 @@ label.card.consent { flex-direction: row; }
   padding: 14px; font-family: inherit; font-size: 13.5px; line-height: 1.7; margin: 0; max-height: 360px; overflow: auto;
 }
 .btn-p.link { margin-top: 8px; }
+
+/* ---------- 지도 (OpenStreetMap) ---------- */
+.map-box { margin: 0 0 16px; }
+.map { width: 100%; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; background: #e8ece6; z-index: 0; }
+.map-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.num-pin {
+  display: grid !important; place-items: center; border-radius: 50%; color: #fff; font-weight: 800; font-size: 13px;
+  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+.map-pop a { color: var(--green); font-weight: 700; text-decoration: none; }
+.leaflet-container { font-family: inherit; }
+.nearby { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+.nearby .map-box { margin: 0; }
+@media (max-width: 760px) { .nearby { grid-template-columns: 1fr; } }
+
+/* ---------- 3번 탭 추천 ---------- */
+.rec-form { gap: 18px; }
+.rec-field { display: flex; flex-direction: column; gap: 8px; }
+.rec-field .chips { margin: 0; }
+.rec-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 640px) { .rec-row { grid-template-columns: 1fr; } }
+.rec-card { margin-bottom: 16px; border-top-width: 4px; gap: 12px; }
+.rec-card.theme-medical { border-top-color: var(--medical); }
+.rec-card.theme-beauty { border-top-color: var(--beauty); }
+.rec-card.theme-healing { border-top-color: var(--healing); }
+.rec-card.theme-wellness { border-top-color: var(--wellness); }
+.rec-title { font-size: 19px !important; }
+.rec-reason { background: #f3f7f3; border-radius: 12px; padding: 10px 14px; }
+.rec-reason p { margin: 2px 0 0; color: var(--ink); }
+.rec-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .rec-body { grid-template-columns: 1fr; } }
+.rec-body .map-box { margin: 0; }
+.rec-day { margin-bottom: 10px; }
+.rec-day ol { list-style: none; margin: 0; padding: 0; }
+.rec-day li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.rec-day li:first-child { border-top: 0; }
+.rec-item { flex: 1; min-width: 0; }
+.rec-item .badge { margin-left: 6px; }
+.rec-price { white-space: nowrap; color: var(--deep); }
+.num-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+.num-dot.theme-medical { background: var(--medical); }
+.num-dot.theme-beauty { background: var(--beauty); }
+.num-dot.theme-healing { background: var(--healing); }
+.num-dot.theme-wellness { background: var(--wellness); }
+.rec-card .total { margin-top: 4px; }
+.rec-empty { gap: 10px; }
+
+/* ---------- 6단계 안내 화면 (S11 계정 방식, S12 입국·비자) ---------- */
+.guide-hero { background: var(--deep); color: #fff; border-radius: 18px; padding: 26px 30px; margin-bottom: 18px; }
+.view .guide-hero h1 { color: #fff; }
+.guide-hero .desc { color: #d2e0d5; margin: 0; max-width: 760px; }
+.badge.verify { background: #fff2dc; color: #9a5420; border: 1px solid #f1d3b8; font-weight: 700; }
+.badge.unbuilt { background: #f3e6e4; color: #9b3f33; font-weight: 700; }
+.guide-warn { display: flex; gap: 10px; align-items: flex-start; background: #fff8ee; border: 1px solid #f1d3b8; border-radius: 14px; padding: 12px 16px; margin-bottom: 16px; }
+.guide-warn p { margin: 0; color: #6b4a2a; font-size: 13.5px; }
+.guide-warn .badge { flex: none; }
+.guide-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+@media (max-width: 760px) { .guide-list { grid-template-columns: 1fr; } .guide-hero { padding: 20px; } }
+.guide-extra { margin-top: 14px; }
+.official-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.official-link { display: inline-flex; flex-direction: column; padding: 8px 12px; border: 1px solid #cfdad2; border-radius: 12px; text-decoration: none; color: var(--green); font-weight: 600; font-size: 13px; background: #fff; }
+.official-link small { color: var(--muted); font-weight: 400; font-size: 11.5px; }
+.official-link:hover { background: var(--soft); }
+.grid-links .official-link { flex: 1 1 220px; }
+.table-wrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 16px; }
+.guide-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.guide-table th, .guide-table td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.guide-table thead th { background: #f1f4ef; color: var(--muted); font-size: 12.5px; }
+.guide-table tbody tr:last-child th, .guide-table tbody tr:last-child td { border-bottom: 0; }
+.guide-table tbody th { color: var(--deep); white-space: nowrap; }
+@media (max-width: 560px) { .guide-table tbody th { white-space: normal; } }
+.guide-next { margin-top: 20px; }
+.guide-next a { display: inline-block; text-decoration: none; }
+.guide-strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 28px; }
+@media (max-width: 560px) { .guide-strip { grid-template-columns: 1fr; } }
+.guide-card { text-decoration: none; border-left: 4px solid var(--accent); }
+.p-guide { margin-top: 0; }
+.site-foot { max-width: 1180px; margin: 0 auto; padding: 4px 24px 28px; display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.site-foot a { color: var(--green); font-weight: 600; text-decoration: none; }
+.site-foot span { margin-left: auto; }
+body[data-audience="partner"] .site-foot { display: none; }
+.card > .badge.verify { align-self: flex-start; }
+.guide-table .badge { display: inline-block; border-radius: 8px; line-height: 1.5; }

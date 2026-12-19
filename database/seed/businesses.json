@@ -1,202 +1,1519 @@
 {
-  "_note": "시연용 가상 업체입니다. 이름·주소·가격은 모두 가짜이며 실제 업체와 관계없습니다.",
+  "_note": "시연용 가상 업체입니다. 이름·주소·위치·가격은 모두 가짜이며 실제 업체와 관계없습니다. 위치(lat/lng)는 신제주 안에 임의로 찍은 점입니다.",
   "businesses": [
     {
-      "id": "med-ps-1", "category": "medical", "subtype": "plastic_surgery", "tier": "premium",
+      "id": "med-ps-1",
+      "category": "medical",
+      "subtype": "plastic_surgery",
+      "tier": "premium",
       "area": "연동",
-      "name": {"ko": "라온성형외과 (가상)", "zh": "拉温整形外科（虚拟）", "en": "Raon Plastic Surgery (Demo)"},
-      "description": {"ko": "외국인 전담 코디네이터가 있는 프리미엄 성형외과입니다.", "zh": "配有外籍患者专属协调员的高端整形外科。", "en": "Premium plastic surgery clinic with a dedicated international coordinator."},
+      "lat": 33.4898,
+      "lng": 126.49321,
+      "name": {
+        "ko": "라온성형외과 (가상)",
+        "zh": "拉温整形外科（虚拟）",
+        "en": "Raon Plastic Surgery (Demo)"
+      },
+      "description": {
+        "ko": "외국인 전담 코디네이터가 있는 프리미엄 성형외과입니다.",
+        "zh": "配有外籍患者专属协调员的高端整形外科。",
+        "en": "Premium plastic surgery clinic with a dedicated international coordinator."
+      },
       "programs": [
-        {"id": "med-ps-1-a", "name": {"ko": "1:1 맞춤 상담", "zh": "一对一定制咨询", "en": "1:1 Personal Consultation"}, "price_krw": 50000, "duration_min": 60},
-        {"id": "med-ps-1-b", "name": {"ko": "리프팅 시술", "zh": "提拉项目", "en": "Lifting Treatment"}, "price_krw": 1200000, "duration_min": 120}
+        {
+          "id": "med-ps-1-a",
+          "name": {
+            "ko": "1:1 맞춤 상담",
+            "zh": "一对一定制咨询",
+            "en": "1:1 Personal Consultation"
+          },
+          "price_krw": 50000,
+          "duration_min": 60
+        },
+        {
+          "id": "med-ps-1-b",
+          "name": {
+            "ko": "리프팅 시술",
+            "zh": "提拉项目",
+            "en": "Lifting Treatment"
+          },
+          "price_krw": 1200000,
+          "duration_min": 120
+        }
       ]
     },
     {
-      "id": "med-ps-2", "category": "medical", "subtype": "plastic_surgery", "tier": "premium",
+      "id": "med-ps-2",
+      "category": "medical",
+      "subtype": "plastic_surgery",
+      "tier": "premium",
       "area": "노형동",
-      "name": {"ko": "미르성형외과 (가상)", "zh": "米尔整形外科（虚拟）", "en": "Mir Plastic Surgery (Demo)"},
-      "description": {"ko": "통역 동행과 회복 숙소 안내를 함께 제공하는 프리미엄 성형외과입니다.", "zh": "提供翻译陪同与术后住宿指引的高端整形外科。", "en": "Premium clinic offering interpreter support and recovery stay guidance."},
+      "lat": 33.48781,
+      "lng": 126.47368,
+      "name": {
+        "ko": "미르성형외과 (가상)",
+        "zh": "米尔整形外科（虚拟）",
+        "en": "Mir Plastic Surgery (Demo)"
+      },
+      "description": {
+        "ko": "통역 동행과 회복 숙소 안내를 함께 제공하는 프리미엄 성형외과입니다.",
+        "zh": "提供翻译陪同与术后住宿指引的高端整形外科。",
+        "en": "Premium clinic offering interpreter support and recovery stay guidance."
+      },
       "programs": [
-        {"id": "med-ps-2-a", "name": {"ko": "1:1 맞춤 상담", "zh": "一对一定制咨询", "en": "1:1 Personal Consultation"}, "price_krw": 50000, "duration_min": 60},
-        {"id": "med-ps-2-b", "name": {"ko": "쁘띠 성형", "zh": "微整形", "en": "Petit Cosmetic Procedure"}, "price_krw": 600000, "duration_min": 60}
+        {
+          "id": "med-ps-2-a",
+          "name": {
+            "ko": "1:1 맞춤 상담",
+            "zh": "一对一定制咨询",
+            "en": "1:1 Personal Consultation"
+          },
+          "price_krw": 50000,
+          "duration_min": 60
+        },
+        {
+          "id": "med-ps-2-b",
+          "name": {
+            "ko": "쁘띠 성형",
+            "zh": "微整形",
+            "en": "Petit Cosmetic Procedure"
+          },
+          "price_krw": 600000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "med-ps-3", "category": "medical", "subtype": "plastic_surgery", "tier": "budget",
+      "id": "med-ps-3",
+      "category": "medical",
+      "subtype": "plastic_surgery",
+      "tier": "budget",
       "area": "신제주",
-      "name": {"ko": "봄빛성형외과 (가상)", "zh": "春光整形外科（虚拟）", "en": "Bombit Plastic Surgery (Demo)"},
-      "description": {"ko": "합리적인 가격의 간단 시술 중심 성형외과입니다.", "zh": "以平价简易项目为主的整形外科。", "en": "Affordable clinic focused on simple procedures."},
+      "lat": 33.48829,
+      "lng": 126.49038,
+      "name": {
+        "ko": "봄빛성형외과 (가상)",
+        "zh": "春光整形外科（虚拟）",
+        "en": "Bombit Plastic Surgery (Demo)"
+      },
+      "description": {
+        "ko": "합리적인 가격의 간단 시술 중심 성형외과입니다.",
+        "zh": "以平价简易项目为主的整形外科。",
+        "en": "Affordable clinic focused on simple procedures."
+      },
       "programs": [
-        {"id": "med-ps-3-a", "name": {"ko": "상담", "zh": "咨询", "en": "Consultation"}, "price_krw": 0, "duration_min": 30},
-        {"id": "med-ps-3-b", "name": {"ko": "쁘띠 성형", "zh": "微整形", "en": "Petit Cosmetic Procedure"}, "price_krw": 250000, "duration_min": 40}
+        {
+          "id": "med-ps-3-a",
+          "name": {
+            "ko": "상담",
+            "zh": "咨询",
+            "en": "Consultation"
+          },
+          "price_krw": 0,
+          "duration_min": 30
+        },
+        {
+          "id": "med-ps-3-b",
+          "name": {
+            "ko": "쁘띠 성형",
+            "zh": "微整形",
+            "en": "Petit Cosmetic Procedure"
+          },
+          "price_krw": 250000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "med-derm-1", "category": "medical", "subtype": "dermatology", "tier": "standard",
+      "id": "med-derm-1",
+      "category": "medical",
+      "subtype": "dermatology",
+      "tier": "standard",
       "area": "연동",
-      "name": {"ko": "맑은피부과 (가상)", "zh": "清透皮肤科（虚拟）", "en": "Malgeun Dermatology (Demo)"},
-      "description": {"ko": "피부 관리와 레이저 시술을 하는 일반 피부과입니다.", "zh": "提供皮肤管理与激光项目的皮肤科。", "en": "Dermatology clinic offering skin care and laser treatments."},
+      "lat": 33.48678,
+      "lng": 126.4978,
+      "name": {
+        "ko": "맑은피부과 (가상)",
+        "zh": "清透皮肤科（虚拟）",
+        "en": "Malgeun Dermatology (Demo)"
+      },
+      "description": {
+        "ko": "피부 관리와 레이저 시술을 하는 일반 피부과입니다.",
+        "zh": "提供皮肤管理与激光项目的皮肤科。",
+        "en": "Dermatology clinic offering skin care and laser treatments."
+      },
       "programs": [
-        {"id": "med-derm-1-a", "name": {"ko": "피부 상태 상담", "zh": "皮肤状态咨询", "en": "Skin Consultation"}, "price_krw": 20000, "duration_min": 30},
-        {"id": "med-derm-1-b", "name": {"ko": "레이저 토닝", "zh": "激光嫩肤", "en": "Laser Toning"}, "price_krw": 150000, "duration_min": 40}
+        {
+          "id": "med-derm-1-a",
+          "name": {
+            "ko": "피부 상태 상담",
+            "zh": "皮肤状态咨询",
+            "en": "Skin Consultation"
+          },
+          "price_krw": 20000,
+          "duration_min": 30
+        },
+        {
+          "id": "med-derm-1-b",
+          "name": {
+            "ko": "레이저 토닝",
+            "zh": "激光嫩肤",
+            "en": "Laser Toning"
+          },
+          "price_krw": 150000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "med-derm-2", "category": "medical", "subtype": "dermatology", "tier": "budget",
+      "id": "med-derm-2",
+      "category": "medical",
+      "subtype": "dermatology",
+      "tier": "budget",
       "area": "노형동",
-      "name": {"ko": "하루피부과 (가상)", "zh": "一日皮肤科（虚拟）", "en": "Haru Dermatology (Demo)"},
-      "description": {"ko": "짧은 일정의 여행객도 받기 쉬운 저가 피부과입니다.", "zh": "适合短途游客的平价皮肤科。", "en": "Budget dermatology clinic suited to short-stay travelers."},
+      "lat": 33.48452,
+      "lng": 126.48474,
+      "name": {
+        "ko": "하루피부과 (가상)",
+        "zh": "一日皮肤科（虚拟）",
+        "en": "Haru Dermatology (Demo)"
+      },
+      "description": {
+        "ko": "짧은 일정의 여행객도 받기 쉬운 저가 피부과입니다.",
+        "zh": "适合短途游客的平价皮肤科。",
+        "en": "Budget dermatology clinic suited to short-stay travelers."
+      },
       "programs": [
-        {"id": "med-derm-2-a", "name": {"ko": "레이저 토닝", "zh": "激光嫩肤", "en": "Laser Toning"}, "price_krw": 80000, "duration_min": 30},
-        {"id": "med-derm-2-b", "name": {"ko": "수분 관리", "zh": "补水护理", "en": "Hydration Care"}, "price_krw": 50000, "duration_min": 40}
+        {
+          "id": "med-derm-2-a",
+          "name": {
+            "ko": "레이저 토닝",
+            "zh": "激光嫩肤",
+            "en": "Laser Toning"
+          },
+          "price_krw": 80000,
+          "duration_min": 30
+        },
+        {
+          "id": "med-derm-2-b",
+          "name": {
+            "ko": "수분 관리",
+            "zh": "补水护理",
+            "en": "Hydration Care"
+          },
+          "price_krw": 50000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "med-derm-3", "category": "medical", "subtype": "dermatology", "tier": "premium",
+      "id": "med-derm-3",
+      "category": "medical",
+      "subtype": "dermatology",
+      "tier": "premium",
       "area": "신제주",
-      "name": {"ko": "결피부과 (가상)", "zh": "纹理皮肤科（虚拟）", "en": "Gyeol Dermatology (Demo)"},
-      "description": {"ko": "1인실 관리실을 갖춘 프리미엄 피부과입니다.", "zh": "设有单人护理室的高端皮肤科。", "en": "Premium dermatology clinic with private care rooms."},
+      "lat": 33.48829,
+      "lng": 126.48662,
+      "name": {
+        "ko": "결피부과 (가상)",
+        "zh": "纹理皮肤科（虚拟）",
+        "en": "Gyeol Dermatology (Demo)"
+      },
+      "description": {
+        "ko": "1인실 관리실을 갖춘 프리미엄 피부과입니다.",
+        "zh": "设有单人护理室的高端皮肤科。",
+        "en": "Premium dermatology clinic with private care rooms."
+      },
       "programs": [
-        {"id": "med-derm-3-a", "name": {"ko": "프리미엄 수분 관리", "zh": "高端补水护理", "en": "Premium Hydration Care"}, "price_krw": 200000, "duration_min": 60},
-        {"id": "med-derm-3-b", "name": {"ko": "리프팅 레이저", "zh": "提拉激光", "en": "Lifting Laser"}, "price_krw": 450000, "duration_min": 60}
+        {
+          "id": "med-derm-3-a",
+          "name": {
+            "ko": "프리미엄 수분 관리",
+            "zh": "高端补水护理",
+            "en": "Premium Hydration Care"
+          },
+          "price_krw": 200000,
+          "duration_min": 60
+        },
+        {
+          "id": "med-derm-3-b",
+          "name": {
+            "ko": "리프팅 레이저",
+            "zh": "提拉激光",
+            "en": "Lifting Laser"
+          },
+          "price_krw": 450000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "med-clinic-1", "category": "medical", "subtype": "clinic", "tier": "standard",
+      "id": "med-clinic-1",
+      "category": "medical",
+      "subtype": "clinic",
+      "tier": "standard",
       "area": "연동",
-      "name": {"ko": "바른의원 (가상)", "zh": "正和医院（虚拟）", "en": "Bareun Clinic (Demo)"},
-      "description": {"ko": "외국인 여행객의 기본 건강검진을 하는 의원입니다.", "zh": "为外国游客提供基础体检的诊所。", "en": "Clinic offering basic health checkups for international visitors."},
+      "lat": 33.48438,
+      "lng": 126.49541,
+      "name": {
+        "ko": "바른의원 (가상)",
+        "zh": "正和医院（虚拟）",
+        "en": "Bareun Clinic (Demo)"
+      },
+      "description": {
+        "ko": "외국인 여행객의 기본 건강검진을 하는 의원입니다.",
+        "zh": "为外国游客提供基础体检的诊所。",
+        "en": "Clinic offering basic health checkups for international visitors."
+      },
       "programs": [
-        {"id": "med-clinic-1-a", "name": {"ko": "기본 건강검진", "zh": "基础体检", "en": "Basic Health Checkup"}, "price_krw": 150000, "duration_min": 90},
-        {"id": "med-clinic-1-b", "name": {"ko": "영양 수액", "zh": "营养输液", "en": "Nutrient IV Drip"}, "price_krw": 70000, "duration_min": 40}
+        {
+          "id": "med-clinic-1-a",
+          "name": {
+            "ko": "기본 건강검진",
+            "zh": "基础体检",
+            "en": "Basic Health Checkup"
+          },
+          "price_krw": 150000,
+          "duration_min": 90
+        },
+        {
+          "id": "med-clinic-1-b",
+          "name": {
+            "ko": "영양 수액",
+            "zh": "营养输液",
+            "en": "Nutrient IV Drip"
+          },
+          "price_krw": 70000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "med-clinic-2", "category": "medical", "subtype": "clinic", "tier": "standard",
+      "id": "med-clinic-2",
+      "category": "medical",
+      "subtype": "clinic",
+      "tier": "standard",
       "area": "노형동",
-      "name": {"ko": "온새미로의원 (가상)", "zh": "温赛米罗诊所（虚拟）", "en": "Onsaemiro Clinic (Demo)"},
-      "description": {"ko": "영어 상담이 가능한 일반 의원입니다.", "zh": "可用英语咨询的诊所。", "en": "General clinic with English-speaking staff."},
+      "lat": 33.48355,
+      "lng": 126.48277,
+      "name": {
+        "ko": "온새미로의원 (가상)",
+        "zh": "温赛米罗诊所（虚拟）",
+        "en": "Onsaemiro Clinic (Demo)"
+      },
+      "description": {
+        "ko": "영어 상담이 가능한 일반 의원입니다.",
+        "zh": "可用英语咨询的诊所。",
+        "en": "General clinic with English-speaking staff."
+      },
       "programs": [
-        {"id": "med-clinic-2-a", "name": {"ko": "기본 건강검진", "zh": "基础体检", "en": "Basic Health Checkup"}, "price_krw": 130000, "duration_min": 90},
-        {"id": "med-clinic-2-b", "name": {"ko": "영양 수액", "zh": "营养输液", "en": "Nutrient IV Drip"}, "price_krw": 60000, "duration_min": 40}
+        {
+          "id": "med-clinic-2-a",
+          "name": {
+            "ko": "기본 건강검진",
+            "zh": "基础体检",
+            "en": "Basic Health Checkup"
+          },
+          "price_krw": 130000,
+          "duration_min": 90
+        },
+        {
+          "id": "med-clinic-2-b",
+          "name": {
+            "ko": "영양 수액",
+            "zh": "营养输液",
+            "en": "Nutrient IV Drip"
+          },
+          "price_krw": 60000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "med-clinic-3", "category": "medical", "subtype": "clinic", "tier": "budget",
+      "id": "med-clinic-3",
+      "category": "medical",
+      "subtype": "clinic",
+      "tier": "budget",
       "area": "신제주",
-      "name": {"ko": "이음의원 (가상)", "zh": "连心诊所（虚拟）", "en": "Ieum Clinic (Demo)"},
-      "description": {"ko": "간단한 수액·컨디션 관리 중심의 저가 의원입니다.", "zh": "以简单输液与身体调理为主的平价诊所。", "en": "Budget clinic focused on quick IV drips and condition care."},
+      "lat": 33.48638,
+      "lng": 126.48974,
+      "name": {
+        "ko": "이음의원 (가상)",
+        "zh": "连心诊所（虚拟）",
+        "en": "Ieum Clinic (Demo)"
+      },
+      "description": {
+        "ko": "간단한 수액·컨디션 관리 중심의 저가 의원입니다.",
+        "zh": "以简单输液与身体调理为主的平价诊所。",
+        "en": "Budget clinic focused on quick IV drips and condition care."
+      },
       "programs": [
-        {"id": "med-clinic-3-a", "name": {"ko": "영양 수액", "zh": "营养输液", "en": "Nutrient IV Drip"}, "price_krw": 40000, "duration_min": 30},
-        {"id": "med-clinic-3-b", "name": {"ko": "간단 건강검진", "zh": "简易体检", "en": "Quick Health Check"}, "price_krw": 60000, "duration_min": 40}
+        {
+          "id": "med-clinic-3-a",
+          "name": {
+            "ko": "영양 수액",
+            "zh": "营养输液",
+            "en": "Nutrient IV Drip"
+          },
+          "price_krw": 40000,
+          "duration_min": 30
+        },
+        {
+          "id": "med-clinic-3-b",
+          "name": {
+            "ko": "간단 건강검진",
+            "zh": "简易体检",
+            "en": "Quick Health Check"
+          },
+          "price_krw": 60000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "beauty-cosmetics", "category": "beauty", "subtype": "cosmetics_store", "tier": null,
+      "id": "beauty-cosmetics",
+      "category": "beauty",
+      "subtype": "cosmetics_store",
+      "tier": null,
       "area": "신제주",
-      "name": {"ko": "제주 뷰티스토어 (가상)", "zh": "济州美妆店（虚拟）", "en": "Jeju Beauty Store (Demo)"},
-      "description": {"ko": "제주 원료 화장품과 한국 화장품을 파는 매장입니다.", "zh": "销售济州原料与韩国化妆品的门店。", "en": "Store selling Jeju-ingredient and Korean cosmetics."},
+      "lat": 33.48994,
+      "lng": 126.49069,
+      "name": {
+        "ko": "제주 뷰티스토어 (가상)",
+        "zh": "济州美妆店（虚拟）",
+        "en": "Jeju Beauty Store (Demo)"
+      },
+      "description": {
+        "ko": "제주 원료 화장품과 한국 화장품을 파는 매장입니다.",
+        "zh": "销售济州原料与韩国化妆品的门店。",
+        "en": "Store selling Jeju-ingredient and Korean cosmetics."
+      },
       "programs": [
-        {"id": "beauty-cosmetics-a", "name": {"ko": "제주 화장품 쇼핑 (쇼핑 쿠폰)", "zh": "济州化妆品购物（购物券）", "en": "Jeju Cosmetics Shopping (Coupon)"}, "price_krw": 30000, "duration_min": 60}
+        {
+          "id": "beauty-cosmetics-a",
+          "name": {
+            "ko": "제주 화장품 쇼핑 (쇼핑 쿠폰)",
+            "zh": "济州化妆品购物（购物券）",
+            "en": "Jeju Cosmetics Shopping (Coupon)"
+          },
+          "price_krw": 30000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "beauty-hair", "category": "beauty", "subtype": "hair_salon", "tier": null,
+      "id": "beauty-hair",
+      "category": "beauty",
+      "subtype": "hair_salon",
+      "tier": null,
       "area": "노형동",
-      "name": {"ko": "결 헤어 (가상)", "zh": "纹理美发（虚拟）", "en": "Gyeol Hair (Demo)"},
-      "description": {"ko": "K-스타일 헤어 연출을 하는 미용실입니다.", "zh": "提供韩式发型造型的美发店。", "en": "Hair salon specializing in K-style looks."},
+      "lat": 33.48274,
+      "lng": 126.48298,
+      "name": {
+        "ko": "결 헤어 (가상)",
+        "zh": "纹理美发（虚拟）",
+        "en": "Gyeol Hair (Demo)"
+      },
+      "description": {
+        "ko": "K-스타일 헤어 연출을 하는 미용실입니다.",
+        "zh": "提供韩式发型造型的美发店。",
+        "en": "Hair salon specializing in K-style looks."
+      },
       "programs": [
-        {"id": "beauty-hair-a", "name": {"ko": "K-스타일 헤어 연출", "zh": "韩式发型造型", "en": "K-Style Hair Styling"}, "price_krw": 70000, "duration_min": 90}
+        {
+          "id": "beauty-hair-a",
+          "name": {
+            "ko": "K-스타일 헤어 연출",
+            "zh": "韩式发型造型",
+            "en": "K-Style Hair Styling"
+          },
+          "price_krw": 70000,
+          "duration_min": 90
+        }
       ]
     },
     {
-      "id": "beauty-esthetic", "category": "beauty", "subtype": "esthetic", "tier": null,
+      "id": "beauty-esthetic",
+      "category": "beauty",
+      "subtype": "esthetic",
+      "tier": null,
       "area": "연동",
-      "name": {"ko": "윤슬 에스테틱 (가상)", "zh": "尹瑟美容院（虚拟）", "en": "Yunseul Esthetic (Demo)"},
-      "description": {"ko": "제주 화산송이 팩을 쓰는 얼굴 관리 에스테틱입니다.", "zh": "使用济州火山泥面膜的面部护理美容院。", "en": "Facial esthetic using Jeju volcanic scoria masks."},
+      "lat": 33.48567,
+      "lng": 126.4981,
+      "name": {
+        "ko": "윤슬 에스테틱 (가상)",
+        "zh": "尹瑟美容院（虚拟）",
+        "en": "Yunseul Esthetic (Demo)"
+      },
+      "description": {
+        "ko": "제주 화산송이 팩을 쓰는 얼굴 관리 에스테틱입니다.",
+        "zh": "使用济州火山泥面膜的面部护理美容院。",
+        "en": "Facial esthetic using Jeju volcanic scoria masks."
+      },
       "programs": [
-        {"id": "beauty-esthetic-a", "name": {"ko": "화산송이 얼굴 관리", "zh": "火山泥面部护理", "en": "Volcanic Scoria Facial"}, "price_krw": 90000, "duration_min": 70}
+        {
+          "id": "beauty-esthetic-a",
+          "name": {
+            "ko": "화산송이 얼굴 관리",
+            "zh": "火山泥面部护理",
+            "en": "Volcanic Scoria Facial"
+          },
+          "price_krw": 90000,
+          "duration_min": 70
+        }
       ]
     },
     {
-      "id": "beauty-nail", "category": "beauty", "subtype": "manicure", "tier": null,
+      "id": "beauty-nail",
+      "category": "beauty",
+      "subtype": "manicure",
+      "tier": null,
       "area": "신제주",
-      "name": {"ko": "손끝네일 (가상)", "zh": "指尖美甲（虚拟）", "en": "Sonkkeut Nail (Demo)"},
-      "description": {"ko": "젤 네일과 기본 매니큐어를 하는 네일숍입니다.", "zh": "提供凝胶美甲与基础美甲的美甲店。", "en": "Nail shop offering gel nails and basic manicures."},
+      "lat": 33.48628,
+      "lng": 126.48711,
+      "name": {
+        "ko": "손끝네일 (가상)",
+        "zh": "指尖美甲（虚拟）",
+        "en": "Sonkkeut Nail (Demo)"
+      },
+      "description": {
+        "ko": "젤 네일과 기본 매니큐어를 하는 네일숍입니다.",
+        "zh": "提供凝胶美甲与基础美甲的美甲店。",
+        "en": "Nail shop offering gel nails and basic manicures."
+      },
       "programs": [
-        {"id": "beauty-nail-a", "name": {"ko": "젤 매니큐어", "zh": "凝胶美甲", "en": "Gel Manicure"}, "price_krw": 50000, "duration_min": 60}
+        {
+          "id": "beauty-nail-a",
+          "name": {
+            "ko": "젤 매니큐어",
+            "zh": "凝胶美甲",
+            "en": "Gel Manicure"
+          },
+          "price_krw": 50000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "beauty-pedicure", "category": "beauty", "subtype": "pedicure", "tier": null,
+      "id": "beauty-pedicure",
+      "category": "beauty",
+      "subtype": "pedicure",
+      "tier": null,
       "area": "노형동",
-      "name": {"ko": "발끝 페디 (가상)", "zh": "足尖美足（虚拟）", "en": "Balkkeut Pedi (Demo)"},
-      "description": {"ko": "페디큐어와 발 각질 관리를 하는 매장입니다.", "zh": "提供美足与足部去角质护理的门店。", "en": "Shop offering pedicures and foot callus care."},
+      "lat": 33.48666,
+      "lng": 126.48429,
+      "name": {
+        "ko": "발끝 페디 (가상)",
+        "zh": "足尖美足（虚拟）",
+        "en": "Balkkeut Pedi (Demo)"
+      },
+      "description": {
+        "ko": "페디큐어와 발 각질 관리를 하는 매장입니다.",
+        "zh": "提供美足与足部去角质护理的门店。",
+        "en": "Shop offering pedicures and foot callus care."
+      },
       "programs": [
-        {"id": "beauty-pedicure-a", "name": {"ko": "페디큐어 + 발 관리", "zh": "美足 + 足部护理", "en": "Pedicure + Foot Care"}, "price_krw": 60000, "duration_min": 70}
+        {
+          "id": "beauty-pedicure-a",
+          "name": {
+            "ko": "페디큐어 + 발 관리",
+            "zh": "美足 + 足部护理",
+            "en": "Pedicure + Foot Care"
+          },
+          "price_krw": 60000,
+          "duration_min": 70
+        }
       ]
     },
     {
-      "id": "heal-spa", "category": "healing", "subtype": "spa", "tier": null,
+      "id": "heal-spa",
+      "category": "healing",
+      "subtype": "spa",
+      "tier": null,
       "area": "신제주",
-      "name": {"ko": "숨 스파 (가상)", "zh": "呼吸水疗（虚拟）", "en": "Sum Spa (Demo)"},
-      "description": {"ko": "아로마 전신 관리와 개인 휴식실이 있는 스파입니다.", "zh": "提供芳香全身护理与私人休息室的水疗馆。", "en": "Spa with aroma body treatments and private lounges."},
+      "lat": 33.48587,
+      "lng": 126.48655,
+      "name": {
+        "ko": "숨 스파 (가상)",
+        "zh": "呼吸水疗（虚拟）",
+        "en": "Sum Spa (Demo)"
+      },
+      "description": {
+        "ko": "아로마 전신 관리와 개인 휴식실이 있는 스파입니다.",
+        "zh": "提供芳香全身护理与私人休息室的水疗馆。",
+        "en": "Spa with aroma body treatments and private lounges."
+      },
       "programs": [
-        {"id": "heal-spa-a", "name": {"ko": "아로마 전신 관리", "zh": "芳香全身护理", "en": "Aroma Body Treatment"}, "price_krw": 120000, "duration_min": 90}
+        {
+          "id": "heal-spa-a",
+          "name": {
+            "ko": "아로마 전신 관리",
+            "zh": "芳香全身护理",
+            "en": "Aroma Body Treatment"
+          },
+          "price_krw": 120000,
+          "duration_min": 90
+        }
       ]
     },
     {
-      "id": "heal-foot", "category": "healing", "subtype": "foot_bath", "tier": null,
+      "id": "heal-foot",
+      "category": "healing",
+      "subtype": "foot_bath",
+      "tier": null,
       "area": "연동",
-      "name": {"ko": "족욕카페 쉼 (가상)", "zh": "休憩足浴咖啡馆（虚拟）", "en": "Swim Foot Bath Cafe (Demo)"},
-      "description": {"ko": "제주 감귤껍질 족욕과 음료를 함께 즐기는 매장입니다.", "zh": "可同时享用济州柑橘皮足浴和饮品的门店。", "en": "Cafe offering Jeju tangerine-peel foot baths with drinks."},
+      "lat": 33.48606,
+      "lng": 126.49239,
+      "name": {
+        "ko": "족욕카페 쉼 (가상)",
+        "zh": "休憩足浴咖啡馆（虚拟）",
+        "en": "Swim Foot Bath Cafe (Demo)"
+      },
+      "description": {
+        "ko": "제주 감귤껍질 족욕과 음료를 함께 즐기는 매장입니다.",
+        "zh": "可同时享用济州柑橘皮足浴和饮品的门店。",
+        "en": "Cafe offering Jeju tangerine-peel foot baths with drinks."
+      },
       "programs": [
-        {"id": "heal-foot-a", "name": {"ko": "감귤 족욕 + 음료", "zh": "柑橘足浴 + 饮品", "en": "Tangerine Foot Bath + Drink"}, "price_krw": 20000, "duration_min": 40}
+        {
+          "id": "heal-foot-a",
+          "name": {
+            "ko": "감귤 족욕 + 음료",
+            "zh": "柑橘足浴 + 饮品",
+            "en": "Tangerine Foot Bath + Drink"
+          },
+          "price_krw": 20000,
+          "duration_min": 40
+        }
       ]
     },
     {
-      "id": "heal-tea", "category": "healing", "subtype": "tea_house", "tier": null,
+      "id": "heal-tea",
+      "category": "healing",
+      "subtype": "tea_house",
+      "tier": null,
       "area": "노형동",
-      "name": {"ko": "다온 찻집 (가상)", "zh": "多温茶馆（虚拟）", "en": "Daon Tea House (Demo)"},
-      "description": {"ko": "제주 녹차 다도 체험을 하는 찻집입니다.", "zh": "可体验济州绿茶茶道的茶馆。", "en": "Tea house offering Jeju green tea ceremony experiences."},
+      "lat": 33.48646,
+      "lng": 126.47699,
+      "name": {
+        "ko": "다온 찻집 (가상)",
+        "zh": "多温茶馆（虚拟）",
+        "en": "Daon Tea House (Demo)"
+      },
+      "description": {
+        "ko": "제주 녹차 다도 체험을 하는 찻집입니다.",
+        "zh": "可体验济州绿茶茶道的茶馆。",
+        "en": "Tea house offering Jeju green tea ceremony experiences."
+      },
       "programs": [
-        {"id": "heal-tea-a", "name": {"ko": "제주 녹차 다도 체험", "zh": "济州绿茶茶道体验", "en": "Jeju Green Tea Ceremony"}, "price_krw": 25000, "duration_min": 60}
+        {
+          "id": "heal-tea-a",
+          "name": {
+            "ko": "제주 녹차 다도 체험",
+            "zh": "济州绿茶茶道体验",
+            "en": "Jeju Green Tea Ceremony"
+          },
+          "price_krw": 25000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "well-yoga", "category": "wellness", "subtype": "yoga", "tier": null,
+      "id": "well-yoga",
+      "category": "wellness",
+      "subtype": "yoga",
+      "tier": null,
       "area": "연동",
-      "name": {"ko": "한라 요가 (가상)", "zh": "汉拿瑜伽（虚拟）", "en": "Halla Yoga (Demo)"},
-      "description": {"ko": "외국인 1일 클래스가 있는 요가원입니다.", "zh": "开设外国人一日课程的瑜伽馆。", "en": "Yoga studio with one-day classes for visitors."},
+      "lat": 33.48451,
+      "lng": 126.49726,
+      "name": {
+        "ko": "한라 요가 (가상)",
+        "zh": "汉拿瑜伽（虚拟）",
+        "en": "Halla Yoga (Demo)"
+      },
+      "description": {
+        "ko": "외국인 1일 클래스가 있는 요가원입니다.",
+        "zh": "开设外国人一日课程的瑜伽馆。",
+        "en": "Yoga studio with one-day classes for visitors."
+      },
       "programs": [
-        {"id": "well-yoga-a", "name": {"ko": "1일 요가 클래스", "zh": "一日瑜伽课", "en": "One-Day Yoga Class"}, "price_krw": 30000, "duration_min": 60}
+        {
+          "id": "well-yoga-a",
+          "name": {
+            "ko": "1일 요가 클래스",
+            "zh": "一日瑜伽课",
+            "en": "One-Day Yoga Class"
+          },
+          "price_krw": 30000,
+          "duration_min": 60
+        }
       ]
     },
     {
-      "id": "well-meditation", "category": "wellness", "subtype": "meditation", "tier": null,
+      "id": "well-meditation",
+      "category": "wellness",
+      "subtype": "meditation",
+      "tier": null,
       "area": "신제주",
-      "name": {"ko": "고요 명상센터 (가상)", "zh": "静谧冥想中心（虚拟）", "en": "Goyo Meditation Center (Demo)"},
-      "description": {"ko": "숲소리 명상과 호흡 수업을 하는 명상센터입니다.", "zh": "提供森林声音冥想与呼吸课程的冥想中心。", "en": "Meditation center offering forest-sound meditation and breathing sessions."},
+      "lat": 33.48732,
+      "lng": 126.49057,
+      "name": {
+        "ko": "고요 명상센터 (가상)",
+        "zh": "静谧冥想中心（虚拟）",
+        "en": "Goyo Meditation Center (Demo)"
+      },
+      "description": {
+        "ko": "숲소리 명상과 호흡 수업을 하는 명상센터입니다.",
+        "zh": "提供森林声音冥想与呼吸课程的冥想中心。",
+        "en": "Meditation center offering forest-sound meditation and breathing sessions."
+      },
       "programs": [
-        {"id": "well-meditation-a", "name": {"ko": "숲소리 명상", "zh": "森林声音冥想", "en": "Forest Sound Meditation"}, "price_krw": 25000, "duration_min": 50}
+        {
+          "id": "well-meditation-a",
+          "name": {
+            "ko": "숲소리 명상",
+            "zh": "森林声音冥想",
+            "en": "Forest Sound Meditation"
+          },
+          "price_krw": 25000,
+          "duration_min": 50
+        }
       ]
     },
     {
-      "id": "well-pilates", "category": "wellness", "subtype": "pilates", "tier": null,
+      "id": "well-pilates",
+      "category": "wellness",
+      "subtype": "pilates",
+      "tier": null,
       "area": "노형동",
-      "name": {"ko": "코어 필라테스 (가상)", "zh": "核心普拉提（虚拟）", "en": "Core Pilates (Demo)"},
-      "description": {"ko": "기구 필라테스 1:1 수업을 하는 스튜디오입니다.", "zh": "提供器械普拉提一对一课程的工作室。", "en": "Studio offering 1:1 equipment Pilates sessions."},
+      "lat": 33.48712,
+      "lng": 126.48334,
+      "name": {
+        "ko": "코어 필라테스 (가상)",
+        "zh": "核心普拉提（虚拟）",
+        "en": "Core Pilates (Demo)"
+      },
+      "description": {
+        "ko": "기구 필라테스 1:1 수업을 하는 스튜디오입니다.",
+        "zh": "提供器械普拉提一对一课程的工作室。",
+        "en": "Studio offering 1:1 equipment Pilates sessions."
+      },
       "programs": [
-        {"id": "well-pilates-a", "name": {"ko": "1:1 기구 필라테스", "zh": "一对一器械普拉提", "en": "1:1 Equipment Pilates"}, "price_krw": 70000, "duration_min": 50}
+        {
+          "id": "well-pilates-a",
+          "name": {
+            "ko": "1:1 기구 필라테스",
+            "zh": "一对一器械普拉提",
+            "en": "1:1 Equipment Pilates"
+          },
+          "price_krw": 70000,
+          "duration_min": 50
+        }
       ]
     },
     {
-      "id": "well-care", "category": "wellness", "subtype": "health_care", "tier": null,
+      "id": "well-care",
+      "category": "wellness",
+      "subtype": "health_care",
+      "tier": null,
       "area": "연동",
-      "name": {"ko": "바디밸런스 케어 (가상)", "zh": "身体平衡护理（虚拟）", "en": "Body Balance Care (Demo)"},
-      "description": {"ko": "자세·체형 관리와 스트레칭을 하는 건강케어 센터입니다.", "zh": "提供体态管理与拉伸的健康护理中心。", "en": "Health care center for posture care and stretching."},
+      "lat": 33.48355,
+      "lng": 126.49722,
+      "name": {
+        "ko": "바디밸런스 케어 (가상)",
+        "zh": "身体平衡护理（虚拟）",
+        "en": "Body Balance Care (Demo)"
+      },
+      "description": {
+        "ko": "자세·체형 관리와 스트레칭을 하는 건강케어 센터입니다.",
+        "zh": "提供体态管理与拉伸的健康护理中心。",
+        "en": "Health care center for posture care and stretching."
+      },
       "programs": [
-        {"id": "well-care-a", "name": {"ko": "자세 관리 + 스트레칭", "zh": "体态管理 + 拉伸", "en": "Posture Care + Stretching"}, "price_krw": 60000, "duration_min": 60}
+        {
+          "id": "well-care-a",
+          "name": {
+            "ko": "자세 관리 + 스트레칭",
+            "zh": "体态管理 + 拉伸",
+            "en": "Posture Care + Stretching"
+          },
+          "price_krw": 60000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "med-kmed-1",
+      "category": "medical",
+      "subtype": "korean_medicine",
+      "tier": "premium",
+      "area": "연동",
+      "lat": 33.48491,
+      "lng": 126.49183,
+      "name": {
+        "ko": "한결한의원 (가상)",
+        "zh": "韩洁韩医院（虚拟）",
+        "en": "Hangyeol Korean Medicine Clinic (Demo)"
+      },
+      "description": {
+        "ko": "한방 상담과 침·뜸 체험을 외국어 안내와 함께 하는 프리미엄 한의원입니다.",
+        "zh": "提供外语引导的韩医咨询与针灸体验的高端韩医院。",
+        "en": "Premium Korean medicine clinic offering consultations and acupuncture with multilingual guidance."
+      },
+      "programs": [
+        {
+          "id": "med-kmed-1-a",
+          "name": {
+            "ko": "한방 체질 상담",
+            "zh": "韩医体质咨询",
+            "en": "Korean Medicine Constitution Consultation"
+          },
+          "price_krw": 60000,
+          "duration_min": 40
+        },
+        {
+          "id": "med-kmed-1-b",
+          "name": {
+            "ko": "침·뜸 체험",
+            "zh": "针灸艾灸体验",
+            "en": "Acupuncture & Moxibustion Session"
+          },
+          "price_krw": 90000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "med-kmed-2",
+      "category": "medical",
+      "subtype": "korean_medicine",
+      "tier": "standard",
+      "area": "노형동",
+      "lat": 33.48778,
+      "lng": 126.47213,
+      "name": {
+        "ko": "소담한의원 (가상)",
+        "zh": "素淡韩医院（虚拟）",
+        "en": "Sodam Korean Medicine Clinic (Demo)"
+      },
+      "description": {
+        "ko": "추나와 한방 찜질을 하는 동네 한의원입니다.",
+        "zh": "提供推拿与韩方热敷的社区韩医院。",
+        "en": "Neighborhood Korean medicine clinic offering chuna therapy and herbal compresses."
+      },
+      "programs": [
+        {
+          "id": "med-kmed-2-a",
+          "name": {
+            "ko": "추나 요법",
+            "zh": "推拿疗法",
+            "en": "Chuna Therapy"
+          },
+          "price_krw": 50000,
+          "duration_min": 30
+        },
+        {
+          "id": "med-kmed-2-b",
+          "name": {
+            "ko": "한방 찜질",
+            "zh": "韩方热敷",
+            "en": "Herbal Compress Care"
+          },
+          "price_krw": 30000,
+          "duration_min": 30
+        }
+      ]
+    },
+    {
+      "id": "med-dent-1",
+      "category": "medical",
+      "subtype": "dental",
+      "tier": "budget",
+      "area": "신제주",
+      "lat": 33.48633,
+      "lng": 126.48793,
+      "name": {
+        "ko": "미소치과 (가상)",
+        "zh": "微笑牙科（虚拟）",
+        "en": "Miso Dental Clinic (Demo)"
+      },
+      "description": {
+        "ko": "스케일링 같은 간단한 치과 진료를 하는 저가 치과입니다.",
+        "zh": "提供洗牙等简单牙科项目的平价牙科。",
+        "en": "Budget dental clinic for simple care such as scaling."
+      },
+      "programs": [
+        {
+          "id": "med-dent-1-a",
+          "name": {
+            "ko": "스케일링",
+            "zh": "洗牙",
+            "en": "Dental Scaling"
+          },
+          "price_krw": 50000,
+          "duration_min": 30
+        },
+        {
+          "id": "med-dent-1-b",
+          "name": {
+            "ko": "치아 미백 상담",
+            "zh": "牙齿美白咨询",
+            "en": "Teeth Whitening Consultation"
+          },
+          "price_krw": 0,
+          "duration_min": 20
+        }
+      ]
+    },
+    {
+      "id": "beauty-scalp",
+      "category": "beauty",
+      "subtype": "scalp_care",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48368,
+      "lng": 126.49862,
+      "name": {
+        "ko": "숨결 두피케어 (가상)",
+        "zh": "呼吸头皮护理（虚拟）",
+        "en": "Sumgyeol Scalp Care (Demo)"
+      },
+      "description": {
+        "ko": "제주 화산수로 두피를 관리하는 두피케어 숍입니다.",
+        "zh": "使用济州火山水护理头皮的头皮护理店。",
+        "en": "Scalp care shop using Jeju volcanic water."
+      },
+      "programs": [
+        {
+          "id": "beauty-scalp-a",
+          "name": {
+            "ko": "화산수 두피 관리",
+            "zh": "火山水头皮护理",
+            "en": "Volcanic Water Scalp Care"
+          },
+          "price_krw": 60000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "beauty-makeup",
+      "category": "beauty",
+      "subtype": "makeup_studio",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48153,
+      "lng": 126.47665,
+      "name": {
+        "ko": "빛결 메이크업 (가상)",
+        "zh": "光纹化妆工作室（虚拟）",
+        "en": "Bitgyeol Makeup Studio (Demo)"
+      },
+      "description": {
+        "ko": "여행 사진용 K-메이크업을 해 주는 스튜디오입니다.",
+        "zh": "为旅行拍照提供韩式妆容的工作室。",
+        "en": "Studio offering K-style makeup for travel photos."
+      },
+      "programs": [
+        {
+          "id": "beauty-makeup-a",
+          "name": {
+            "ko": "K-메이크업",
+            "zh": "韩式妆容",
+            "en": "K-Style Makeup"
+          },
+          "price_krw": 80000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "beauty-lash",
+      "category": "beauty",
+      "subtype": "lash",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.48521,
+      "lng": 126.48768,
+      "name": {
+        "ko": "결 속눈썹 (가상)",
+        "zh": "纹理睫毛（虚拟）",
+        "en": "Gyeol Lash (Demo)"
+      },
+      "description": {
+        "ko": "속눈썹 펌과 연장을 하는 매장입니다.",
+        "zh": "提供睫毛烫与嫁接的门店。",
+        "en": "Shop offering lash lifts and extensions."
+      },
+      "programs": [
+        {
+          "id": "beauty-lash-a",
+          "name": {
+            "ko": "속눈썹 펌",
+            "zh": "睫毛烫",
+            "en": "Lash Lift"
+          },
+          "price_krw": 50000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "beauty-color",
+      "category": "beauty",
+      "subtype": "personal_color",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.49145,
+      "lng": 126.49787,
+      "name": {
+        "ko": "제주 컬러랩 (가상)",
+        "zh": "济州色彩实验室（虚拟）",
+        "en": "Jeju Color Lab (Demo)"
+      },
+      "description": {
+        "ko": "나에게 맞는 색을 찾는 퍼스널컬러 진단 스튜디오입니다.",
+        "zh": "寻找适合自己颜色的个人色彩诊断工作室。",
+        "en": "Personal color analysis studio."
+      },
+      "programs": [
+        {
+          "id": "beauty-color-a",
+          "name": {
+            "ko": "퍼스널컬러 진단",
+            "zh": "个人色彩诊断",
+            "en": "Personal Color Analysis"
+          },
+          "price_krw": 70000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "beauty-cosmetics-2",
+      "category": "beauty",
+      "subtype": "cosmetics_store",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48304,
+      "lng": 126.47503,
+      "name": {
+        "ko": "한라 코스메틱 (가상)",
+        "zh": "汉拿化妆品（虚拟）",
+        "en": "Halla Cosmetics (Demo)"
+      },
+      "description": {
+        "ko": "동백·녹차 등 제주 원료 화장품을 파는 매장입니다.",
+        "zh": "销售山茶花、绿茶等济州原料化妆品的门店。",
+        "en": "Store selling cosmetics made with Jeju camellia and green tea."
+      },
+      "programs": [
+        {
+          "id": "beauty-cosmetics-2-a",
+          "name": {
+            "ko": "제주 원료 화장품 체험 쇼핑",
+            "zh": "济州原料化妆品体验购物",
+            "en": "Jeju Ingredient Cosmetics Shopping"
+          },
+          "price_krw": 20000,
+          "duration_min": 40
+        }
+      ]
+    },
+    {
+      "id": "beauty-hair-2",
+      "category": "beauty",
+      "subtype": "hair_salon",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48714,
+      "lng": 126.49312,
+      "name": {
+        "ko": "모아 헤어 (가상)",
+        "zh": "莫雅美发（虚拟）",
+        "en": "Moa Hair (Demo)"
+      },
+      "description": {
+        "ko": "두피 스파와 드라이를 함께 하는 미용실입니다.",
+        "zh": "同时提供头皮水疗与吹造型的美发店。",
+        "en": "Hair salon offering head spa and blow-dry styling."
+      },
+      "programs": [
+        {
+          "id": "beauty-hair-2-a",
+          "name": {
+            "ko": "헤드스파 + 드라이",
+            "zh": "头部水疗 + 吹造型",
+            "en": "Head Spa + Blow-Dry"
+          },
+          "price_krw": 55000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "heal-sauna",
+      "category": "healing",
+      "subtype": "jjimjilbang",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48483,
+      "lng": 126.47893,
+      "name": {
+        "ko": "해온 찜질방 (가상)",
+        "zh": "海温汗蒸房（虚拟）",
+        "en": "Haeon Jjimjilbang (Demo)"
+      },
+      "description": {
+        "ko": "해수탕과 찜질방이 있는 휴식 공간입니다.",
+        "zh": "设有海水浴与汗蒸房的休闲空间。",
+        "en": "Relaxation spot with seawater baths and a jjimjilbang."
+      },
+      "programs": [
+        {
+          "id": "heal-sauna-a",
+          "name": {
+            "ko": "해수탕 + 찜질방",
+            "zh": "海水浴 + 汗蒸",
+            "en": "Seawater Bath + Jjimjilbang"
+          },
+          "price_krw": 15000,
+          "duration_min": 120
+        }
+      ]
+    },
+    {
+      "id": "heal-foot-2",
+      "category": "healing",
+      "subtype": "foot_bath",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.48934,
+      "lng": 126.49124,
+      "name": {
+        "ko": "귤빛 족욕 (가상)",
+        "zh": "橘光足浴（虚拟）",
+        "en": "Gyulbit Foot Bath (Demo)"
+      },
+      "description": {
+        "ko": "한라봉 족욕과 종아리 마사지를 하는 매장입니다.",
+        "zh": "提供汉拿峰足浴与小腿按摩的门店。",
+        "en": "Shop offering Hallabong foot baths and calf massages."
+      },
+      "programs": [
+        {
+          "id": "heal-foot-2-a",
+          "name": {
+            "ko": "한라봉 족욕 + 종아리 마사지",
+            "zh": "汉拿峰足浴 + 小腿按摩",
+            "en": "Hallabong Foot Bath + Calf Massage"
+          },
+          "price_krw": 30000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "heal-tea-2",
+      "category": "healing",
+      "subtype": "tea_house",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.49012,
+      "lng": 126.49177,
+      "name": {
+        "ko": "한방차 다원 (가상)",
+        "zh": "韩方茶苑（虚拟）",
+        "en": "Hanbang Tea Garden (Demo)"
+      },
+      "description": {
+        "ko": "한방차와 다식을 맛보는 찻집입니다.",
+        "zh": "品尝韩方茶与茶点的茶馆。",
+        "en": "Tea house serving herbal teas and traditional snacks."
+      },
+      "programs": [
+        {
+          "id": "heal-tea-2-a",
+          "name": {
+            "ko": "한방차와 다식",
+            "zh": "韩方茶与茶点",
+            "en": "Herbal Tea & Traditional Snacks"
+          },
+          "price_krw": 18000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "heal-aroma",
+      "category": "healing",
+      "subtype": "aroma_therapy",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48229,
+      "lng": 126.47565,
+      "name": {
+        "ko": "동백 아로마 (가상)",
+        "zh": "山茶芳香疗愈（虚拟）",
+        "en": "Dongbaek Aroma (Demo)"
+      },
+      "description": {
+        "ko": "제주 동백 오일로 아로마 테라피를 하는 곳입니다.",
+        "zh": "使用济州山茶花油进行芳香疗愈的地方。",
+        "en": "Aroma therapy studio using Jeju camellia oil."
+      },
+      "programs": [
+        {
+          "id": "heal-aroma-a",
+          "name": {
+            "ko": "동백 오일 아로마 테라피",
+            "zh": "山茶花油芳香疗愈",
+            "en": "Camellia Oil Aroma Therapy"
+          },
+          "price_krw": 80000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "heal-massage",
+      "category": "healing",
+      "subtype": "massage",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48934,
+      "lng": 126.49235,
+      "name": {
+        "ko": "쉼표 마사지 (가상)",
+        "zh": "逗号按摩（虚拟）",
+        "en": "Swimpyo Massage (Demo)"
+      },
+      "description": {
+        "ko": "여행 피로를 푸는 전신 마사지 매장입니다.",
+        "zh": "缓解旅途疲劳的全身按摩店。",
+        "en": "Full-body massage shop to ease travel fatigue."
+      },
+      "programs": [
+        {
+          "id": "heal-massage-a",
+          "name": {
+            "ko": "전신 마사지",
+            "zh": "全身按摩",
+            "en": "Full-Body Massage"
+          },
+          "price_krw": 70000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "heal-spa-2",
+      "category": "healing",
+      "subtype": "spa",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48758,
+      "lng": 126.49738,
+      "name": {
+        "ko": "온담 스파 (가상)",
+        "zh": "温潭水疗（虚拟）",
+        "en": "Ondam Spa (Demo)"
+      },
+      "description": {
+        "ko": "반신욕과 바디 스크럽을 하는 스파입니다.",
+        "zh": "提供半身浴与身体磨砂的水疗馆。",
+        "en": "Spa offering half-body baths and body scrubs."
+      },
+      "programs": [
+        {
+          "id": "heal-spa-2-a",
+          "name": {
+            "ko": "반신욕 + 바디 스크럽",
+            "zh": "半身浴 + 身体磨砂",
+            "en": "Half-Body Bath + Body Scrub"
+          },
+          "price_krw": 90000,
+          "duration_min": 80
+        }
+      ]
+    },
+    {
+      "id": "heal-flower",
+      "category": "healing",
+      "subtype": "flower_tea_class",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.48566,
+      "lng": 126.48999,
+      "name": {
+        "ko": "꽃담 꽃차 (가상)",
+        "zh": "花潭花茶（虚拟）",
+        "en": "Kkotdam Flower Tea (Demo)"
+      },
+      "description": {
+        "ko": "제주 꽃으로 꽃차를 만드는 클래스입니다.",
+        "zh": "用济州花朵制作花茶的课程。",
+        "en": "Class for making flower tea with Jeju flowers."
+      },
+      "programs": [
+        {
+          "id": "heal-flower-a",
+          "name": {
+            "ko": "꽃차 만들기 클래스",
+            "zh": "花茶制作课",
+            "en": "Flower Tea Making Class"
+          },
+          "price_krw": 35000,
+          "duration_min": 70
+        }
+      ]
+    },
+    {
+      "id": "heal-sound",
+      "category": "healing",
+      "subtype": "sound_bath",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.4851,
+      "lng": 126.47461,
+      "name": {
+        "ko": "울림 사운드배스 (가상)",
+        "zh": "回响颂钵（虚拟）",
+        "en": "Ullim Sound Bath (Demo)"
+      },
+      "description": {
+        "ko": "싱잉볼 소리로 쉬어 가는 사운드배스 스튜디오입니다.",
+        "zh": "以颂钵声音放松的声音疗愈工作室。",
+        "en": "Sound bath studio using singing bowls."
+      },
+      "programs": [
+        {
+          "id": "heal-sound-a",
+          "name": {
+            "ko": "싱잉볼 사운드배스",
+            "zh": "颂钵声音浴",
+            "en": "Singing Bowl Sound Bath"
+          },
+          "price_krw": 40000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "well-yoga-2",
+      "category": "wellness",
+      "subtype": "yoga",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48893,
+      "lng": 126.47725,
+      "name": {
+        "ko": "바람 요가 (가상)",
+        "zh": "风之瑜伽（虚拟）",
+        "en": "Baram Yoga (Demo)"
+      },
+      "description": {
+        "ko": "아침 요가와 빈야사 클래스를 하는 요가원입니다.",
+        "zh": "开设晨间瑜伽与流瑜伽课程的瑜伽馆。",
+        "en": "Yoga studio with morning yoga and vinyasa classes."
+      },
+      "programs": [
+        {
+          "id": "well-yoga-2-a",
+          "name": {
+            "ko": "아침 빈야사 요가",
+            "zh": "晨间流瑜伽",
+            "en": "Morning Vinyasa Yoga"
+          },
+          "price_krw": 25000,
+          "duration_min": 60
+        }
+      ]
+    },
+    {
+      "id": "well-pilates-2",
+      "category": "wellness",
+      "subtype": "pilates",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48872,
+      "lng": 126.49762,
+      "name": {
+        "ko": "라인 필라테스 (가상)",
+        "zh": "线条普拉提（虚拟）",
+        "en": "Line Pilates (Demo)"
+      },
+      "description": {
+        "ko": "소그룹 기구 필라테스를 하는 스튜디오입니다.",
+        "zh": "提供小组器械普拉提的工作室。",
+        "en": "Studio offering small-group equipment Pilates."
+      },
+      "programs": [
+        {
+          "id": "well-pilates-2-a",
+          "name": {
+            "ko": "소그룹 기구 필라테스",
+            "zh": "小组器械普拉提",
+            "en": "Small-Group Equipment Pilates"
+          },
+          "price_krw": 40000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "well-meditation-2",
+      "category": "wellness",
+      "subtype": "meditation",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48393,
+      "lng": 126.48743,
+      "name": {
+        "ko": "숨 호흡명상 (가상)",
+        "zh": "呼吸冥想（虚拟）",
+        "en": "Sum Breathing Meditation (Demo)"
+      },
+      "description": {
+        "ko": "호흡과 걷기 명상을 안내하는 명상 공간입니다.",
+        "zh": "引导呼吸与行走冥想的冥想空间。",
+        "en": "Meditation space guiding breathing and walking meditation."
+      },
+      "programs": [
+        {
+          "id": "well-meditation-2-a",
+          "name": {
+            "ko": "호흡·걷기 명상",
+            "zh": "呼吸与行走冥想",
+            "en": "Breathing & Walking Meditation"
+          },
+          "price_krw": 20000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "well-nutrition",
+      "category": "wellness",
+      "subtype": "nutrition_coaching",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.48578,
+      "lng": 126.49139,
+      "name": {
+        "ko": "채움 식단코칭 (가상)",
+        "zh": "充盈饮食指导（虚拟）",
+        "en": "Chaeum Nutrition Coaching (Demo)"
+      },
+      "description": {
+        "ko": "체성분 측정과 식단 상담을 하는 건강케어 센터입니다. 의료 진단은 하지 않습니다.",
+        "zh": "提供体成分测量与饮食咨询的健康护理中心，不提供医疗诊断。",
+        "en": "Health care center offering body composition checks and diet consultations. No medical diagnosis."
+      },
+      "programs": [
+        {
+          "id": "well-nutrition-a",
+          "name": {
+            "ko": "체성분 측정 + 식단 상담",
+            "zh": "体成分测量 + 饮食咨询",
+            "en": "Body Composition Check + Diet Consultation"
+          },
+          "price_krw": 50000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "well-pt",
+      "category": "wellness",
+      "subtype": "personal_training",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48758,
+      "lng": 126.47307,
+      "name": {
+        "ko": "핏온 PT (가상)",
+        "zh": "健身在线 PT（虚拟）",
+        "en": "Fit-On PT (Demo)"
+      },
+      "description": {
+        "ko": "여행객용 1회 퍼스널 트레이닝을 하는 피트니스입니다.",
+        "zh": "为游客提供单次私教课的健身房。",
+        "en": "Fitness studio offering single personal training sessions for travelers."
+      },
+      "programs": [
+        {
+          "id": "well-pt-a",
+          "name": {
+            "ko": "1회 퍼스널 트레이닝",
+            "zh": "单次私教课",
+            "en": "Single Personal Training Session"
+          },
+          "price_krw": 60000,
+          "duration_min": 50
+        }
+      ]
+    },
+    {
+      "id": "well-stretch",
+      "category": "wellness",
+      "subtype": "stretching_studio",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.48729,
+      "lng": 126.49668,
+      "name": {
+        "ko": "늘봄 스트레칭 (가상)",
+        "zh": "常春拉伸（虚拟）",
+        "en": "Neulbom Stretching (Demo)"
+      },
+      "description": {
+        "ko": "1:1 도움 스트레칭을 하는 스튜디오입니다.",
+        "zh": "提供一对一辅助拉伸的工作室。",
+        "en": "Studio offering 1:1 assisted stretching."
+      },
+      "programs": [
+        {
+          "id": "well-stretch-a",
+          "name": {
+            "ko": "1:1 도움 스트레칭",
+            "zh": "一对一辅助拉伸",
+            "en": "1:1 Assisted Stretching"
+          },
+          "price_krw": 45000,
+          "duration_min": 40
+        }
+      ]
+    },
+    {
+      "id": "well-aqua",
+      "category": "wellness",
+      "subtype": "aqua_fitness",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.48728,
+      "lng": 126.47631,
+      "name": {
+        "ko": "물결 아쿠아 (가상)",
+        "zh": "水波水中健身（虚拟）",
+        "en": "Mulgyeol Aqua (Demo)"
+      },
+      "description": {
+        "ko": "실내 수영장에서 아쿠아 운동을 하는 센터입니다.",
+        "zh": "在室内泳池进行水中运动的中心。",
+        "en": "Center offering aqua exercise in an indoor pool."
+      },
+      "programs": [
+        {
+          "id": "well-aqua-a",
+          "name": {
+            "ko": "아쿠아 피트니스",
+            "zh": "水中健身",
+            "en": "Aqua Fitness"
+          },
+          "price_krw": 25000,
+          "duration_min": 50
+        }
       ]
     }
   ]

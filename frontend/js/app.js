@@ -2,10 +2,12 @@
  * 화면 전환: 주소의 # 뒤 이름으로 화면을 고른다.
  *   #home              S01 홈
  *   #packages          2번 탭 업체·패키지
- *   #recommend         3번 탭 AI 추천 (5단계에서 채움)
+ *   #recommend         3번 탭 AI 추천 (js/recommend.js)
  *   #partner[/<단계>]  4번 탭 업체 입점 (한국어 고정, js/partner.js)
  *   #package/<id>      S02 패키지 상세
  *   #business/<id>     S03 업체 소개
+ *   #account           S11 계정 방식 안내 (js/guide.js)
+ *   #entry             S12 입국·비자 안내 (js/guide.js)
  */
 const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
@@ -14,6 +16,8 @@ const ROUTES = {
   partner: { tab: "partner", audience: "partner", render: renderPartner },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
+  account: { tab: null, audience: "visitor", render: renderAccount },
+  entry: { tab: null, audience: "visitor", render: renderEntry },
 };
 
 const THEMES = ["medical", "beauty", "healing", "wellness"];
@@ -37,6 +41,8 @@ function parseHash() {
 }
 
 function t(lang, key, vars) {
+  // 영어 단수형: days_one 처럼 _one 키가 있으면 n=1 일 때 쓴다
+  if (vars && Number(vars.n) === 1 && I18N[lang] && I18N[lang][`${key}_one`]) key = `${key}_one`;
   let s = (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]) || "";
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
   return s;
@@ -132,14 +138,6 @@ function message(text) {
 
 // ---------- 화면 ----------
 
-function renderPlaceholder(titleKey, descKey) {
-  return async (lang) => [
-    el("h1", { text: t(lang, titleKey) }),
-    el("p", { class: "desc", text: t(lang, descKey) }),
-    message(t(lang, "coming_soon")),
-  ];
-}
-
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
 async function renderHome(lang) {
   const pkgs = await api("/api/packages");
@@ -157,24 +155,19 @@ async function renderHome(lang) {
     hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
     row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
     row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),
-    el("p", { class: "notice", text: t(lang, "home_note") }),
-  ];
-}
-
-// 3번 탭: 5단계에서 조건 선택·추천 결과를 만든다. 지금은 안내와 조건 미리보기만.
-async function renderRecommend(lang) {
-  return [
-    hero(lang, "recommend_eyebrow", "recommend_title", "recommend_desc", "images/hero_recommend.jpg"),
-    el("div", { class: "cond-list" },
-      ["cond_interest", "cond_purpose", "cond_budget"].map((key, i) =>
-        el("div", { class: "cond" },
-          el("div", { class: "num", text: String(i + 1).padStart(2, "0") }),
-          el("div", { class: "name", text: t(lang, key) }),
-          el("div", { class: "desc", text: t(lang, "coming_soon") }),
-        ),
+    el("section", { class: "guide-strip" },
+      el("a", { class: "card guide-card", href: "#entry" },
+        el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
+        el("h3", { text: t(lang, "guide_entry") }),
+        el("p", { class: "card-desc", text: t(lang, "guide_entry_desc") }),
+      ),
+      el("a", { class: "card guide-card", href: "#account" },
+        el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
+        el("h3", { text: t(lang, "guide_account") }),
+        el("p", { class: "card-desc", text: t(lang, "guide_account_desc") }),
       ),
     ),
-    el("p", { class: "notice", text: t(lang, "recommend_note") }),
+    el("p", { class: "notice", text: t(lang, "home_note") }),
   ];
 }
 
@@ -198,12 +191,17 @@ async function renderPackagesTab(lang) {
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
   const list = el("div", { class: "grid grid-3" });
   const chips = el("div", { class: "chips", role: "group" });
+  const mapBox = makeMap([], { height: 340, note: t(lang, "map_note") });
 
   const draw = () => {
     // 신규 입점 업체를 먼저, 그다음 의료·뷰티·힐링·웰니스 순
     const sorted = [...businesses].sort((a, b) => (b.is_new - a.is_new) || (CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category)));
     const shown = bizFilter === "all" ? sorted : sorted.filter((b) => b.category === bizFilter);
     list.replaceChildren(...shown.map((b) => businessCard(b, lang)));
+    mapBox.mapCtl.setPoints(shown.map((b) => ({
+      lat: b.lat, lng: b.lng, category: b.category, label: pick(b.name, lang),
+      sub: t(lang, `cat_${b.category}`), href: `#business/${b.id}`,
+    })));
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === bizFilter)));
   };
   ["all", ...CATEGORIES].forEach((cat) => {
@@ -224,6 +222,7 @@ async function renderPackagesTab(lang) {
     el("div", { class: "grid grid-4" }, sortByTheme(pkgs).map((p) => packageCard(p, lang))),
     el("h2", { text: t(lang, "packages_section_biz") }),
     chips,
+    mapBox,
     list,
   ];
 }
@@ -289,6 +288,15 @@ async function renderBusinessDetail(lang, id) {
     return [backLink(lang), message(t(lang, "not_found"))];
   }
   const pkgs = (await api("/api/packages")).filter((p) => p.items.some((it) => it.business_id === biz.id));
+  let near = [];
+  try {
+    near = (await api(`/api/businesses/${encodeURIComponent(biz.id)}/nearby?minutes=10`)).slice(0, 8);
+  } catch {}
+  const points = [
+    { lat: biz.lat, lng: biz.lng, category: biz.category, label: pick(biz.name, lang), main: true },
+    ...near.map((n) => ({ lat: n.business.lat, lng: n.business.lng, category: n.business.category,
+      label: pick(n.business.name, lang), sub: t(lang, "walk_min", { n: n.walk_min }), href: `#business/${n.business.id}` })),
+  ];
 
   return [
     backLink(lang),
@@ -311,6 +319,15 @@ async function renderBusinessDetail(lang, id) {
         ),
       ),
     )),
+    el("h2", { text: t(lang, "nearby_title") }),
+    el("div", { class: "nearby" },
+      makeMap(points, { height: 300, note: `${t(lang, "map_note")} · ${t(lang, "walk_note")}` }),
+      el("ul", { class: "program-list" }, near.map((n) => el("li", {},
+        el("span", {},
+          el("span", { class: `badge theme-badge theme-${n.business.category}`, text: t(lang, `cat_${n.business.category}`) }),
+          " ",
+          el("a", { class: "item-biz", href: `#business/${n.business.id}`, text: pick(n.business.name, lang) })),
+        el("span", { class: "item-meta", text: t(lang, "walk_min", { n: n.walk_min }) }))))),
     el("h2", { text: t(lang, "included_in") }),
     pkgs.length
       ? el("div", { class: "grid grid-3" }, sortByTheme(pkgs).map((p) => packageCard(p, lang)))
@@ -355,6 +372,7 @@ async function render() {
   });
 
   const view = document.getElementById("view");
+  clearMaps();
   let nodes;
   try {
     nodes = await route.render(lang, id);
@@ -364,6 +382,7 @@ async function render() {
   }
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
   view.replaceChildren(...nodes.filter(Boolean));
+  runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
 }
 
 document.querySelectorAll(".lang-switch button").forEach((b) => {

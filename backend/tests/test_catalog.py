@@ -10,13 +10,13 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    assert reset_and_seed() == (21, 8)
+    assert reset_and_seed() == (45, 12)
 
 
-def test_medical_businesses_are_9_in_three_types_with_tiers():
+def test_medical_businesses_include_3_each_of_core_types_with_tiers():
     with _client() as c:
         medical = c.get("/api/businesses", params={"category": "medical"}).json()
-    assert len(medical) == 9
+    assert len(medical) == 12
     for subtype in ("plastic_surgery", "dermatology", "clinic"):
         assert sum(b["subtype"] == subtype for b in medical) == 3
     assert {b["tier"] for b in medical} == {"premium", "standard", "budget"}
@@ -36,8 +36,8 @@ def test_packages_four_themes_per_market_and_default_lang():
     with _client() as c:
         cn = c.get("/api/packages", params={"market": "greater_china"}).json()
         sea = c.get("/api/packages", params={"market": "southeast_asia"}).json()
-    assert sorted(p["theme"] for p in cn) == ["beauty", "healing", "medical", "wellness"]
-    assert sorted(p["theme"] for p in sea) == ["beauty", "healing", "medical", "wellness"]
+    assert {p["theme"] for p in cn} == {"beauty", "healing", "medical", "wellness"}
+    assert {p["theme"] for p in sea} == {"beauty", "healing", "medical", "wellness"}
     assert {p["default_lang"] for p in cn} == {"zh-CN"}
     assert {p["default_lang"] for p in sea} == {"en"}
 
@@ -68,3 +68,17 @@ def test_seed_if_needed_reseeds_when_db_was_changed():
     seed_if_needed()
     with SessionLocal() as db:
         assert db.get(Package, "pkg-beauty-cn") is not None
+
+
+def test_every_business_has_virtual_location_in_shin_jeju():
+    with _client() as c:
+        for b in c.get("/api/businesses").json():
+            assert 33.47 < b["lat"] < 33.50 and 126.46 < b["lng"] < 126.51
+
+
+def test_nearby_sorted_and_within_walk_limit():
+    with _client() as c:
+        near = c.get("/api/businesses/med-derm-1/nearby", params={"minutes": 10}).json()
+    assert near and all(n["walk_min"] <= 10 for n in near)
+    assert [n["distance_m"] for n in near] == sorted(n["distance_m"] for n in near)
+    assert all(n["business"]["id"] != "med-derm-1" for n in near)

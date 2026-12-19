@@ -1,0 +1,165 @@
+/*
+ * 3번 탭 AI 추천 (S04 조건 선택 → S05 추천 결과). 방문객 화면이라 간체·영문.
+ * 패키지 선택·조합은 서버 규칙이 하고, AI는 추천 이유와 맞춤 패키지 이름만 쓴다.
+ */
+const recState = {
+  interests: new Set(),
+  purpose: "rest",
+  budget: 300000,
+  days: 2,
+  companion: "solo",
+  result: null, // { lang, body, data }
+  loading: false,
+};
+const REC_THEMES = ["medical", "beauty", "healing", "wellness"];
+
+function recBody(lang) {
+  return {
+    interests: [...recState.interests], purpose: recState.purpose, budget_krw: Number(recState.budget) || 0,
+    days: Math.min(30, Math.max(1, Number(recState.days) || 1)), companion: recState.companion, lang,
+  };
+}
+
+async function recFetch(lang) {
+  const body = recBody(lang);
+  const res = await fetch("/api/recommend", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!res.ok) throw new Error(`recommend ${res.status}`);
+  recState.result = { lang, body, data: await res.json() };
+}
+
+function recChips(items, isOn, onPick) {
+  return el("div", { class: "chips" }, items.map(([value, label]) =>
+    el("button", { type: "button", "aria-pressed": String(isOn(value)), text: label, onclick: () => onPick(value) })));
+}
+
+async function renderRecommend(lang) {
+  // 언어를 바꾸면 추천 이유도 그 언어로 다시 받는다
+  if (recState.result && recState.result.lang !== lang) {
+    try { await recFetch(lang); } catch { recState.result = null; }
+  }
+  const T = (k, v) => t(lang, k, v);
+
+  const budgetInput = el("input", { class: "inp", type: "number", min: "0", step: "10000", value: recState.budget });
+  budgetInput.addEventListener("input", () => { recState.budget = budgetInput.value; });
+  const daysInput = el("input", { class: "inp", type: "number", min: "1", max: "30", value: recState.days });
+  daysInput.addEventListener("input", () => { recState.days = daysInput.value; });
+
+  const submit = el("button", { type: "button", class: "btn-accent", text: recState.loading ? T("rec_loading") : T("rec_submit"), disabled: recState.loading });
+  submit.addEventListener("click", async () => {
+    recState.loading = true;
+    render();
+    try {
+      await recFetch(lang);
+    } catch (e) {
+      console.error(e);
+      recState.result = { lang, error: true };
+    }
+    recState.loading = false;
+    await render();
+    document.getElementById("rec-results")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  const form = el("section", { class: "card rec-form" },
+    el("div", { class: "rec-field" }, el("span", { class: "label", text: `1. ${T("rec_interests")}` }),
+      recChips(REC_THEMES.map((k) => [k, T(`theme_${k}`)]), (v) => recState.interests.has(v),
+        (v) => { recState.interests.has(v) ? recState.interests.delete(v) : recState.interests.add(v); render(); })),
+    el("div", { class: "rec-field" }, el("span", { class: "label", text: `2. ${T("rec_purpose")}` }),
+      recChips(["recovery", "rest", "beauty", "health"].map((k) => [k, T(`purpose_${k}`)]), (v) => recState.purpose === v,
+        (v) => { recState.purpose = v; render(); })),
+    el("div", { class: "rec-row" },
+      el("label", { class: "rec-field" }, el("span", { class: "label", text: `3. ${T("rec_budget")}` }), budgetInput,
+        recChips([100000, 300000, 500000, 1000000].map((v) => [v, won(v, lang)]), (v) => Number(recState.budget) === v,
+          (v) => { recState.budget = v; render(); })),
+      el("label", { class: "rec-field" }, el("span", { class: "label", text: `4. ${T("rec_days")}` }), daysInput,
+        recChips([1, 2, 3, 7].map((v) => [v, T("days", { n: v })]), (v) => Number(recState.days) === v,
+          (v) => { recState.days = v; render(); })),
+    ),
+    el("div", { class: "rec-field" }, el("span", { class: "label", text: `5. ${T("rec_companion")}` }),
+      recChips(["solo", "couple", "group"].map((k) => [k, T(`comp_${k}`)]), (v) => recState.companion === v,
+        (v) => { recState.companion = v; render(); })),
+    el("div", { class: "rec-field" }, el("span", { class: "label", text: `6. ${T("rec_lang_note")}` })),
+    el("div", { class: "actions" }, submit, el("span", { class: "hint", text: T("rec_no_health") })),
+  );
+
+  return [
+    hero(lang, "recommend_eyebrow", "recommend_title", "recommend_desc", "images/hero_recommend.jpg"),
+    form,
+    recResults(lang),
+    el("p", { class: "notice", text: `${T("recommend_note")} ${T("rec_rule_note")}` }),
+  ];
+}
+
+function recResults(lang) {
+  const r = recState.result;
+  const T = (k, v) => t(lang, k, v);
+  if (!r) return null;
+  const wrap = el("section", { id: "rec-results" }, el("h2", { text: T("rec_results") }));
+  if (r.error) {
+    wrap.append(message(T("load_error")));
+    return wrap;
+  }
+  const { results, suggestion } = r.data;
+  if (!results.length) {
+    const box = el("div", { class: "card rec-empty" }, el("h3", { text: T("rec_none") }));
+    if (suggestion && suggestion.min_budget_krw) {
+      box.append(el("p", { text: T("rec_raise_budget", { v: won(suggestion.min_budget_krw, lang) }) }),
+        el("button", { type: "button", class: "btn-p", text: T("rec_apply"),
+          onclick: async () => { recState.budget = suggestion.min_budget_krw; await recFetch(lang); render(); } }));
+    } else if (suggestion && suggestion.min_days) {
+      box.append(el("p", { text: T("rec_raise_days", { n: suggestion.min_days }) }),
+        el("button", { type: "button", class: "btn-p", text: T("rec_apply"),
+          onclick: async () => { recState.days = suggestion.min_days; await recFetch(lang); render(); } }));
+    }
+    wrap.append(box);
+    return wrap;
+  }
+  results.forEach((x) => wrap.append(recCard(x, lang)));
+  return wrap;
+}
+
+function recCard(x, lang) {
+  const T = (k, v) => t(lang, k, v);
+  let n = 0;
+  const points = x.items.map((i) => ({
+    lat: i.lat, lng: i.lng, category: i.business_category, num: ++n, day: i.day,
+    label: `${n}. ${pick(i.program.name, lang)}`, sub: pick(i.business_name, lang), href: `#business/${i.business_id}`,
+  }));
+  const byDay = new Map();
+  n = 0;
+  x.items.forEach((i) => byDay.set(i.day, [...(byDay.get(i.day) || []), { ...i, num: ++n }]));
+
+  return el("article", { class: `card rec-card theme-${x.theme}` },
+    el("div", { class: "card-top" },
+      el("span", { class: `badge ${x.kind === "custom" ? "accent" : ""}`, text: T(x.kind === "custom" ? "rec_custom" : "rec_curated") }),
+      el("span", { class: `badge theme-badge theme-${x.theme}`, text: T(`theme_${x.theme}`) }),
+      el("span", { class: "badge muted", text: T("days", { n: x.days }) }),
+      x.max_walk_min ? el("span", { class: "badge muted", text: T("rec_max_walk", { n: x.max_walk_min }) }) : null,
+    ),
+    el("h3", { class: "rec-title", text: pick(x.title, lang) }),
+    el("div", { class: "rec-reason" },
+      el("span", { class: "hint", text: T(x.reason_source === "ai" ? "rec_reason_ai" : "rec_reason_template") }),
+      el("p", { text: x.reason })),
+    el("div", { class: "rec-body" },
+      el("div", { class: "rec-plan" },
+        [...byDay.entries()].map(([day, items]) => el("div", { class: "rec-day" },
+          el("div", { class: "day-label", text: t(lang, "day_n", { n: day }) }),
+          el("ol", {}, items.map((i) => el("li", {},
+            el("span", { class: `num-dot theme-${i.business_category}`, text: String(i.num) }),
+            el("div", { class: "rec-item" },
+              el("div", { class: "item-name", text: pick(i.program.name, lang) }),
+              el("a", { class: "item-biz", href: `#business/${i.business_id}`, text: pick(i.business_name, lang) }),
+              i.is_new ? el("span", { class: "badge new-badge", text: T("new_partner") }) : null,
+              i.walk_min_from_prev ? el("span", { class: "hint", text: ` · ${T("walk_min", { n: i.walk_min_from_prev })}` }) : null),
+            el("strong", { class: "rec-price", text: won(i.program.price_krw, lang) }),
+          ))),
+        )),
+        el("div", { class: "total" }, el("span", { text: T("total") }), el("strong", { text: won(x.total_price_krw, lang) })),
+        el("div", { class: "actions" },
+          x.kind === "curated"
+            ? el("a", { class: "btn-ghost", href: `#package/${x.id}`, text: T("rec_view_detail") })
+            : el("a", { class: "btn-ghost", href: `#business/${x.anchor_business_id}`, text: T("rec_view_anchor") })),
+      ),
+      makeMap(points, { route: true, height: 300, note: `${T("map_note")} · ${T("walk_note")}` }),
+    ),
+  );
+}

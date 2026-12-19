@@ -6,6 +6,7 @@ import json
 import time
 
 from app.schemas.onboarding import ContentDraft
+from app.schemas.recommend import AiReasons
 from app.services.generators import AIError
 
 RETRY_WAITS = (2, 5)  # 초. 무료 한도(429)를 우회하지 않고 짧게 두 번만 다시 시도한다.
@@ -95,3 +96,52 @@ class GeminiGenerator:
                 if not (e.retryable and waits):
                     raise
                 time.sleep(waits.pop(0))
+
+
+RECOMMEND_PROMPT = """너는 제주 웰니스 의료관광 플랫폼의 추천 도우미다. 패키지는 이미 규칙으로 골랐다.
+너는 각 결과의 추천 이유만 쓴다. 맞춤(custom) 결과에는 짧은 패키지 이름도 지어 준다.
+
+방문객 조건: {conditions}
+추천 결과: {results}
+
+반드시 지킬 것:
+- reason 은 {lang_name}로 2~3문장. 조건(관심·목적·동행)과 결과 일정이 왜 맞는지 설명한다.
+- 숫자·가격·시간·거리를 쓰지 않는다 (화면이 따로 보여 준다).
+- 결과에 없는 업체·프로그램·혜택을 지어내지 않는다.
+- 효능·치료 효과를 보장하지 않고, 의료 진단·치료 조언을 하지 않는다. 의료 프로그램이 있으면 "병원과 직접 확인" 취지의 한 문장을 넣는다.
+- 순위·인기·최상급 표현(第一, 最好, 网红, best, No.1 등)을 쓰지 않는다.
+- title_zh, title_en 은 custom 결과만 채운다 (숫자 금지, 15자/40자 이내). curated 는 빈 문자열.
+- id 는 그대로 돌려준다.
+"""
+
+
+def _recommend(self, lang: str, conditions: dict, results: list[dict]) -> AiReasons:
+    from google.genai import errors, types
+
+    prompt = RECOMMEND_PROMPT.format(
+        conditions=json.dumps(conditions, ensure_ascii=False),
+        results=json.dumps(results, ensure_ascii=False, indent=2),
+        lang_name="중국어 간체" if lang == "zh-CN" else "영어",
+    )
+    waits = list(RETRY_WAITS)
+    while True:
+        try:
+            response = self.client.models.generate_content(
+                model=self.model, contents=[prompt],
+                config=types.GenerateContentConfig(response_mime_type="application/json",
+                                                   response_schema=AiReasons, temperature=0.4),
+            )
+            result = response.parsed
+            if isinstance(result, AiReasons):
+                return result
+            return AiReasons.model_validate_json(response.text or "")
+        except errors.APIError as e:
+            err = AIError(f"Gemini 오류 {e.code}: {e.message}", retryable=e.code in (429, 503))
+        except ValueError as e:
+            err = AIError(f"Gemini 응답을 해석할 수 없습니다: {e}")
+        if not (err.retryable and waits):
+            raise err
+        time.sleep(waits.pop(0))
+
+
+GeminiGenerator.recommend = _recommend

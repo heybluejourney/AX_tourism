@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.repositories import catalog_repository as repo
-from app.schemas.catalog import BusinessOut, PackageOut
+from app.schemas.catalog import BusinessOut, NearbyOut, PackageOut
 from app.services.catalog_service import business_out, package_out
 
 router = APIRouter(prefix="/api", tags=["catalog"])
@@ -21,6 +21,15 @@ def business(business_id: str, db: Session = Depends(get_db)):
     if b is None:
         raise HTTPException(status_code=404, detail="업체를 찾을 수 없습니다.")
     return business_out(b)
+
+
+@router.get("/businesses/{business_id}/nearby", response_model=list[NearbyOut])
+def business_nearby(business_id: str, minutes: int = 15, db: Session = Depends(get_db)):
+    b = repo.get_business(db, business_id)
+    if b is None:
+        raise HTTPException(status_code=404, detail="업체를 찾을 수 없습니다.")
+    minutes = max(1, min(minutes, 30))
+    return [NearbyOut(business=business_out(x), distance_m=d, walk_min=w) for x, d, w in repo.nearby(db, b, minutes)]
 
 
 @router.get("/packages", response_model=list[PackageOut])

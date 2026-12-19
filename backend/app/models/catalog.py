@@ -1,5 +1,5 @@
 """가상 업체·프로그램·패키지 테이블. 문구는 한국어(ko)·간체(zh)·영문(en)을 함께 둔다."""
-from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -13,6 +13,9 @@ class Business(Base):
     subtype: Mapped[str] = mapped_column(String)  # plastic_surgery, dermatology, clinic, spa ...
     tier: Mapped[str | None] = mapped_column(String, nullable=True)  # 병원만: premium / standard / budget
     area: Mapped[str] = mapped_column(String)
+    # 가상 위치 (신제주 안에 임의로 찍은 점, 실제 업체 위치 아님)
+    lat: Mapped[float] = mapped_column(Float)
+    lng: Mapped[float] = mapped_column(Float)
     name_ko: Mapped[str] = mapped_column(String)
     name_zh: Mapped[str] = mapped_column(String)
     name_en: Mapped[str] = mapped_column(String)

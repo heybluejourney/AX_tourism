@@ -7,6 +7,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.common.geo import area_point
 from app.models.catalog import Business, Program
 from app.models.onboarding import Application, Content
 from app.schemas.onboarding import CATEGORIES, CHANNELS, ApplicationIn, ContentEdit
@@ -258,8 +259,10 @@ def _publish(db: Session, app: Application, content: Content) -> None:
     _unpublish(db, app)
     d = content.draft
     trans = {p["index"]: p for p in d.get("programs", [])}
+    lat, lng = area_point(app.area, _business_id(app))  # 고른 지역 안의 가상 위치
     db.add(Business(
         id=_business_id(app), category=app.category, subtype="new_partner", tier=None, area=app.area,
+        lat=lat, lng=lng,
         name_ko=app.name_ko, name_zh=d["name_zh"], name_en=d["name_en"],
         description_ko=app.description_ko, description_zh=d["body_zh"], description_en=d["body_en"],
         is_demo=True, is_new=True,
