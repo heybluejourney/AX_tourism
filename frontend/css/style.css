@@ -1,0 +1,103 @@
+:root {
+  --ink: #1d2b2a;
+  --muted: #5d6f6c;
+  --line: #dfe6e4;
+  --bg: #f6f8f7;
+  --card: #ffffff;
+  --accent: #1f7a6d;
+  --demo: #b4561c;
+  --tabbar-h: 64px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Pretendard", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+
+.demo-banner {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--demo);
+  color: #fff;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 14px 20px;
+}
+
+.brand {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lang-switch { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  padding: 6px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+/* 업체 탭(한국어 고정)에서는 언어 전환을 숨긴다 */
+body[data-audience="partner"] .lang-switch { display: none; }
+
+.view { max-width: 960px; margin: 0 auto; padding: 8px 20px 32px; }
+.view h1 { font-size: 24px; margin: 8px 0 6px; }
+.desc { color: var(--muted); margin: 0 0 20px; line-height: 1.6; }
+
+.placeholder {
+  border: 2px dashed var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--muted);
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+}
+
+.tabbar {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--card);
+  border-top: 1px solid var(--line);
+}
+.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+}
+.tabbar a.active { color: var(--accent); font-weight: 700; }
+.tab-icon { font-size: 18px; line-height: 1; }

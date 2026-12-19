@@ -1,0 +1,71 @@
+"""가상 업체·프로그램·패키지 테이블. 문구는 한국어(ko)·간체(zh)·영문(en)을 함께 둔다."""
+from sqlalchemy import Boolean, ForeignKey, Integer, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+
+
+class Business(Base):
+    __tablename__ = "businesses"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    category: Mapped[str] = mapped_column(String, index=True)  # medical / beauty / healing / wellness
+    subtype: Mapped[str] = mapped_column(String)  # plastic_surgery, dermatology, clinic, spa ...
+    tier: Mapped[str | None] = mapped_column(String, nullable=True)  # 병원만: premium / standard / budget
+    area: Mapped[str] = mapped_column(String)
+    name_ko: Mapped[str] = mapped_column(String)
+    name_zh: Mapped[str] = mapped_column(String)
+    name_en: Mapped[str] = mapped_column(String)
+    description_ko: Mapped[str] = mapped_column(Text)
+    description_zh: Mapped[str] = mapped_column(Text)
+    description_en: Mapped[str] = mapped_column(Text)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    programs: Mapped[list["Program"]] = relationship(back_populates="business", order_by="Program.id")
+
+
+class Program(Base):
+    __tablename__ = "programs"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    business_id: Mapped[str] = mapped_column(ForeignKey("businesses.id"), index=True)
+    name_ko: Mapped[str] = mapped_column(String)
+    name_zh: Mapped[str] = mapped_column(String)
+    name_en: Mapped[str] = mapped_column(String)
+    price_krw: Mapped[int] = mapped_column(Integer)
+    duration_min: Mapped[int] = mapped_column(Integer)
+
+    business: Mapped[Business] = relationship(back_populates="programs")
+
+
+class Package(Base):
+    __tablename__ = "packages"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    theme: Mapped[str] = mapped_column(String)  # beauty / healing / yoga_health
+    market: Mapped[str] = mapped_column(String, index=True)  # greater_china(간체) / southeast_asia(영문)
+    days: Mapped[int] = mapped_column(Integer)
+    title_ko: Mapped[str] = mapped_column(String)
+    title_zh: Mapped[str] = mapped_column(String)
+    title_en: Mapped[str] = mapped_column(String)
+    summary_ko: Mapped[str] = mapped_column(Text)
+    summary_zh: Mapped[str] = mapped_column(Text)
+    summary_en: Mapped[str] = mapped_column(Text)
+    is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
+
+    items: Mapped[list["PackageItem"]] = relationship(
+        back_populates="package", order_by="(PackageItem.day, PackageItem.position)"
+    )
+
+
+class PackageItem(Base):
+    __tablename__ = "package_items"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    package_id: Mapped[str] = mapped_column(ForeignKey("packages.id"), index=True)
+    program_id: Mapped[str] = mapped_column(ForeignKey("programs.id"))
+    day: Mapped[int] = mapped_column(Integer)
+    position: Mapped[int] = mapped_column(Integer)
+
+    package: Mapped[Package] = relationship(back_populates="items")
+    program: Mapped[Program] = relationship()

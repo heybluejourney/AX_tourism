@@ -1,0 +1,67 @@
+{
+  "_note": "시연용 패키지입니다. 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정도 시연용입니다.",
+  "packages": [
+    {
+      "id": "pkg-beauty-cn", "theme": "beauty", "market": "greater_china", "days": 3,
+      "title": {"ko": "프리미엄 뷰티 3일", "zh": "济州高端美丽之旅 3天", "en": "Premium Beauty Trip, 3 Days"},
+      "summary": {"ko": "프리미엄 성형외과 상담·리프팅 뒤 에스테틱과 화장품 쇼핑으로 마무리합니다.", "zh": "高端整形外科咨询与提拉后，以面部护理和化妆品购物收尾。", "en": "A premium clinic consultation and lifting, followed by a facial and cosmetics shopping."},
+      "items": [
+        {"day": 1, "program_id": "med-ps-1-a"},
+        {"day": 1, "program_id": "med-ps-1-b"},
+        {"day": 2, "program_id": "beauty-esthetic-a"},
+        {"day": 3, "program_id": "beauty-cosmetics-a"}
+      ]
+    },
+    {
+      "id": "pkg-beauty-sea", "theme": "beauty", "market": "southeast_asia", "days": 2,
+      "title": {"ko": "가성비 뷰티 2일", "zh": "高性价比美丽之旅 2天", "en": "Value Beauty Trip, 2 Days"},
+      "summary": {"ko": "저가 피부과 토닝 뒤 K-헤어와 네일을 받는 짧은 일정입니다.", "zh": "平价皮肤科嫩肤后，体验韩式发型与美甲的短途行程。", "en": "Budget laser toning, then K-style hair and nails in a short stay."},
+      "items": [
+        {"day": 1, "program_id": "med-derm-2-a"},
+        {"day": 1, "program_id": "beauty-nail-a"},
+        {"day": 2, "program_id": "beauty-hair-a"}
+      ]
+    },
+    {
+      "id": "pkg-healing-cn", "theme": "healing", "market": "greater_china", "days": 2,
+      "title": {"ko": "피부 휴식 힐링 2일", "zh": "肌肤放松疗愈之旅 2天", "en": "Skin & Rest Healing, 2 Days"},
+      "summary": {"ko": "프리미엄 수분 관리 뒤 스파와 제주 녹차 다도로 쉬어 갑니다.", "zh": "高端补水护理后，享受水疗与济州绿茶茶道。", "en": "Premium hydration care, then a spa and a Jeju green tea ceremony."},
+      "items": [
+        {"day": 1, "program_id": "med-derm-3-a"},
+        {"day": 1, "program_id": "heal-tea-a"},
+        {"day": 2, "program_id": "heal-spa-a"}
+      ]
+    },
+    {
+      "id": "pkg-healing-sea", "theme": "healing", "market": "southeast_asia", "days": 2,
+      "title": {"ko": "컨디션 회복 힐링 2일", "zh": "体力恢复疗愈之旅 2天", "en": "Recharge Healing, 2 Days"},
+      "summary": {"ko": "영양 수액으로 컨디션을 챙기고 족욕과 스파로 쉬는 일정입니다.", "zh": "以营养输液调理身体，再以足浴和水疗放松。", "en": "A nutrient IV drip, then a foot bath and spa to unwind."},
+      "items": [
+        {"day": 1, "program_id": "med-clinic-3-a"},
+        {"day": 1, "program_id": "heal-foot-a"},
+        {"day": 2, "program_id": "heal-spa-a"},
+        {"day": 2, "program_id": "beauty-pedicure-a"}
+      ]
+    },
+    {
+      "id": "pkg-yoga-cn", "theme": "yoga_health", "market": "greater_china", "days": 3,
+      "title": {"ko": "건강검진과 요가 3일", "zh": "体检与瑜伽之旅 3天", "en": "Checkup & Yoga, 3 Days"},
+      "summary": {"ko": "기본 건강검진 뒤 요가와 명상으로 몸과 마음을 돌봅니다.", "zh": "基础体检后，通过瑜伽与冥想照顾身心。", "en": "A basic health checkup, then yoga and meditation for body and mind."},
+      "items": [
+        {"day": 1, "program_id": "med-clinic-1-a"},
+        {"day": 2, "program_id": "well-yoga-a"},
+        {"day": 3, "program_id": "well-meditation-a"}
+      ]
+    },
+    {
+      "id": "pkg-yoga-sea", "theme": "yoga_health", "market": "southeast_asia", "days": 3,
+      "title": {"ko": "건강검진과 필라테스 3일", "zh": "体检与普拉提之旅 3天", "en": "Checkup & Pilates, 3 Days"},
+      "summary": {"ko": "영어 상담 의원의 건강검진 뒤 필라테스와 자세 관리를 받습니다.", "zh": "在可英语咨询的诊所体检后，体验普拉提与体态管理。", "en": "A checkup at an English-speaking clinic, then Pilates and posture care."},
+      "items": [
+        {"day": 1, "program_id": "med-clinic-2-a"},
+        {"day": 2, "program_id": "well-pilates-a"},
+        {"day": 3, "program_id": "well-care-a"}
+      ]
+    }
+  ]
+}
