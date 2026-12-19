@@ -1,0 +1,431 @@
+/* =========================================================
+   시안 E — 세이지·크림·차콜 소프트 입체 + 숲 초록 (노토 산스)
+   바탕은 시안 D. 원칙: 빼고 정리하고 한 가지를 크게 (기획 교안 Ch.21~26)
+   ========================================================= */
+:root {
+  /* 바탕: 따뜻한 밝은 회색. 판은 바탕과 거의 같은 색, 그림자로만 솟는다 */
+  --bg: #ebeae5;
+  --surface: #f2f1ed;
+  --card: #f4f3ef;
+  --line: #dcdad3;
+
+  /* 세이지·숲 */
+  --sage: #8fae88;          /* 채움 (차콜 글씨와 함께) */
+  --sage-soft: #dde6d6;
+  --forest: #4a7350;        /* 머리 판·주요 버튼 (흰 글씨 5.4:1) */
+  --forest-deep: #3c6142;
+  --cream-hi: #f1ebc4;      /* 초록 판 위 큰 제목 */
+
+  /* 글자 */
+  --ink: #2c3136;           /* 차콜 */
+  --deep: #2c3136;
+  --muted: #5d605a;         /* 바탕 위 5.3:1 */
+  --green: #4a7350;         /* style.css 변수 이름 유지 */
+  --accent: #4a7350;
+  --soft: #dde6d6;
+
+  --demo-bg: #e3e2dc;
+  --demo-ink: #4d504a;
+
+  /* 업종 (흰 글씨가 읽히는 진하기, 채도는 낮게) */
+  --medical: #4e6478;
+  --beauty: #8f5b66;
+  --healing: #4a7350;
+  --wellness: #74663f;
+
+  /* 입체 그림자 */
+  --lift: 7px 7px 16px rgba(160, 156, 144, .45), -7px -7px 16px rgba(255, 255, 255, .85);
+  --lift-sm: 4px 4px 9px rgba(160, 156, 144, .42), -4px -4px 9px rgba(255, 255, 255, .85);
+  --lift-hover: 10px 10px 24px rgba(160, 156, 144, .5), -10px -10px 24px rgba(255, 255, 255, .9);
+  --sink: inset 4px 4px 9px rgba(160, 156, 144, .42), inset -4px -4px 9px rgba(255, 255, 255, .8);
+  --sink-sm: inset 2px 2px 5px rgba(160, 156, 144, .45), inset -2px -2px 5px rgba(255, 255, 255, .8);
+
+  --r-lg: 28px;
+  --r-md: 20px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --sans: "Noto Sans KR", "Noto Sans SC", "Noto Sans", "Apple SD Gothic Neo", "PingFang SC", system-ui, sans-serif;
+}
+
+html, body { overflow-x: clip; }
+body { font-family: var(--sans); font-size: 15px; color: var(--ink); background: var(--bg); }
+html:lang(ko) body, [lang="ko"] { word-break: keep-all; }
+
+/* ---------- 머리글: 바탕과 같은 색, 아래 그림자만 ---------- */
+.topbar { background: rgba(235, 234, 229, .9); backdrop-filter: blur(10px); border-bottom: 0; box-shadow: 0 6px 16px rgba(160, 156, 144, .18); }
+.brand { font-weight: 700; font-size: 22px; letter-spacing: -0.6px; color: var(--forest); }
+.brand b { color: var(--ink); font-weight: 500; }
+.tagline { color: var(--muted); font-size: 13px; letter-spacing: .5px; }
+/* 언어 선택: 들어간 트랙 + 솟은 알약 (참고 1의 세그먼트) */
+.lang-switch { border: 0; background: var(--bg); box-shadow: var(--sink-sm); padding: 3px; gap: 2px; }
+.lang-switch button { border-radius: 999px; color: var(--muted); padding: 5px 13px; }
+.lang-switch button[aria-pressed="true"] { background: var(--surface); color: var(--forest); font-weight: 700; box-shadow: var(--lift-sm); }
+.demo-pill { background: var(--bg); color: var(--demo-ink); border: 0; border-radius: 999px; box-shadow: var(--sink-sm); font-weight: 500; font-size: 13px; }
+
+/* ---------- 탭: PC는 가운데 들어간 트랙 위 솟은 알약, 휴대폰은 아래 고정 ---------- */
+.tabbar { background: var(--surface); border-top: 0; box-shadow: 0 -6px 16px rgba(160, 156, 144, .2); }
+.tabbar a.active { color: var(--forest); }
+@media (min-width: 900px) {
+  /* 탭 트랙: 네 개를 감싸는 들어간 알약. 스크롤 때 내용 위에 겹치지 않게 고정하지 않는다 */
+  .tabbar {
+    position: relative; top: auto; z-index: 1;
+    display: flex; justify-content: center; gap: 4px;
+    width: max-content; margin: 16px auto 4px; padding: 5px; border-radius: 999px;
+    background: var(--bg); border: 0; box-shadow: var(--sink);
+  }
+  .tabbar a { color: var(--muted); border-radius: 999px; padding: 10px 22px; font-weight: 500; }
+  .tabbar a:hover { color: var(--ink); background: transparent; }
+  .tabbar a.active { background: var(--surface); color: var(--forest); font-weight: 700; box-shadow: var(--lift-sm); }
+  .tabbar .tab-icon { display: none; }
+}
+
+/* ---------- 본문 글자 ---------- */
+.view { padding-top: 28px; }
+.view h1 { font-weight: 700; font-size: 36px; letter-spacing: -1.2px; color: var(--ink); text-wrap: balance; }
+.view h2 { font-weight: 700; font-size: 22px; letter-spacing: -0.6px; color: var(--ink); }
+:lang(zh) .view h1, :lang(zh) .view h2 { text-wrap: wrap; }
+.eyebrow, .caption { color: var(--forest); font-size: 13px; letter-spacing: 2.5px; font-weight: 700; text-transform: uppercase; }
+.desc { color: var(--muted); text-wrap: pretty; }
+
+/* ---------- 첫 화면: florest 머리 판 (초록 판 + 동그란 사진) ---------- */
+.hero {
+  background: var(--forest); color: #f4f1e4;
+  border-radius: 36px; overflow: hidden;
+  grid-template-columns: 1.25fr .75fr; align-items: center; gap: 12px;
+  min-height: 380px; padding: 16px 40px 16px 8px;
+  box-shadow: var(--lift);
+  position: relative;
+}
+.hero::after {            /* 판 오른쪽 위 은은한 원 장식 */
+  content: ""; position: absolute; right: -90px; top: -110px; width: 360px; height: 360px; border-radius: 50%;
+  background: rgba(241, 235, 196, .08); pointer-events: none;
+}
+.hero .intro { padding: 36px 36px; position: relative; z-index: 1; }
+.hero h1 { color: var(--cream-hi); font-weight: 700; font-size: 46px; line-height: 1.18; letter-spacing: -1.6px; }
+:lang(zh) .hero h1 { text-wrap: wrap; }
+.hero .desc { color: #e9eee5; font-size: 16px; max-width: 30em; }
+.hero .eyebrow { color: var(--cream-hi); opacity: .9; }
+.hero-photo {
+  justify-self: center; width: min(100%, 320px); aspect-ratio: 1; min-height: 0;
+  border-radius: 50%;
+  border: 10px solid #f2f1ed;
+  box-shadow: 0 18px 34px rgba(20, 40, 24, .35);
+  position: relative; z-index: 1;
+}
+.hero-photo .photo-note {
+  left: 50%; right: auto; bottom: -14px; transform: translateX(-50%); white-space: nowrap;
+  background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px; font-size: 13px;
+}
+.hero .btn-accent, .hero .btn-p { background: var(--cream-hi); color: var(--forest-deep); box-shadow: 0 6px 14px rgba(0,0,0,.18); }
+.hero .btn-ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
+body[data-audience="partner"] .hero h1 { font-size: 40px; text-wrap: wrap; }
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; padding: 22px 18px 28px; border-radius: 28px; }
+  .hero .intro { padding: 18px 6px 0; }
+  .hero h1 { font-size: 31px; }
+  .hero-photo { width: 220px; order: -1; margin-top: 8px; }
+}
+
+/* ---------- 카드: 솟은 판 + 오른쪽 아래 사각 화살표 ---------- */
+.card {
+  background: var(--card); border: 0; border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+  transition: transform .28s var(--ease-out), box-shadow .28s var(--ease-out);
+}
+a.card:hover, a.card:focus-visible { box-shadow: var(--lift-hover); transform: translateY(-3px); border-color: transparent; }
+@media (hover: none) { a.card:hover { transform: none; box-shadow: var(--lift); } }
+a.card:active { transform: translateY(0) scale(.99); box-shadow: var(--lift-sm); }
+.card h3 { font-weight: 700; font-size: 17px; color: var(--ink); text-wrap: balance; }
+:lang(zh) .card h3 { text-wrap: wrap; }
+.card-desc { color: var(--muted); }
+.card-bottom { border-top: 0; padding-top: 10px; gap: 10px; }
+.pkg-card { border-top-width: 0; }
+.pkg-card .card-bottom .demo-tag { margin-left: auto; }
+.pkg-card .card-bottom::after, .biz-card::after {
+  content: "→"; flex: none; display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--surface); color: var(--forest); font-weight: 700;
+  box-shadow: var(--lift-sm);
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out);
+}
+a.card:hover .card-bottom::after, a.biz-card:hover::after { background: var(--forest); color: #fff; }
+.biz-card { position: relative; padding-right: 66px; }
+.biz-card::after { position: absolute; right: 18px; bottom: 18px; }
+.price { font-weight: 700; font-size: 20px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.demo-tag { background: var(--bg); color: var(--demo-ink); border-radius: 999px; box-shadow: var(--sink-sm); font-size: 13px; padding: 2px 10px; }
+
+/* 표시들 */
+.badge { background: var(--bg); color: var(--muted); border-radius: 999px; box-shadow: var(--sink-sm); font-size: 13px; }
+.theme-badge { color: #fff; box-shadow: none; font-weight: 600; }
+.theme-badge.theme-medical { background: var(--medical); }
+.theme-badge.theme-beauty { background: var(--beauty); }
+.theme-badge.theme-healing { background: var(--healing); }
+.theme-badge.theme-wellness { background: var(--wellness); }
+.tier { box-shadow: none; }
+
+/* ---------- 섹션 머리 ---------- */
+.section-head { margin: 44px 0 18px; }
+.section-head .desc { font-size: 13px; }
+
+/* ---------- 안내 카드 줄: 둥근 사각 아이콘 자리 ---------- */
+.guide-strip { margin-top: 44px; gap: 18px; }
+.guide-card { border-left: 0; position: relative; padding-left: 78px; }
+.guide-card::before {
+  content: "✈"; position: absolute; left: 20px; top: 20px; width: 42px; height: 42px; border-radius: 14px;
+  display: grid; place-items: center; color: var(--forest); font-size: 18px;
+  background: var(--bg); box-shadow: var(--sink-sm);
+}
+.guide-card:nth-child(2)::before { content: "◎"; }
+
+/* ---------- 안내문: florest "Did you know?" 초록 띠 ---------- */
+.notice {
+  position: relative; background: var(--forest); color: #f4f1e4; border: 0; border-radius: var(--r-md);
+  padding: 16px 20px 16px 64px; font-size: 14px; box-shadow: var(--lift);
+}
+.notice::before {
+  content: "i"; position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+  background: #1f2326; color: #fff; font-weight: 700; font-style: italic; font-family: Georgia, serif;
+}
+.note { color: var(--muted); font-size: 13px; }
+.note.medical { color: var(--ink); background: var(--bg); box-shadow: var(--sink-sm); }
+
+/* ---------- 선택칩·세그먼트·입력: 솟음 ↔ 들어감 ---------- */
+.chips button {
+  background: var(--surface); border: 0; color: var(--muted); box-shadow: var(--lift-sm); padding: 7px 16px;
+}
+.chips button:hover:not([aria-pressed="true"]) { color: var(--ink); }
+.chips button[aria-pressed="true"] { background: var(--sage); color: var(--ink); font-weight: 600; box-shadow: var(--sink-sm); }
+.seg { border: 0; background: var(--bg); box-shadow: var(--sink-sm); padding: 3px; border-radius: 999px; }
+.seg button { background: transparent; border: 0; color: var(--muted); border-radius: 999px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--forest); font-weight: 700; box-shadow: var(--lift-sm); }
+.inp { background: var(--bg); border: 0; border-radius: 14px; box-shadow: var(--sink); }
+.inp:focus { outline: 2px solid var(--sage); background: var(--bg); }
+.cond { background: var(--card); border: 0; border-radius: var(--r-md); box-shadow: var(--lift-sm); }
+.rec-form { box-shadow: var(--lift); }
+
+/* ---------- 버튼 ---------- */
+.btn, .btn-p, .btn-accent, .btn-ghost { border-radius: 999px; font-weight: 700; border: 0; }
+.btn, .btn-accent, .btn-p { background: var(--forest); color: #fff; box-shadow: var(--lift-sm); }
+.btn-ghost { background: var(--surface); color: var(--forest); box-shadow: var(--lift-sm); }
+.btn:hover:not(:disabled), .btn-accent:hover:not(:disabled), .btn-p:hover:not(:disabled) { background: var(--forest-deep); }
+.btn:disabled, .btn-p:disabled, .btn-accent:disabled, .btn-ghost:disabled { background: var(--bg); color: #4d504a; box-shadow: var(--sink-sm); }
+
+/* ---------- 패키지 상세 ---------- */
+.day, .program-list { background: var(--card); border: 0; border-radius: var(--r-lg); box-shadow: var(--lift); }
+.day-label { color: var(--forest); }
+.total { background: var(--forest); color: #fff; border-radius: var(--r-lg); box-shadow: var(--lift); font-variant-numeric: tabular-nums; }
+.item-meta { font-variant-numeric: tabular-nums; }
+.back { color: var(--forest); font-weight: 600; }
+
+/* ---------- 지도 ---------- */
+.map { border: 0; border-radius: var(--r-lg); box-shadow: var(--lift); background: var(--surface); }
+.map-note { font-size: 13px; }
+
+/* ---------- 4번 탭: 왼쪽 단계 = florest 옆 아이콘 줄 느낌 ---------- */
+.p-step { border-radius: 16px; color: var(--muted); }
+.p-step span { background: var(--bg); color: var(--muted); box-shadow: var(--sink-sm); }
+.p-step.active { background: var(--surface); color: var(--ink); box-shadow: var(--lift-sm); }
+.p-step.active span { background: var(--forest); color: #fff; box-shadow: none; }
+.pair { border: 0; border-radius: 16px; box-shadow: var(--lift-sm); background: var(--card); }
+.pair .ko { background: var(--bg); border-top: 0; }
+.en-box { background: var(--bg); box-shadow: var(--sink-sm); }
+
+/* ---------- 입국·계정 안내 머리 ---------- */
+.guide-hero { background: var(--forest); border-radius: var(--r-lg); box-shadow: var(--lift); }
+.view .guide-hero h1 { color: var(--cream-hi); }
+.guide-hero .eyebrow { color: var(--cream-hi); }
+.guide-hero .desc { color: #e9eee5; }
+.view th, .view small { font-size: 13px; }
+
+/* ---------- 바닥글 ---------- */
+.site-foot { margin-top: 40px; padding-top: 22px; border-top: 0; }
+.site-foot a { color: var(--forest); }
+
+/* ---------- 작은 글씨 하한 ---------- */
+.tagline, .eyebrow, .caption, .badge, .demo-tag, .demo-pill, .map-note, .photo-note, .hint, .note { font-size: 13px; }
+
+/* ---------- 키보드 초점 ---------- */
+a:focus-visible, button:focus-visible, .inp:focus-visible { outline: 3px solid rgba(74, 115, 80, .45); outline-offset: 3px; }
+
+/* ---------- 움직임: 눌림·등장 ---------- */
+.btn, .btn-p, .btn-accent, .btn-ghost, .chips button, .seg button, .lang-switch button, .tabbar a, .p-step {
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out), box-shadow .2s var(--ease-out), transform .12s var(--ease-out);
+}
+.btn:active:not(:disabled), .btn-p:active:not(:disabled), .btn-accent:active:not(:disabled), .btn-ghost:active:not(:disabled),
+.chips button:active, .seg button:active { transform: scale(.97); box-shadow: var(--sink-sm); }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.view > * { animation: rise .42s var(--ease-out) both; }
+.view .grid > .card { animation: rise .5s var(--ease-out) both; }
+.view .grid > .card:nth-child(2) { animation-delay: .05s; }
+.view .grid > .card:nth-child(3) { animation-delay: .1s; }
+.view .grid > .card:nth-child(4) { animation-delay: .15s; }
+.view .grid > .card:nth-child(5) { animation-delay: .2s; }
+.view .grid > .card:nth-child(6) { animation-delay: .25s; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* 카드 칸이 내용 때문에 넓어지지 않게 + 가격 줄은 좁으면 줄바꿈 */
+.grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .grid-4, .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .grid-4, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+.pkg-card .card-bottom { flex-wrap: wrap; row-gap: 8px; }
+.pkg-card .card-bottom::after { width: 34px; height: 34px; border-radius: 11px; }
+
+/* 화살표 버튼은 카드 오른쪽 위로 (florest의 오른쪽 사각 버튼 자리). 가격 줄은 원래대로 한 줄 */
+.pkg-card { position: relative; }
+.pkg-card .card-bottom::after { content: none; }
+.pkg-card::after {
+  content: "→"; position: absolute; right: 18px; top: 18px;
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
+  background: var(--surface); color: var(--forest); font-weight: 700; box-shadow: var(--lift-sm);
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out);
+}
+a.pkg-card:hover::after { background: var(--forest); color: #fff; }
+.pkg-card .card-top { padding-right: 46px; }
+.pkg-card .card-bottom { flex-wrap: nowrap; }
+
+/* 한국어 화면 안의 중국어 글은 글자 단위 줄바꿈 (단어 단위 규칙이 중국어를 못 자르게 막지 않도록) */
+[lang|="zh"], :lang(zh) { word-break: normal; }
+.view table th, .view .guide-table th, .view th { font-size: 13px !important; }
+
+
+/* =========================================================
+   [시안 E] 정리 — 토큰 · 접근성 · 홈 넘기기 줄 · 추천 스켈레톤
+   ========================================================= */
+:root {
+  /* 간격 토큰 (8pt) */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px;
+  /* UI 요소 경계 (바탕 대비 3:1 이상, Ch.23) */
+  --edge: #8a877d;
+  /* 카드에 아주 옅은 윤곽: 입체가 흐린 화면에서도 판이 보이게 */
+  --hair: 1px solid rgba(255, 255, 255, .7);
+  --muted: #555850;
+}
+.card { border: var(--hair); }
+.brand b { color: var(--ink); }
+
+/* 입력칸: 들어간 모양 + 경계선 (뉴모피즘만으로는 3:1이 안 나온다) */
+.inp { border: 1px solid var(--edge); box-shadow: var(--sink-sm); min-height: 44px; }
+.chips button { min-height: 40px; border: 1px solid rgba(138, 135, 125, .35); }
+.chips button[aria-pressed="true"] { border-color: transparent; }
+.btn, .btn-p, .btn-accent, .btn-ghost { min-height: 44px; }
+
+/* 주요 버튼: 숲 초록 위 흰 글씨 (기존 3.0:1 → 5.4:1) */
+.btn-accent, .btn-p, .btn { background: var(--forest); color: #fff; }
+
+/* ---------- 홈 히어로: 주요 행동 하나 ---------- */
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
+.hero .hero-cta {
+  display: inline-flex; align-items: center; text-decoration: none; padding: 14px 26px; font-size: 16px;
+  background: var(--cream-hi); color: var(--forest-deep); box-shadow: 0 8px 18px rgba(0, 0, 0, .2);
+}
+.hero .hero-cta:hover { background: #fff6cf; }
+.hero-link { color: #f4f1e4; font-weight: 600; text-decoration: none; border-bottom: 1px solid rgba(244, 241, 228, .5); padding: 6px 0; }
+.hero-link:hover { border-bottom-color: #fff; }
+
+/* ---------- 시장별 줄: 옆으로 넘기기 (끝 카드가 잘려 보이면 "더 있다") ---------- */
+.pkg-row .section-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); margin: var(--s5) 0 var(--s2); }
+.pkg-row .section-head h2 { margin: 0; }
+.pkg-row .section-head .desc { margin: 0; }
+.rail-ctl { margin-left: auto; display: flex; align-items: center; gap: var(--s1); }
+.rail-all {
+  color: var(--forest); font-weight: 700; font-size: 14px; text-decoration: none; padding: 10px 16px; border-radius: 999px;
+}
+.rail-all:hover { background: var(--surface); box-shadow: var(--lift-sm); }
+.rail-btn {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(138, 135, 125, .35); cursor: pointer;
+  background: var(--surface); color: var(--forest); font-size: 17px; font-weight: 700; box-shadow: var(--lift-sm);
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out), opacity .18s;
+}
+.rail-btn:hover:not(:disabled) { background: var(--forest); color: #fff; }
+.rail-btn:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.rail-track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 3 * var(--s3)) / 3.4);
+  gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 4px;
+  padding: 14px 4px 26px; margin: 0 -4px; scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.rail-track::-webkit-scrollbar { display: none; }
+.rail-track > .card { scroll-snap-align: start; animation: none; }
+.rail-track:focus-visible { outline: 3px solid rgba(74, 115, 80, .45); outline-offset: 2px; border-radius: 20px; }
+@media (max-width: 1000px) { .rail-track { grid-auto-columns: calc((100% - var(--s2)) / 2.2); gap: var(--s2); } }
+@media (max-width: 760px) {
+  .rail-track { grid-auto-columns: 82%; }
+  .rail-btn { display: none; }
+  .pkg-row .section-head .desc { flex-basis: 100%; order: 3; }
+}
+
+/* ---------- 안내 카드·안내문: 조용하게 (주인공은 패키지) ---------- */
+.guide-strip { margin-top: var(--s5); }
+.notice { background: var(--surface); color: var(--ink); box-shadow: var(--sink-sm); border: 0; }
+.notice::before { background: var(--forest); font-style: normal; font-family: inherit; }
+
+/* ---------- AI 추천 폼 ---------- */
+.rec-form .label { font-size: 15px; font-weight: 700; color: var(--ink); }
+.rec-form .rec-field + .rec-field, .rec-form .rec-row { margin-top: var(--s3); }
+.rec-form .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.rec-form .actions .btn-accent { padding: 14px 32px; font-size: 16px; }
+.rec-form .actions .hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.sub-group { background: var(--bg); box-shadow: var(--sink-sm); border-left-width: 4px; }
+.sub-group .sub-label { font-size: 13px; }
+.badge.recovery { font-size: 13px; color: #8a3f14; }
+
+/* ---------- 추천 기다림: 스켈레톤 ---------- */
+.loading-line { display: flex; align-items: center; gap: 10px; color: var(--forest-deep); font-weight: 600; }
+.loading-line::before {
+  content: ""; width: 16px; height: 16px; border-radius: 50%; flex: none;
+  border: 3px solid var(--sage-soft); border-top-color: var(--forest); animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.skel-card { display: grid; gap: 12px; padding: var(--s3); margin-top: var(--s2); }
+.skel { display: block; height: 14px; border-radius: 8px; background: linear-gradient(90deg, #e2e0d9 0%, #efeee9 50%, #e2e0d9 100%); background-size: 200% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.skel.tall { height: 22px; }
+.skel.w30 { width: 30%; } .skel.w40 { width: 40%; } .skel.w60 { width: 60%; } .skel.w80 { width: 80%; } .skel.w90 { width: 90%; }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* ---------- 작은 글씨 하한 (팀 style.css의 12px 표시들) ---------- */
+.demo-main, .demo-sub, .eyebrow, .section-head .desc, .badge, .theme-badge { font-size: 13px; }
+.eyebrow { color: var(--forest-deep); }
+.brand b { font-weight: 500; }
+.pkg-card, .card.pkg-card { border: var(--hair); border-top: var(--hair); }
+/* 화면을 다시 그릴 때(칩 하나 누를 때마다)마다 등장 효과가 다시 나와 깜빡였다 → 등장 효과는 끈다 */
+.view > *, .view .grid > .card { animation: none; }
+.rec-card, .card.rec-card { border: var(--hair); }
+.lang-switch button { min-height: 38px; padding: 6px 14px; }
+/* 휴대폰: 첫 화면에 1순위(AI 버튼)와 2순위(패키지 줄 머리)가 함께 보이게 히어로를 낮춘다 (Ch.25) */
+@media (max-width: 760px) {
+  .hero { min-height: 0; padding: 18px 16px 22px; }
+  .hero-photo { width: 132px; border-width: 6px; margin-top: 4px; }
+  .hero-photo .photo-note { font-size: 13px; bottom: -12px; padding: 3px 10px; }
+  .hero .intro { padding-top: 22px; }
+  .hero h1 { font-size: 27px; }
+  .hero .desc { font-size: 15px; }
+  .hero-actions { margin-top: var(--s3); gap: 12px var(--s3); }
+  .pkg-row .section-head { margin-top: var(--s4); }
+  .view { padding-top: 16px; }
+}
+
+/* ---------- 상세 일정: 하루마다 뜬 카드 9장 → 한 판 안의 세로 타임라인 (게슈탈트 연속·공통 영역, Ch.23) ---------- */
+.schedule {
+  display: block; background: var(--card); border: var(--hair); border-radius: var(--r-lg);
+  box-shadow: var(--lift); padding: var(--s3) var(--s3) var(--s2) var(--s3);
+}
+.schedule .day {
+  position: relative; background: transparent; box-shadow: none; border: 0; border-radius: 0;
+  margin: 0; padding: 0 0 var(--s3) 34px;
+}
+.schedule .day::before {           /* 세로선 */
+  content: ""; position: absolute; left: 9px; top: 6px; bottom: -6px; width: 2px; background: #d3d1c8;
+}
+.schedule .day:last-child::before { display: none; }
+.schedule .day::after {            /* 날짜 점 */
+  content: ""; position: absolute; left: 3px; top: 3px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--forest); box-shadow: 0 0 0 4px var(--card);
+}
+.schedule .day.rest::after { background: var(--card); border: 2px solid #9a978d; width: 10px; height: 10px; left: 4px; }
+.schedule .day.rest { padding-bottom: var(--s2); }
+.schedule .day-label { font-size: 13px; margin-bottom: 6px; }
+.schedule .day.rest .rest-note { font-size: 14px; }
+.schedule .day li { padding: 10px 0; }
+.rec-fail .fail-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: var(--s2); }
+.rec-fail .fail-actions a { text-decoration: none; display: inline-flex; align-items: center; padding: 0 22px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
