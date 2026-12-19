@@ -135,9 +135,10 @@ async function api(path) {
 // 패키지 이미지 (database/image → /media/...). 모두 Gemini로 만든 시연용 이미지라 작은 표시를 붙인다.
 function photo(src, lang, alt, cls = "card-img") {
   if (!src) return null;
-  return el("div", { class: cls },
-    el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" }),
-    el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+  const img = el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" });
+  const box = el("div", { class: cls }, img, el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+  img.addEventListener("error", () => box.remove()); // 파일이 없으면 이미지 칸을 숨긴다
+  return box;
 }
 
 function packageCard(pkg, lang, { lockLang = false } = {}) {

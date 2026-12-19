@@ -10,8 +10,8 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 16 (중화권 8·동남아권 8)
-    assert reset_and_seed() == (55, 16)
+    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 17 (중화권 9·동남아권 8)
+    assert reset_and_seed() == (55, 17)
 
 
 def test_every_program_has_sub_of_its_category():
@@ -118,12 +118,17 @@ def test_nearby_sorted_and_within_walk_limit():
     assert all(n["business"]["id"] != "med-derm-1" for n in near)
 
 
+IMAGE_PENDING = {"pkg-dol-cn"}  # Gemini 이미지가 오면 빼고 packages.json 에 images 를 넣는다
+
+
 def test_every_package_has_served_images():
     from app.core.database import IMAGE_DIR
     with _client() as c:
         pkgs = c.get("/api/packages").json()
         used = []
         for p in pkgs:
+            if p["id"] in IMAGE_PENDING:
+                continue
             assert 1 <= len(p["images"]) <= 2, p["id"]
             for url in p["images"]:
                 assert url.startswith("/media/") and (IMAGE_DIR / url.removeprefix("/media/")).is_file()
@@ -131,3 +136,12 @@ def test_every_package_has_served_images():
         r = c.get(pkgs[0]["images"][0])
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
     assert len(used) == len(set(used)) == 31  # 31장 모두 한 번씩
+
+
+def test_dol_package_fits_calm_body_care():
+    with _client() as c:
+        p = c.get("/api/packages/pkg-dol-cn").json()
+        kinds = {b["id"]: b["subtype"] for b in c.get("/api/businesses").json()}
+    assert p["market"] == "greater_china" and p["days"] == 3
+    assert [kinds[i["business_id"]] for i in p["items"]] == ["tea_house", "foot_bath", "health_care", "meditation"]
+    assert p["total_price_krw"] == 123000

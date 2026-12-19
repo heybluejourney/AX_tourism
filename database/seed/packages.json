@@ -1,5 +1,5 @@
 {
-  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다. images 는 database/image 의 파일 이름 (첫 장이 카드 대표 이미지, 모두 Gemini로 만든 시연용 이미지).",
+  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). pkg-dol-cn 은 무드 체크 돌하르방 캐릭터용. 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다. images 는 database/image 의 파일 이름 (첫 장이 카드 대표 이미지, 모두 Gemini로 만든 시연용 이미지).",
   "packages": [
     {
       "id": "pkg-medical-cn",
@@ -296,6 +296,41 @@
         "pkg-recovery.jpg",
         "pkg-spa3.jpg"
       ]
+    },
+    {
+      "id": "pkg-dol-cn",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 3,
+      "title": {
+        "ko": "돌하르방의 따뜻한 쉼 3일",
+        "zh": "石头爷爷的温暖休憩 3天",
+        "en": "Dol's Warm Rest, 3 Days"
+      },
+      "summary": {
+        "ko": "첫날은 한방차와 감귤 족욕으로 몸을 데우고, 다음 날 자세 관리와 스트레칭으로 바로 세운 뒤, 마지막 날 숲소리 명상으로 차분히 가라앉힙니다.",
+        "zh": "第一天用韩方茶和柑橘足浴暖身，第二天通过体态管理与拉伸调整身体，最后一天以森林声音冥想静下心来。",
+        "en": "Warm up with herbal tea and a tangerine foot bath, realign with posture care and stretching the next day, then settle with a forest-sound meditation on the last day."
+      },
+      "items": [
+        {
+          "program_id": "well-tea-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-foot-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-care-a",
+          "day": 2
+        },
+        {
+          "program_id": "well-meditation-a",
+          "day": 3
+        }
+      ],
+      "images": []
     },
     {
       "id": "pkg-medical-sea",
