@@ -10,3 +10,6 @@ database/*.db
 
 # 패키지 이미지: 원본 PNG(1~9MB)는 올리지 않고 웹용 JPG(가로 1600px)만 올린다
 database/image/*.png
+
+# 비짓제주 원본 응답 (scripts/fetch_visitjeju.py 가 만든다. 정리본 visitjeju.json 만 커밋)
+database/visitjeju/raw/
