@@ -11,13 +11,13 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import FRONTEND_DIR
 from app.routers import catalog, health
-from app.services.seed import seed_if_empty
+from app.services.seed import seed_if_needed
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # DB가 비어 있으면 database/seed 의 가상 데이터를 넣는다.
-    seed_if_empty()
+    # DB가 비어 있거나 database/seed 파일이 바뀌었으면 가상 데이터를 다시 넣는다.
+    seed_if_needed()
     yield
 
 

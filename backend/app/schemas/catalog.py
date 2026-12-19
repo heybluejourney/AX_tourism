@@ -31,6 +31,7 @@ class PackageItemOut(BaseModel):
     day: int
     program: ProgramOut
     business_id: str
+    business_category: str
     business_name: I18nText
 
 

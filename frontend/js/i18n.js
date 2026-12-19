@@ -1,7 +1,8 @@
 /*
  * 화면 문구 모음.
- * - zh-CN, en : 방문객 화면(홈·2·3번 탭)용. 언어를 추가하려면 같은 키로 새 묶음을 넣는다.
+ * - zh-CN, en : 방문객 화면(홈·2·3번 탭, 패키지 상세, 업체 소개)용. 언어를 추가하려면 같은 키로 새 묶음을 넣는다.
  * - ko        : 4번 탭(업체 입점) 전용. 업체 화면은 한국어로만 보여 준다.
+ * DB 데이터(업체·패키지 이름 등)는 API가 {ko, zh, en} 으로 주므로 여기 없다.
  */
 const I18N = {
   "zh-CN": {
@@ -10,13 +11,38 @@ const I18N = {
     tab_home: "首页",
     tab_packages: "商家·套餐",
     tab_recommend: "AI 推荐",
-    home_title: "首页",
-    home_desc: "济州医疗与康养套餐一站式了解。",
+    home_hero_title: "在济州，看病之后也好好休养",
+    home_hero_desc: "医疗、美容、疗愈、康养，一次看懂济州新济州地区的合作商家与套餐。",
+    home_row_cn: "中华圈套餐",
+    home_row_sea: "Southeast Asia packages",
     packages_title: "商家·套餐",
-    packages_desc: "查看入驻商家与 6 款康养套餐。",
+    packages_desc: "查看新济州的入驻商家与套餐。",
+    packages_section_biz: "入驻商家",
+    packages_section_pkg: "全部套餐",
     recommend_title: "AI 套餐推荐",
     recommend_desc: "选择兴趣、目的和预算，为您推荐合适的套餐。",
     coming_soon: "准备中",
+    filter_all: "全部",
+    cat_medical: "医疗", cat_beauty: "美容", cat_healing: "疗愈", cat_wellness: "康养",
+    theme_medical: "医疗", theme_beauty: "美容", theme_healing: "疗愈", theme_wellness: "康养",
+    tier_premium: "高端", tier_standard: "标准", tier_budget: "平价",
+    market_greater_china: "中华圈版", market_southeast_asia: "东南亚版",
+    days: "{n}天",
+    day_n: "第{n}天",
+    minutes: "{n}分钟",
+    free: "免费",
+    total: "合计",
+    schedule: "行程",
+    programs: "项目与价格",
+    included_in: "包含该商家的套餐",
+    none: "暂无",
+    demo_price_note: "价格与行程均为演示用虚拟数据。",
+    book_disabled: "预约（演示未实现）",
+    medical_note: "本平台不提供医疗诊断或治疗建议。具体咨询与诊疗请直接与医院确认。",
+    back: "← 返回",
+    not_found: "找不到该内容。",
+    load_error: "数据加载失败，请稍后重试。",
+    area: "地区",
   },
   en: {
     brand: "Jeju Wellness",
@@ -24,13 +50,38 @@ const I18N = {
     tab_home: "Home",
     tab_packages: "Partners",
     tab_recommend: "AI Picks",
-    home_title: "Home",
-    home_desc: "Medical and wellness packages in Jeju, all in one place.",
+    home_hero_title: "Recover and recharge in Jeju",
+    home_hero_desc: "Medical, beauty, healing and wellness partners and packages in Shin-Jeju, all in one place.",
+    home_row_cn: "中华圈套餐",
+    home_row_sea: "Southeast Asia packages",
     packages_title: "Partners & Packages",
-    packages_desc: "Browse partner businesses and 6 wellness packages.",
+    packages_desc: "Browse partner businesses and packages in Shin-Jeju.",
+    packages_section_biz: "Partner businesses",
+    packages_section_pkg: "All packages",
     recommend_title: "AI Package Picks",
     recommend_desc: "Choose your interests, purpose and budget to get package suggestions.",
     coming_soon: "Coming soon",
+    filter_all: "All",
+    cat_medical: "Medical", cat_beauty: "Beauty", cat_healing: "Healing", cat_wellness: "Wellness",
+    theme_medical: "Medical", theme_beauty: "Beauty", theme_healing: "Healing", theme_wellness: "Wellness",
+    tier_premium: "Premium", tier_standard: "Standard", tier_budget: "Budget",
+    market_greater_china: "Greater China", market_southeast_asia: "Southeast Asia",
+    days: "{n} days",
+    day_n: "Day {n}",
+    minutes: "{n} min",
+    free: "Free",
+    total: "Total",
+    schedule: "Schedule",
+    programs: "Programs & prices",
+    included_in: "Packages with this partner",
+    none: "None yet",
+    demo_price_note: "Prices and schedules are sample data for the demo.",
+    book_disabled: "Book (not in demo)",
+    medical_note: "This platform does not give medical diagnoses or treatment advice. Please consult the clinic directly.",
+    back: "← Back",
+    not_found: "We couldn't find that page.",
+    load_error: "Couldn't load data. Please try again later.",
+    area: "Area",
   },
   ko: {
     brand: "제주 웰니스 업체 입점",
@@ -41,5 +92,14 @@ const I18N = {
   },
 };
 
+// 업체 지역 이름 (DB에는 한국어로 저장)
+const AREA_NAMES = {
+  "연동": { "zh-CN": "莲洞", en: "Yeon-dong" },
+  "노형동": { "zh-CN": "老衡洞", en: "Nohyeong-dong" },
+  "신제주": { "zh-CN": "新济州", en: "Shin-Jeju" },
+};
+
 const VISITOR_LANGS = ["zh-CN", "en"];
 const DEFAULT_LANG = "zh-CN";
+// API 데이터의 {ko, zh, en} 중 어떤 값을 쓸지
+const DATA_KEY = { "zh-CN": "zh", en: "en", ko: "ko" };

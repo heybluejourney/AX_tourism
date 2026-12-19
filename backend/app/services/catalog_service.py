@@ -25,7 +25,8 @@ def package_out(pkg: Package) -> PackageOut:
     items = [
         PackageItemOut(
             day=i.day, program=program_out(i.program),
-            business_id=i.program.business.id, business_name=_text(i.program.business, "name"),
+            business_id=i.program.business.id, business_category=i.program.business.category,
+            business_name=_text(i.program.business, "name"),
         )
         for i in pkg.items
     ]
