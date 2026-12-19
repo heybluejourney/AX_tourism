@@ -198,7 +198,10 @@ function recCard(x, lang) {
             ? el("a", { class: "btn-ghost", href: `#package/${x.id}`, text: T("rec_view_detail") })
             : el("a", { class: "btn-ghost", href: `#business/${x.anchor_business_id}`, text: T("rec_view_anchor") })),
       ),
-      makeMap(points, { route: true, height: 300, note: `${T("map_note")} · ${T("walk_note")}` }),
+      // 오른쪽: 대표 이미지 + 지도
+      el("div", { class: "rec-side" },
+        photo((x.images || [])[0], lang, pick(x.title, lang), "rec-img"),
+        makeMap(points, { route: true, height: 300, note: `${T("map_note")} · ${T("walk_note")}` })),
     ),
   );
 }

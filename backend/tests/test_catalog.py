@@ -116,3 +116,18 @@ def test_nearby_sorted_and_within_walk_limit():
     assert near and all(n["walk_min"] <= 10 for n in near)
     assert [n["distance_m"] for n in near] == sorted(n["distance_m"] for n in near)
     assert all(n["business"]["id"] != "med-derm-1" for n in near)
+
+
+def test_every_package_has_served_images():
+    from app.core.database import IMAGE_DIR
+    with _client() as c:
+        pkgs = c.get("/api/packages").json()
+        used = []
+        for p in pkgs:
+            assert 1 <= len(p["images"]) <= 2, p["id"]
+            for url in p["images"]:
+                assert url.startswith("/media/") and (IMAGE_DIR / url.removeprefix("/media/")).is_file()
+                used.append(url)
+        r = c.get(pkgs[0]["images"][0])
+        assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
+    assert len(used) == len(set(used)) == 31  # 31장 모두 한 번씩

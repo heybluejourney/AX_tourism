@@ -1,5 +1,5 @@
 {
-  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다.",
+  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다. images 는 database/image 의 파일 이름 (첫 장이 카드 대표 이미지, 모두 Gemini로 만든 시연용 이미지).",
   "packages": [
     {
       "id": "pkg-medical-cn",
@@ -33,6 +33,10 @@
           "program_id": "med-derm-3-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-esthetic1.jpg",
+        "pkg-recovery2.jpg"
       ]
     },
     {
@@ -75,6 +79,10 @@
           "program_id": "med-ps-3-e",
           "day": 9
         }
+      ],
+      "images": [
+        "pkg-rest.jpg",
+        "pkg-tea1.jpg"
       ]
     },
     {
@@ -109,6 +117,10 @@
           "program_id": "well-foot-2-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-tea2.jpg",
+        "pkg-rest2.jpg"
       ]
     },
     {
@@ -139,6 +151,10 @@
           "program_id": "beauty-cosmetics-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-beauty3.jpg",
+        "pkg-beauty4.jpg"
       ]
     },
     {
@@ -169,6 +185,10 @@
           "program_id": "beauty-nail-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-esthetic2.jpg",
+        "pkg-esthetic3.jpg"
       ]
     },
     {
@@ -203,6 +223,10 @@
           "program_id": "heal-stone-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-healing.jpg",
+        "pkg-healing2.jpg"
       ]
     },
     {
@@ -233,6 +257,10 @@
           "program_id": "well-care-a",
           "day": 3
         }
+      ],
+      "images": [
+        "pkg-wellness2.jpg",
+        "pkg-wellness.jpg"
       ]
     },
     {
@@ -263,6 +291,10 @@
           "program_id": "well-aroma-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-recovery.jpg",
+        "pkg-spa3.jpg"
       ]
     },
     {
@@ -293,6 +325,10 @@
           "program_id": "med-derm-2-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-medical.jpg",
+        "pkg-medical2.jpg"
       ]
     },
     {
@@ -339,6 +375,10 @@
           "program_id": "med-ps-2-d",
           "day": 12
         }
+      ],
+      "images": [
+        "pkg-tea3.jpg",
+        "pkg-rest4.jpg"
       ]
     },
     {
@@ -369,6 +409,10 @@
           "program_id": "beauty-hair-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-beauty1.jpg",
+        "pkg-beauty6.jpg"
       ]
     },
     {
@@ -399,6 +443,10 @@
           "program_id": "beauty-makeup-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-beauty2.jpg",
+        "pkg-beauty5.jpg"
       ]
     },
     {
@@ -433,6 +481,10 @@
           "program_id": "heal-ricecake-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-class.jpg",
+        "pkg-class2.jpg"
       ]
     },
     {
@@ -463,6 +515,9 @@
           "program_id": "well-yoga-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-wellness3.jpg"
       ]
     },
     {
@@ -493,6 +548,10 @@
           "program_id": "well-pt-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-spa.jpg",
+        "pkg-spa4.jpg"
       ]
     },
     {
@@ -523,6 +582,10 @@
           "program_id": "well-tea-a",
           "day": 2
         }
+      ],
+      "images": [
+        "pkg-spa2.jpg",
+        "pkg-rest3.jpg"
       ]
     }
   ]

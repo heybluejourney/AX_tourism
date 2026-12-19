@@ -10,6 +10,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.core.config import FRONTEND_DIR
+from app.core.database import IMAGE_DIR
 from app.routers import catalog, health, onboarding, recommend
 from app.services.seed import seed_if_needed
 
@@ -28,5 +29,7 @@ app.include_router(catalog.router)
 app.include_router(onboarding.router)
 app.include_router(recommend.router)
 
+# 패키지 이미지: database/image → /media/<파일 이름>
+app.mount("/media", StaticFiles(directory=IMAGE_DIR, check_dir=False), name="media")
 # API 라우터를 먼저 등록하고, 나머지 주소는 frontend 정적 파일로 보낸다.
 app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

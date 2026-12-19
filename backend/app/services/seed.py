@@ -16,7 +16,7 @@ from app.models.catalog import Business, Package, PackageItem, Program
 
 SEED_FILES = ("businesses.json", "packages.json")
 # 카탈로그 테이블 모양을 바꾸면 올린다. 그러면 기존 app.db 도 서버 시작 때 새 모양으로 다시 만들어진다.
-CATALOG_SCHEMA_VERSION = "4"  # 2: businesses.is_new, 3: businesses.lat/lng, 4: programs.sub/recovery_days/step/light
+CATALOG_SCHEMA_VERSION = "5"  # 2: is_new, 3: lat/lng, 4: programs.sub/recovery_days/step/light, 5: packages.images
 
 
 class SeedInfo(Base):
@@ -73,6 +73,7 @@ def reset_and_seed() -> tuple[int, int]:
                 id=p["id"], theme=p["theme"], market=p["market"], days=p["days"],
                 title_ko=p["title"]["ko"], title_zh=p["title"]["zh"], title_en=p["title"]["en"],
                 summary_ko=p["summary"]["ko"], summary_zh=p["summary"]["zh"], summary_en=p["summary"]["en"],
+                images=",".join(p.get("images", [])),
                 items=[
                     PackageItem(program_id=item["program_id"], day=item["day"], position=i)
                     for i, item in enumerate(p["items"])
