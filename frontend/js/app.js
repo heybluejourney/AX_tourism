@@ -677,7 +677,6 @@ async function renderPackageDetail(lang, id) {
     el("p", { class: "note", text: t(lang, "demo_price_note") }),
     hasMedical ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
     hasSurgery(pkg.items) ? el("p", { class: "note medical", text: t(lang, "surgery_note") }) : null,
-    el("button", { class: "btn", type: "button", disabled: true, text: t(lang, "book_disabled") }),
   ];
 }
 
