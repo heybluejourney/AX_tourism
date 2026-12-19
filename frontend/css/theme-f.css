@@ -863,3 +863,13 @@ body { font: var(--text-body); color: var(--color-text-primary); background: var
 }
 .home-banner { clip-path: inset(0 round var(--radius-m)); }
 @media (max-width: 760px) { .hb-photo-img { background-position: 88% 50% !important; } }
+
+/* F-10 · 카드 사진: 겹쳐 바꾸기 → 옆으로 천천히 밀어 넘기기 */
+.card-gallery { overflow: hidden; }
+.card-gallery .cg-track { position: absolute; inset: 0; display: flex; will-change: transform;
+  transition: transform 1.4s cubic-bezier(.45, 0, .2, 1); }
+.card-gallery .cg-track img, .card-gallery .cg-track img.on {
+  position: relative !important; inset: auto; flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover;
+  opacity: 1 !important; transform: none !important; transition: none !important; }
+.card-gallery .img-dots i { transition: width .6s ease, background-color .6s ease; }
+@media (prefers-reduced-motion: reduce) { .card-gallery .cg-track { transition: none; } }

@@ -153,17 +153,20 @@ function photo(src, lang, alt, cls = "card-img") {
 const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function cardGallery(pkg, lang) {
   const srcs = pkg.images;
+  // 사진을 옆으로 나란히 두고, 띠(track)를 천천히 옆으로 밀어 다음 사진으로 넘긴다
   const slides = srcs.map((src, i) => el("img", { src, alt: i === 0 ? pick(pkg.title, lang) : "", loading: "lazy", decoding: "async", class: i === 0 ? "on" : "" }));
+  const track = el("div", { class: "cg-track" }, slides);
   const dots = srcs.length > 1 ? el("span", { class: "img-dots", "aria-hidden": "true" }, srcs.map((_, i) => el("i", { class: i === 0 ? "on" : "" }))) : null;
-  const box = el("div", { class: "card-img card-gallery" }, slides, el("span", { class: "img-tag", text: t(lang, "photo_tag") }), dots);
+  const box = el("div", { class: "card-img card-gallery" }, track, el("span", { class: "img-tag", text: t(lang, "photo_tag") }), dots);
   if (srcs.length < 2 || REDUCED_MOTION) return box;
   let i = 0, timer = null;
   const show = (n) => {
     i = n % slides.length;
+    track.style.transform = `translateX(-${i * 100}%)`;
     slides.forEach((im, k) => im.classList.toggle("on", k === i));
     dots.querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === i));
   };
-  const start = () => { if (timer) return; timer = setInterval(() => show(i + 1), 2600); };  // 바로 바뀌지 않고 잠시 뒤부터 천천히
+  const start = () => { if (timer) return; timer = setInterval(() => show(i + 1), 3000); };  // 바로 바뀌지 않고 잠시 뒤부터 천천히
   const stop = () => { clearInterval(timer); timer = null; show(0); };
   // 휴대폰(마우스 없음): 화면에 60% 이상 보이는 카드만 천천히 혼자 넘어간다
   if (window.matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
@@ -350,11 +353,11 @@ const HOME_SLIDES = ["images/hero_home.jpg", "/media/pkg-tea1.jpg", "/media/pkg-
 // 1장은 서비스 소개, 2~5장은 업종별. 업종 장의 버튼은 그 업종을 골라 둔 채 AI 추천으로 간다.
 // pos: 사진에서 보여 줄 중심(가로% 세로%)
 const BANNER = [  // 가로로 넓힌 배너 사진(images/banner, 2000×600). 원본 사진은 오른쪽에 그대로.
-  { key: "main", img: "/images/banner/main.jpg", pos: "100% 50%" },
-  { key: "medical", img: "/images/banner/medical.jpg", pos: "100% 50%" },
-  { key: "beauty", img: "/images/banner/beauty.jpg", pos: "100% 50%" },
-  { key: "healing", img: "/images/banner/healing.jpg", pos: "100% 50%" },
-  { key: "wellness", img: "/images/banner/wellness.jpg", pos: "100% 50%" },
+  { key: "main", img: "/images/banner/main.jpg?v=3", pos: "100% 50%" },
+  { key: "medical", img: "/images/banner/medical.jpg?v=3", pos: "100% 50%" },
+  { key: "beauty", img: "/images/banner/beauty.jpg?v=3", pos: "100% 50%" },
+  { key: "healing", img: "/images/banner/healing.jpg?v=3", pos: "100% 50%" },
+  { key: "wellness", img: "/images/banner/wellness.jpg?v=3", pos: "100% 50%" },
 ];
 function homeBanner(lang) {
   const n = BANNER.length;
