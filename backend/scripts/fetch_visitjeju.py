@@ -1,7 +1,8 @@
 """비짓제주(VISIT JEJU) 관광정보 오픈API에서 장소 데이터를 받아 JSON으로 저장한다.
 
 실행 (저장소의 backend 폴더에서):
-    python scripts/fetch_visitjeju.py
+    python scripts/fetch_visitjeju.py             # API에서 새로 받기
+    python scripts/fetch_visitjeju.py --from-raw  # 이미 받은 raw/ 원본으로 정리본만 다시 만들기 (키·인터넷 필요 없음)
 
 - 인증키: 저장소 맨 위 .env 의 VISITJEJU_API_KEY (공공데이터포털 키가 아니라 비짓제주에서 메일로 받은 키)
 - 표준 라이브러리만 쓴다. 따로 설치할 것 없음.
@@ -126,11 +127,31 @@ def merge(by_lang: dict[str, list[dict]]) -> list[dict]:
             rec["title"][lang] = (it.get("title") or "").strip()
             rec["intro"][lang] = short(it.get("introduction") or "")
             rec["address"][lang] = (it.get("roadaddress") or it.get("address") or "").strip()
-            rec["tags"][lang] = (it.get("tag") or "").strip()
+            if lang == "ko":  # 태그는 캐릭터 연결·걸러내기에만 쓰므로 한국어만 (alltag 에 실내·휴식/힐링 같은 정보가 더 있다)
+                tags = [t.strip() for t in f"{it.get('tag') or ''},{it.get('alltag') or ''}".split(",") if t.strip()]
+                rec["tags"]["ko"] = ",".join(dict.fromkeys(tags))
     return sorted(merged.values(), key=lambda r: (r["category"], r["id"]))
 
 
+def load_raw() -> tuple[dict[str, list[dict]], dict[str, str]]:
+    by_lang: dict[str, list[dict]] = {}
+    used_locale: dict[str, str] = {}
+    for lang, candidates in LOCALES.items():
+        for loc in candidates:
+            files = [RAW_DIR / f"{loc}_{cat}.json" for cat in CATEGORIES]
+            got = [x for f in files if f.exists() for x in json.loads(f.read_text(encoding="utf-8"))]
+            if got:
+                by_lang[lang], used_locale[lang] = got, loc
+                print(f"  {lang:5} locale={loc:3} 원본 {len(got)}건")
+                break
+    return by_lang, used_locale
+
+
 def main() -> None:
+    if "--from-raw" in sys.argv:
+        by_lang, used_locale = load_raw()
+        save(by_lang, used_locale)
+        return
     key = read_key()
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     by_lang: dict[str, list[dict]] = {}
@@ -149,7 +170,10 @@ def main() -> None:
             print(f"  ! locale={loc} 은 0건이라 다음 후보로 넘어가요")
         if lang not in by_lang:
             print(f"  ! {lang} 데이터를 받지 못했어요")
+    save(by_lang, used_locale)
 
+
+def save(by_lang: dict[str, list[dict]], used_locale: dict[str, str]) -> None:
     if not by_lang.get("ko"):
         sys.exit("✗ 한국어 데이터가 0건이에요. 키가 맞는지 확인해 주세요.")
 

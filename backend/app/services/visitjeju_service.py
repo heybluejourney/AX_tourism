@@ -1,0 +1,168 @@
+"""비짓제주(VISIT JEJU) 실제 장소 데이터 (database/visitjeju/visitjeju.json).
+
+- 파일은 backend/scripts/fetch_visitjeju.py 로 만든다. 파일이 없으면 기능이 조용히 꺼진다(available=False).
+- 서버를 켠 채로 파일을 다시 받아도, 파일 수정 시각이 바뀌면 다음 요청에서 새로 읽는다.
+- 우리 입점 업체(가상)와 섞지 않는다. 가격·예약이 없으므로 패키지에 넣지 않고 "함께 들를 곳"으로만 보여 준다.
+- 캐릭터 연결은 키워드 규칙이다(제목·태그·소개). 진단이나 효능을 뜻하지 않는다.
+"""
+from __future__ import annotations
+
+import json
+import threading
+
+from app.common.geo import distance_m, walk_min
+from app.core.database import DATABASE_DIR
+
+DATA_FILE = DATABASE_DIR / "visitjeju" / "visitjeju.json"
+LANG_KEY = {"ko": "ko", "zh-CN": "zh", "en": "en"}  # 받기 스크립트의 언어 키 → 화면 데이터 키({ko, zh, en})
+CENTER = (33.4875, 126.4880)  # 신제주(연동·노형동). 우리 가상 업체가 모인 곳
+
+# 업체 근처 함께 가기: 관광지·음식점·쇼핑만 (숙박·기간 한정 행사·테마 글은 뺀다)
+NEARBY_CATEGORIES = ("c1", "c4", "c2")
+
+# "함께 들를 곳"에서 뺄 곳: 실제 병원·의원(의료관광으로 올라온 곳), 운송·차량, 반려동물 미용 등 관광객이 들를 곳이 아닌 곳
+EXCLUDE_WORDS = ["의료관광", "병원", "의원", "성형", "치과", "한의원", "클리닉", "약국", "피부과",
+                 "자동차운송", "운송", "렌터카", "렌트카", "애견미용", "애견유치원", "반려견카페", "애견호텔", "동물병원", "헬스장"]
+# 캐릭터 명소에서만 뺄 곳: 자유시간에 잠깐 들르기에는 맞지 않는 곳
+CHAR_SKIP_WORDS = ["야영장", "캠핑장", "휴게소"]
+
+# 캐릭터별 자유시간 명소: 어떤 분류에서 고르고, 어떤 낱말이 나오면 맞는다고 볼지 (제목·태그 2점, 소개 1점)
+# 낱말은 다른 말에 섞여 잘못 걸리지 않게 고른다 (예: "절"은 "사계절"에 걸리므로 "사찰"을 쓴다)
+CHAR_RULES: dict[str, dict] = {
+    "sumbi": {  # 쉬기 → 풀기 → 숨 고르기: 바다를 보며 쉬는 곳
+        "cats": {"c1"},
+        "words": ["해변", "해수욕장", "바다", "해안", "해녀", "포구", "등대", "바닷가", "노을", "모래"],
+    },
+    "camellia": {  # 피부 → 손발 → 나만의 색: 꽃·정원·사진·예쁜 카페와 가게
+        "cats": {"c1", "c2", "c4"},
+        "words": ["동백", "꽃", "정원", "수국", "유채", "벚꽃", "포토스팟", "경관/포토", "갤러리", "미술관", "화장품", "소품", "디저트"],
+    },
+    "gyul": {  # 만들기 → 맛보기 → 가져가기: 체험·시장·먹거리
+        "cats": {"c1", "c2", "c4"},
+        "words": ["체험", "감귤", "귤", "농장", "시장", "오일장", "공방", "만들기", "특산", "향토", "흑돼지", "빵"],
+    },
+    "halla": {  # 깨우기 → 움직이기 → 정리하기: 오름·숲길·올레를 걷는 곳
+        "cats": {"c1"},
+        "words": ["오름", "걷기/등산", "트레킹", "올레", "둘레길", "탐방로", "한라산", "산책로", "액티비티", "승마", "카약", "서핑", "자전거"],
+    },
+    "dol": {  # 데우기 → 바로 세우기 → 가라앉히기: 조용한 숲·차·박물관
+        "cats": {"c1", "c4"},
+        "words": ["곶자왈", "휴양림", "숲", "사찰", "녹차", "다원", "차밭", "명상", "족욕", "박물관", "돌문화", "찻집", "휴식/힐링"],
+    },
+}
+
+_lock = threading.Lock()
+_cache: dict = {"mtime": None, "meta": {}, "items": []}
+
+
+def _lang_dict(d: dict | None) -> dict:
+    d = d or {}
+    return {LANG_KEY.get(k, k): v for k, v in d.items() if v}
+
+
+def _char_scores(item: dict) -> dict[str, int]:
+    title = item["title"].get("ko", "")
+    tags = item["tags"].get("ko", "")
+    intro = item["intro"].get("ko", "")
+    scores = {}
+    for char, rule in CHAR_RULES.items():
+        if item["category"] not in rule["cats"]:
+            continue
+        s = sum(2 * (w in title) + 2 * (w in tags) + (w in intro) for w in rule["words"])
+        if s:
+            scores[char] = s
+    return scores
+
+
+def _load() -> tuple[dict, list[dict]]:
+    """파일을 읽어 둔다. 파일이 없으면 ({}, [])."""
+    try:
+        mtime = DATA_FILE.stat().st_mtime
+    except FileNotFoundError:
+        return {}, []
+    with _lock:
+        if _cache["mtime"] != mtime:
+            raw = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+            items = []
+            for r in raw.get("items", []):
+                if r.get("lat") is None or r.get("lng") is None or not r.get("title"):
+                    continue
+                words = f"{(r.get('title') or {}).get('ko', '')} {(r.get('tags') or {}).get('ko', '')}"
+                if any(w in words for w in EXCLUDE_WORDS):
+                    continue
+                it = {
+                    "id": r["id"], "category": r.get("category", ""),
+                    "category_label": _lang_dict(r.get("category_label")),
+                    "title": _lang_dict(r.get("title")), "intro": _lang_dict(r.get("intro")),
+                    "address": _lang_dict(r.get("address")), "tags": _lang_dict(r.get("tags")),
+                    "region": r.get("region", ""), "lat": r["lat"], "lng": r["lng"],
+                    "photo": r.get("photo", ""), "thumb": r.get("thumb", ""),
+                }
+                it["chars"] = _char_scores(it)
+                items.append(it)
+            meta = {k: v for k, v in raw.items() if k != "items"}
+            meta["credit"] = _lang_dict(meta.get("credit"))
+            _cache.update(mtime=mtime, meta=meta, items=items)
+        return _cache["meta"], _cache["items"]
+
+
+def _out(it: dict, **extra) -> dict:
+    keep = ("id", "category", "category_label", "title", "intro", "address", "region", "lat", "lng", "photo", "thumb")
+    return {**{k: it[k] for k in keep}, **extra}
+
+
+def status() -> dict:
+    meta, items = _load()
+    return {"available": bool(items), "count": len(items), "fetched_at": meta.get("fetched_at", ""), "credit": meta.get("credit", {})}
+
+
+def nearby(lat: float, lng: float, minutes: int = 15, limit: int = 6, exclude: set[str] | None = None) -> dict:
+    """한 지점에서 걸어서 minutes 분 안의 장소. 가까운 순으로, 관광지·음식점·쇼핑을 번갈아 고른다."""
+    meta, items = _load()
+    max_m = minutes * 70
+    exclude = exclude or set()
+    by_cat: dict[str, list] = {c: [] for c in NEARBY_CATEGORIES}
+    for it in items:
+        if it["category"] not in by_cat or it["id"] in exclude:
+            continue
+        d = distance_m(lat, lng, it["lat"], it["lng"])
+        if d <= max_m:
+            by_cat[it["category"]].append((d, it))
+    for lst in by_cat.values():
+        lst.sort(key=lambda x: (x[0], not x[1]["photo"]))
+    picked: list[tuple[int, dict]] = []
+    while len(picked) < limit and any(by_cat.values()):
+        for cat in NEARBY_CATEGORIES:
+            if by_cat[cat] and len(picked) < limit:
+                picked.append(by_cat[cat].pop(0))
+    picked.sort(key=lambda x: x[0])
+    return {
+        "available": bool(items), "credit": meta.get("credit", {}),
+        "items": [_out(it, distance_m=d, walk_min=walk_min(d)) for d, it in picked],
+    }
+
+
+def for_character(char_id: str, limit: int = 8) -> dict:
+    """캐릭터에 맞는 자유시간 명소. 잘 맞는 곳 → 사진 있는 곳 → 신제주에서 가까운 곳 순."""
+    meta, items = _load()
+    if char_id not in CHAR_RULES:
+        return {"available": bool(items), "credit": meta.get("credit", {}), "items": []}
+    cands = []
+    for it in items:
+        s = it["chars"].get(char_id, 0)
+        if s < 2 or any(w in it["title"].get("ko", "") for w in CHAR_SKIP_WORDS):
+            continue
+        d = distance_m(CENTER[0], CENTER[1], it["lat"], it["lng"])
+        cands.append((-min(s, 6), not it["photo"], d, it))
+    cands.sort(key=lambda x: x[:3])
+    # 같은 곳만 몰리지 않게: 여러 분류에서 고르는 캐릭터는 분류(관광지·음식점·쇼핑)마다 많아야 절반
+    cap = max(2, limit // 2) if len(CHAR_RULES[char_id]["cats"]) > 1 else limit
+    out, per_cat = [], {}
+    for _, _, d, it in cands:
+        if per_cat.get(it["category"], 0) >= cap:
+            continue
+        per_cat[it["category"]] = per_cat.get(it["category"], 0) + 1
+        out.append(_out(it, distance_km=round(d / 1000, 1)))
+        if len(out) >= limit:
+            break
+    return {"available": bool(items), "credit": meta.get("credit", {}), "items": out}
