@@ -37,7 +37,7 @@ const MOOD_SCENES = [
   { id: "beauty", img: "/media/pkg-beauty2.jpg" }, { id: "pool", img: "/media/pkg-spa.jpg" },
 ];
 const MOOD_WEATHER = [
-  { id: "sunny", icon: "☀️" }, { id: "cloudy", icon: "☁️" }, { id: "rainy", icon: "🌧️" }, { id: "windy", icon: "🍃" },
+  { id: "sunny", icon: "sun" }, { id: "cloudy", icon: "cloud" }, { id: "rainy", icon: "rain" }, { id: "windy", icon: "wind" },  // [F-15] 이모지 → SVG 아이콘 이름
 ];
 
 // 캐릭터: 색·상징 그림·이미지(char-*.jpg, 없으면 상징 그림)와 3일 흐름.
@@ -295,7 +295,9 @@ function openMoodPopup() {
   const onKey = (e) => { if (e.key === "Escape") close(true); };
   const onHash = () => close(false); // 팝업이 떠 있는 채로 주소가 바뀌면 (뒤로 가기 등) 조용히 닫는다
   const close = (skipped) => {
-    overlay.remove();
+    // [F-16] 닫힐 때도 짧게 사라진다 (열릴 때보다 빠르게)
+    overlay.classList.add("closing");
+    setTimeout(() => overlay.remove(), REDUCED_MOTION ? 0 : 160);
     document.body.classList.remove("modal-open");
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("hashchange", onHash);
@@ -337,14 +339,14 @@ function moodBanner(lang) {
   if (moodBannerClosed() || !moodIntroSeen() || moodModal) return null;
   const box = el("section", { class: "mood-banner" },
     el("div", { class: "mood-emblems", "aria-hidden": "true" },
-      MOOD_CHAR_ORDER.map((k) => el("span", { style: `background:${MOOD_CHARS[k].color}`, text: MOOD_CHARS[k].emblem }))),
+      MOOD_CHAR_ORDER.map((k) => el("span", { style: `background:${MOOD_CHARS[k].color}` }, el("img", { src: MOOD_CHARS[k].img, alt: "", loading: "lazy" })))),  // [F-15] 이모지 대신 캐릭터 그림
     el("div", { class: "mood-banner-text" },
       el("strong", { text: mt(lang, "title") }),
       el("p", { text: mt(lang, "banner_desc") })),
     el("a", { class: "btn-accent", href: "#mood", text: mt(lang, "start"),
       onclick: moodReset }),
-    el("button", { type: "button", class: "mood-close", "aria-label": mt(lang, "close"), text: "×",
-      onclick: () => { try { sessionStorage.setItem("moodBannerClosed", "1"); } catch {} box.remove(); } }),
+    el("button", { type: "button", class: "mood-close", "aria-label": mt(lang, "close"),
+      onclick: () => { try { sessionStorage.setItem("moodBannerClosed", "1"); } catch {} box.remove(); } }, icon("x", 20)), // [F-13] 글자 × 대신 아이콘
   );
   return box;
 }
@@ -383,7 +385,7 @@ function moodQuestion(lang, opts = {}) {
     title = M("q3");
     body = el("div", { class: "mood-grid weather" }, MOOD_WEATHER.map((w) =>
       moodOption(M(`weather_${w.id}`), s.weather === w.id, () => { s.weather = w.id; redraw(); },
-        { cls: "weather", sub: M(`weather_${w.id}_sub`), children: [el("span", { class: "wx", text: w.icon })] })));
+        { cls: "weather", sub: M(`weather_${w.id}_sub`), children: [el("span", { class: "wx" }, icon(w.icon, 34))] })));
   } else if (s.step === 4) {
     title = M("q4");
     const fill = el("span", { class: "battery-fill" });
@@ -520,7 +522,7 @@ function moodBackChip(lang) {
   if (!moodState.result || !moodState.showAll) return null;
   const id = moodState.result.char;
   return el("div", { class: "mood-back" },
-    el("span", { class: "mood-back-emblem", style: `background:${MOOD_CHARS[id].color}`, text: MOOD_CHARS[id].emblem }),
+    el("span", { class: "mood-back-emblem", style: `background:${MOOD_CHARS[id].color}` }, el("img", { src: MOOD_CHARS[id].img, alt: "" })),
     el("button", { type: "button", class: "btn-ghost", text: mt(lang, "pk_back_char", { name: mt(lang, `name_${id}`) }),
       onclick: () => { moodState.showAll = false; render(); } }));
 }

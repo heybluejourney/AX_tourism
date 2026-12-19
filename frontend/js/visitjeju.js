@@ -212,8 +212,8 @@ async function vjDaysNearby(segs, bizById, perDay = 3) {
 function vjRail(cards, label, lang) {
   const track = el("div", { class: "rail-track vj-rail-track", tabindex: "0", role: "region", "aria-label": label }, cards);
   const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: REDUCED_MOTION ? "auto" : "smooth" });
-  const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), text: "←", onclick: () => step(-1) });
-  const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), text: "→", onclick: () => step(1) });
+  const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => step(-1) }, icon("chevronLeft", 20));
+  const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => step(1) }, icon("chevronRight", 20));
   const sync = () => {
     prev.disabled = track.scrollLeft < 8;
     next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
