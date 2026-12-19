@@ -10,7 +10,7 @@
 const ROUTES = {
   home: { tab: "home", audience: "visitor", render: renderHome },
   packages: { tab: "packages", audience: "visitor", render: renderPackagesTab },
-  recommend: { tab: "recommend", audience: "visitor", render: renderPlaceholder("recommend_title", "recommend_desc") },
+  recommend: { tab: "recommend", audience: "visitor", render: renderRecommend },
   partner: { tab: "partner", audience: "partner", render: renderPlaceholder("partner_title", "partner_desc") },
   package: { tab: "packages", audience: "visitor", render: renderPackageDetail },
   business: { tab: "packages", audience: "visitor", render: renderBusinessDetail },
@@ -142,21 +142,52 @@ function renderPlaceholder(titleKey, descKey) {
 // S01 홈: 중화권판은 간체, 동남아권판은 영문으로 고정해 두 줄로 보여 준다.
 async function renderHome(lang) {
   const pkgs = await api("/api/packages");
-  const row = (market, titleKey, rowLang) =>
+  const row = (market, titleKey, descKey, rowLang) =>
     el("section", { class: "pkg-row" },
-      el("h2", { lang: rowLang, text: t(lang, titleKey) }),
+      el("div", { class: "section-head" },
+        el("h2", { lang: rowLang, text: t(lang, titleKey) }),
+        el("p", { class: "desc", lang: rowLang, text: t(lang, descKey) }),
+      ),
       el("div", { class: "grid grid-4" },
         sortByTheme(pkgs.filter((p) => p.market === market)).map((p) => packageCard(p, lang, { lockLang: true })),
       ),
     );
   return [
-    el("section", { class: "hero" },
-      el("h1", { text: t(lang, "home_hero_title") }),
-      el("p", { class: "desc", text: t(lang, "home_hero_desc") }),
-    ),
-    row("greater_china", "home_row_cn", "zh-CN"),
-    row("southeast_asia", "home_row_sea", "en"),
+    hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg"),
+    row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN"),
+    row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en"),
+    el("p", { class: "notice", text: t(lang, "home_note") }),
   ];
+}
+
+// 3번 탭: 5단계에서 조건 선택·추천 결과를 만든다. 지금은 안내와 조건 미리보기만.
+async function renderRecommend(lang) {
+  return [
+    hero(lang, "recommend_eyebrow", "recommend_title", "recommend_desc", "images/hero_recommend.jpg"),
+    el("div", { class: "cond-list" },
+      ["cond_interest", "cond_purpose", "cond_budget"].map((key, i) =>
+        el("div", { class: "cond" },
+          el("div", { class: "num", text: String(i + 1).padStart(2, "0") }),
+          el("div", { class: "name", text: t(lang, key) }),
+          el("div", { class: "desc", text: t(lang, "coming_soon") }),
+        ),
+      ),
+    ),
+    el("p", { class: "notice", text: t(lang, "recommend_note") }),
+  ];
+}
+
+function hero(lang, eyebrowKey, titleKey, descKey, img) {
+  return el("section", { class: "hero" },
+    el("div", { class: "intro" },
+      el("p", { class: "eyebrow", text: t(lang, eyebrowKey) }),
+      el("h1", { text: t(lang, titleKey) }),
+      el("p", { class: "desc", text: t(lang, descKey) }),
+    ),
+    el("div", { class: "hero-photo", style: `background-image:url('${img}')`, role: "img", "aria-label": t(lang, "photo_note") },
+      el("span", { class: "photo-note", text: t(lang, "photo_note") }),
+    ),
+  );
 }
 
 // 2번 탭: 업체 목록(분류 필터) + 패키지 목록 (고른 언어)
@@ -166,7 +197,8 @@ async function renderPackagesTab(lang) {
   const chips = el("div", { class: "chips", role: "group" });
 
   const draw = () => {
-    const shown = bizFilter === "all" ? businesses : businesses.filter((b) => b.category === bizFilter);
+    const sorted = [...businesses].sort((a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category));
+    const shown = bizFilter === "all" ? sorted : sorted.filter((b) => b.category === bizFilter);
     list.replaceChildren(...shown.map((b) => businessCard(b, lang)));
     chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cat === bizFilter)));
   };
@@ -181,6 +213,7 @@ async function renderPackagesTab(lang) {
   draw();
 
   return [
+    el("p", { class: "eyebrow", text: "PARTNERS & PACKAGES" }),
     el("h1", { text: t(lang, "packages_title") }),
     el("p", { class: "desc", text: t(lang, "packages_desc") }),
     el("h2", { text: t(lang, "packages_section_pkg") }),
