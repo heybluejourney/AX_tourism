@@ -13,6 +13,9 @@ class ProgramOut(BaseModel):
     name: I18nText
     price_krw: int
     duration_min: int
+    sub: str = ""  # 세부 항목 (app/common/taxonomy.py)
+    recovery_days: int = 0  # 수술 회복 일수
+    step: str = ""  # consult / aftercare
 
 
 class BusinessOut(BaseModel):

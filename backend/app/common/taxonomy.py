@@ -1,0 +1,48 @@
+"""업종(관심사)별 세부 항목. 프로그램마다 sub 하나를 가진다.
+
+- 의료: procedure 간단 시술(보톡스·필러·레이저) / surgery 수술(쌍꺼풀·코·양악·안면거상, 회복 기간 필요) / checkup 검진·한방·치과
+- 뷰티: cosmetics 화장품 체험·쇼핑 / esthetic 에스테틱(피부·바디·복합) / nail 네일 / hair 헤어·두피 / makeup 메이크업·퍼스널컬러
+- 힐링: craft 공예·만들기 클래스 / cooking 요리·베이킹 클래스
+- 웰니스: yoga 요가·필라테스 / meditation 명상·티 / bodytherapy 바디테라피(스파·마사지) / fitness 운동·건강관리
+
+화면(frontend/js/recommend.js 의 REC_SUBS)과 같은 목록을 쓴다. 바꾸면 함께 고칠 것.
+"""
+SUBS: dict[str, tuple[str, ...]] = {
+    "medical": ("procedure", "surgery", "checkup"),
+    "beauty": ("cosmetics", "esthetic", "nail", "hair", "makeup"),
+    "healing": ("craft", "cooking"),
+    "wellness": ("yoga", "meditation", "bodytherapy", "fitness"),
+}
+SUB_THEME = {sub: theme for theme, subs in SUBS.items() for sub in subs}
+
+# 방문객이 직접 골랐을 때만 추천하는 세부 항목 (수술은 '의료'만 골라서는 넣지 않는다)
+OPT_IN_SUBS = {"surgery"}
+# 회복 일수가 적혀 있지 않은 수술(4번 탭 신규 입점 등)에 쓰는 기본값
+DEFAULT_RECOVERY_DAYS = 7
+
+DEFAULT_SUB = {"medical": "procedure", "beauty": "esthetic", "healing": "craft", "wellness": "bodytherapy"}
+# 4번 탭 신규 입점 업체 프로그램은 이름으로 세부 항목을 짐작한다 (업종 안에서만)
+KEYWORDS: list[tuple[str, tuple[str, ...]]] = [
+    ("surgery", ("수술", "거상", "양악", "코 성형", "쌍꺼풀")),
+    ("procedure", ("보톡스", "필러", "레이저", "리프팅", "주름", "시술", "토닝")),
+    ("checkup", ("검진", "한방", "한의", "침", "뜸", "추나", "수액", "치과", "스케일링", "미백")),
+    ("cosmetics", ("화장품", "코스메틱")),
+    ("nail", ("네일", "매니큐어", "페디큐어")),
+    ("hair", ("헤어", "두피", "미용실", "드라이")),
+    ("makeup", ("메이크업", "퍼스널", "속눈썹")),
+    ("esthetic", ("에스테틱", "피부 관리", "바디 관리", "얼굴 관리")),
+    ("cooking", ("요리", "쿠킹", "베이킹", "떡", "디저트", "김밥")),
+    ("craft", ("공예", "공방", "만들기", "목공", "유리", "도자기", "캔들", "염색", "클래스")),
+    ("yoga", ("요가", "필라테스")),
+    ("meditation", ("명상", "다도", "차 ", "사운드")),
+    ("bodytherapy", ("마사지", "스파", "족욕", "아로마", "찜질", "테라피")),
+    ("fitness", ("트레이닝", "PT", "스트레칭", "식단", "피트니스", "운동")),
+]
+
+
+def guess_sub(category: str, name_ko: str) -> str:
+    allowed = SUBS.get(category, ())
+    for sub, words in KEYWORDS:
+        if sub in allowed and any(w in name_ko for w in words):
+            return sub
+    return DEFAULT_SUB.get(category, "")

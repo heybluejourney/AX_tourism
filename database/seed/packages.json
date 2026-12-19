@@ -1,239 +1,79 @@
 {
-  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정도 시연용입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다.",
+  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다.",
   "packages": [
     {
       "id": "pkg-medical-cn",
       "theme": "medical",
       "market": "greater_china",
-      "days": 3,
+      "days": 2,
       "title": {
-        "ko": "프리미엄 리프팅 케어 3일",
-        "zh": "高端提拉焕颜之旅 3天",
-        "en": "Premium Lifting Care, 3 Days"
+        "ko": "프리미엄 피부 시술 2일",
+        "zh": "高端皮肤医美 2天",
+        "en": "Premium Skin Treatments, 2 Days"
       },
       "summary": {
-        "ko": "프리미엄 성형외과 1:1 상담과 리프팅 뒤, 프리미엄 피부과 수분 관리로 마무리합니다.",
-        "zh": "高端整形外科一对一咨询与提拉后，在高端皮肤科以补水护理收尾。",
-        "en": "A 1:1 consultation and lifting at a premium clinic, finished with premium hydration care."
+        "ko": "피부과 상담 뒤 보톡스 주름 시술을 받고, 다음 날 리프팅 레이저와 수분 관리로 마무리합니다.",
+        "zh": "皮肤科咨询后进行肉毒素除皱，第二天以提升激光与补水护理收尾。",
+        "en": "A dermatology consultation and Botox for wrinkles, then lifting laser and hydration care the next day."
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "med-ps-1-a"
+          "program_id": "med-derm-1-a",
+          "day": 1
         },
         {
-          "day": 2,
-          "program_id": "med-ps-1-b"
+          "program_id": "med-derm-1-c",
+          "day": 1
         },
         {
-          "day": 3,
-          "program_id": "med-derm-3-a"
+          "program_id": "med-derm-3-b",
+          "day": 2
+        },
+        {
+          "program_id": "med-derm-3-a",
+          "day": 2
         }
       ]
     },
     {
-      "id": "pkg-medical-sea",
+      "id": "pkg-surgery-cn",
       "theme": "medical",
-      "market": "southeast_asia",
-      "days": 2,
-      "title": {
-        "ko": "건강검진과 피부 관리 2일",
-        "zh": "体检与皮肤护理之旅 2天",
-        "en": "Checkup & Skin Care, 2 Days"
-      },
-      "summary": {
-        "ko": "영어 상담 의원에서 기본 건강검진을 받고, 저가 피부과 토닝과 영양 수액을 더합니다.",
-        "zh": "在可英语咨询的诊所做基础体检，再加上平价皮肤科嫩肤与营养输液。",
-        "en": "A basic checkup at an English-speaking clinic, plus budget laser toning and an IV drip."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "med-clinic-2-a"
-        },
-        {
-          "day": 1,
-          "program_id": "med-clinic-3-a"
-        },
-        {
-          "day": 2,
-          "program_id": "med-derm-2-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-beauty-cn",
-      "theme": "beauty",
       "market": "greater_china",
-      "days": 2,
+      "days": 9,
       "title": {
-        "ko": "제주 뷰티 쇼핑 2일",
-        "zh": "济州美妆购物之旅 2天",
-        "en": "Jeju Beauty & Shopping, 2 Days"
+        "ko": "쌍꺼풀 수술과 회복 9일",
+        "zh": "双眼皮手术与恢复 9天",
+        "en": "Double Eyelid Surgery & Recovery, 9 Days"
       },
       "summary": {
-        "ko": "화산송이 얼굴 관리와 K-헤어 연출 뒤 제주 화장품 쇼핑을 합니다.",
-        "zh": "体验火山泥面部护理与韩式发型后，畅购济州化妆品。",
-        "en": "A volcanic scoria facial and K-style hair, then Jeju cosmetics shopping."
+        "ko": "상담 다음 날 쌍꺼풀 수술을 받고, 수술 다음 날부터는 경과 확인과 꽃차·공예 같은 가벼운 일정만 넣었습니다.",
+        "zh": "咨询后次日进行双眼皮手术，术后第二天起只安排复诊以及花茶、手工等轻松行程。",
+        "en": "Surgery the day after your consultation; from the next day, only check-ups and light activities like flower tea and crafts."
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "beauty-esthetic-a"
+          "program_id": "med-ps-3-a",
+          "day": 1
         },
         {
-          "day": 1,
-          "program_id": "beauty-hair-a"
+          "program_id": "med-ps-3-b",
+          "day": 2
         },
         {
-          "day": 2,
-          "program_id": "beauty-cosmetics-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-beauty-sea",
-      "theme": "beauty",
-      "market": "southeast_asia",
-      "days": 2,
-      "title": {
-        "ko": "네일·헤어 뷰티 2일",
-        "zh": "美甲美发之旅 2天",
-        "en": "Nails & Hair Beauty, 2 Days"
-      },
-      "summary": {
-        "ko": "젤 매니큐어와 페디큐어, K-헤어 연출을 받는 가벼운 뷰티 일정입니다.",
-        "zh": "凝胶美甲、美足与韩式发型的轻松美丽行程。",
-        "en": "Gel manicure, pedicure and K-style hair in an easy beauty trip."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "beauty-nail-a"
+          "program_id": "med-ps-3-e",
+          "day": 3
         },
         {
-          "day": 1,
-          "program_id": "beauty-pedicure-a"
+          "program_id": "heal-flower-a",
+          "day": 5
         },
         {
-          "day": 2,
-          "program_id": "beauty-hair-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-healing-cn",
-      "theme": "healing",
-      "market": "greater_china",
-      "days": 2,
-      "title": {
-        "ko": "녹차와 스파 힐링 2일",
-        "zh": "绿茶与水疗疗愈之旅 2天",
-        "en": "Green Tea & Spa Healing, 2 Days"
-      },
-      "summary": {
-        "ko": "제주 녹차 다도 체험과 아로마 스파로 천천히 쉬어 갑니다.",
-        "zh": "济州绿茶茶道体验与芳香水疗，慢慢放松身心。",
-        "en": "A Jeju green tea ceremony and an aroma spa for a slow, restful stay."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "heal-tea-a"
+          "program_id": "heal-stone-a",
+          "day": 7
         },
         {
-          "day": 2,
-          "program_id": "heal-spa-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-healing-sea",
-      "theme": "healing",
-      "market": "southeast_asia",
-      "days": 2,
-      "title": {
-        "ko": "족욕과 스파 힐링 2일",
-        "zh": "足浴与水疗疗愈之旅 2天",
-        "en": "Foot Bath & Spa Healing, 2 Days"
-      },
-      "summary": {
-        "ko": "감귤 족욕으로 피로를 풀고, 다음 날 아로마 스파와 녹차로 쉽니다.",
-        "zh": "以柑橘足浴消除疲劳，次日享受芳香水疗与绿茶。",
-        "en": "A tangerine foot bath to unwind, then an aroma spa and green tea the next day."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "heal-foot-a"
-        },
-        {
-          "day": 2,
-          "program_id": "heal-spa-a"
-        },
-        {
-          "day": 2,
-          "program_id": "heal-tea-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-wellness-cn",
-      "theme": "wellness",
-      "market": "greater_china",
-      "days": 3,
-      "title": {
-        "ko": "요가·명상 웰니스 3일",
-        "zh": "瑜伽冥想康养之旅 3天",
-        "en": "Yoga & Meditation Wellness, 3 Days"
-      },
-      "summary": {
-        "ko": "요가와 숲소리 명상, 자세 관리로 몸과 마음을 돌봅니다.",
-        "zh": "通过瑜伽、森林声音冥想与体态管理照顾身心。",
-        "en": "Yoga, forest-sound meditation and posture care for body and mind."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "well-yoga-a"
-        },
-        {
-          "day": 2,
-          "program_id": "well-meditation-a"
-        },
-        {
-          "day": 3,
-          "program_id": "well-care-a"
-        }
-      ]
-    },
-    {
-      "id": "pkg-wellness-sea",
-      "theme": "wellness",
-      "market": "southeast_asia",
-      "days": 2,
-      "title": {
-        "ko": "필라테스·요가 웰니스 2일",
-        "zh": "普拉提与瑜伽康养之旅 2天",
-        "en": "Pilates & Yoga Wellness, 2 Days"
-      },
-      "summary": {
-        "ko": "1:1 기구 필라테스와 요가 클래스, 스트레칭으로 몸을 풉니다.",
-        "zh": "一对一器械普拉提、瑜伽课与拉伸，舒展身体。",
-        "en": "1:1 equipment Pilates, a yoga class and stretching to loosen up."
-      },
-      "items": [
-        {
-          "day": 1,
-          "program_id": "well-pilates-a"
-        },
-        {
-          "day": 1,
-          "program_id": "well-care-a"
-        },
-        {
-          "day": 2,
-          "program_id": "well-yoga-a"
+          "program_id": "med-ps-3-e",
+          "day": 9
         }
       ]
     },
@@ -254,20 +94,280 @@
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "med-kmed-1-a"
+          "program_id": "med-kmed-1-a",
+          "day": 1
         },
         {
-          "day": 1,
-          "program_id": "heal-tea-2-a"
+          "program_id": "well-tea-2-a",
+          "day": 1
         },
         {
-          "day": 2,
-          "program_id": "med-kmed-1-b"
+          "program_id": "med-kmed-1-b",
+          "day": 2
         },
         {
-          "day": 2,
-          "program_id": "heal-foot-2-a"
+          "program_id": "well-foot-2-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-beauty-cn",
+      "theme": "beauty",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "제주 뷰티 쇼핑 2일",
+        "zh": "济州美妆购物之旅 2天",
+        "en": "Jeju Beauty & Shopping, 2 Days"
+      },
+      "summary": {
+        "ko": "화산송이 얼굴 관리와 K-헤어 연출 뒤 제주 화장품 쇼핑을 합니다.",
+        "zh": "体验火山泥面部护理与韩式发型后，畅购济州化妆品。",
+        "en": "A volcanic scoria facial and K-style hair, then Jeju cosmetics shopping."
+      },
+      "items": [
+        {
+          "program_id": "beauty-esthetic-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-hair-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-cosmetics-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-esthetic-cn",
+      "theme": "beauty",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "에스테틱 피부·바디 관리 2일",
+        "zh": "美容院面部与身体护理 2天",
+        "en": "Esthetic Face & Body Care, 2 Days"
+      },
+      "summary": {
+        "ko": "에스테틱에서 얼굴·바디 복합 관리를 받고, 다음 날 화장품 체험과 젤 매니큐어로 마무리합니다.",
+        "zh": "在美容院享受面部与身体综合护理，第二天体验化妆品并做凝胶美甲。",
+        "en": "Face-and-body combo care at an esthetic salon, then cosmetics testing and a gel manicure the next day."
+      },
+      "items": [
+        {
+          "program_id": "beauty-esthetic-c",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-cosmetics-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "beauty-nail-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-healing-cn",
+      "theme": "healing",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "제주 공예 클래스 2일",
+        "zh": "济州手作工坊之旅 2天",
+        "en": "Jeju Craft Classes, 2 Days"
+      },
+      "summary": {
+        "ko": "유리공예와 캔들 만들기를 강사에게 배우고, 다음 날 감물 염색과 미니 돌하르방 만들기를 체험합니다.",
+        "zh": "跟随讲师学习玻璃工艺与香氛蜡烛制作，第二天体验柿染和迷你石头爷爷制作。",
+        "en": "Learn glass craft and candle making from instructors, then try persimmon dyeing and mini dol hareubang making."
+      },
+      "items": [
+        {
+          "program_id": "heal-glass-a",
+          "day": 1
+        },
+        {
+          "program_id": "heal-candle-a",
+          "day": 1
+        },
+        {
+          "program_id": "heal-dye-a",
+          "day": 2
+        },
+        {
+          "program_id": "heal-stone-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-wellness-cn",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 3,
+      "title": {
+        "ko": "요가·명상 웰니스 3일",
+        "zh": "瑜伽冥想康养之旅 3天",
+        "en": "Yoga & Meditation Wellness, 3 Days"
+      },
+      "summary": {
+        "ko": "요가와 숲소리 명상, 자세 관리로 몸과 마음을 돌봅니다.",
+        "zh": "通过瑜伽、森林声音冥想与体态管理照顾身心。",
+        "en": "Yoga, forest-sound meditation and posture care for body and mind."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-meditation-a",
+          "day": 2
+        },
+        {
+          "program_id": "well-care-a",
+          "day": 3
+        }
+      ]
+    },
+    {
+      "id": "pkg-recovery-cn",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "여행 피로 회복 바디테라피 2일",
+        "zh": "旅途疲劳恢复身体理疗之旅 2天",
+        "en": "Travel Recovery Body Therapy, 2 Days"
+      },
+      "summary": {
+        "ko": "전신 마사지와 해수탕 찜질방, 다음 날 동백 아로마 테라피로 여행 피로를 풉니다.",
+        "zh": "以全身按摩和海水汗蒸缓解旅途疲劳，次日享受山茶花芳香理疗。",
+        "en": "A full-body massage and a seawater jjimjilbang, then camellia aroma therapy the next day to ease travel fatigue."
+      },
+      "items": [
+        {
+          "program_id": "well-massage-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-sauna-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aroma-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-medical-sea",
+      "theme": "medical",
+      "market": "southeast_asia",
+      "days": 2,
+      "title": {
+        "ko": "건강검진과 피부 관리 2일",
+        "zh": "体检与皮肤护理之旅 2天",
+        "en": "Checkup & Skin Care, 2 Days"
+      },
+      "summary": {
+        "ko": "영어 상담 의원에서 기본 건강검진을 받고, 저가 피부과 토닝과 영양 수액을 더합니다.",
+        "zh": "在可英语咨询的诊所做基础体检，再加上平价皮肤科嫩肤与营养输液。",
+        "en": "A basic checkup at an English-speaking clinic, plus budget laser toning and an IV drip."
+      },
+      "items": [
+        {
+          "program_id": "med-clinic-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-clinic-3-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-derm-2-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-surgery-sea",
+      "theme": "medical",
+      "market": "southeast_asia",
+      "days": 12,
+      "title": {
+        "ko": "코 성형과 회복 12일",
+        "zh": "隆鼻手术与恢复 12天",
+        "en": "Rhinoplasty & Recovery, 12 Days"
+      },
+      "summary": {
+        "ko": "상담 다음 날 코 성형 수술을 받고, 경과 확인 사이사이에 명상·공예 클래스 같은 가벼운 일정만 넣었습니다.",
+        "zh": "咨询后次日进行隆鼻手术，复诊之间只安排冥想、手工课等轻松行程。",
+        "en": "Rhinoplasty the day after your consultation, with only light activities like meditation and craft classes between check-ups."
+      },
+      "items": [
+        {
+          "program_id": "med-ps-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-ps-2-b",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 3
+        },
+        {
+          "program_id": "well-sound-a",
+          "day": 5
+        },
+        {
+          "program_id": "heal-wood-a",
+          "day": 7
+        },
+        {
+          "program_id": "well-tea-a",
+          "day": 9
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 12
+        }
+      ]
+    },
+    {
+      "id": "pkg-beauty-sea",
+      "theme": "beauty",
+      "market": "southeast_asia",
+      "days": 2,
+      "title": {
+        "ko": "네일·헤어 뷰티 2일",
+        "zh": "美甲美发之旅 2天",
+        "en": "Nails & Hair Beauty, 2 Days"
+      },
+      "summary": {
+        "ko": "젤 매니큐어와 페디큐어, K-헤어 연출을 받는 가벼운 뷰티 일정입니다.",
+        "zh": "凝胶美甲、美足与韩式发型的轻松美丽行程。",
+        "en": "Gel manicure, pedicure and K-style hair in an easy beauty trip."
+      },
+      "items": [
+        {
+          "program_id": "beauty-nail-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-pedicure-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-hair-a",
+          "day": 2
         }
       ]
     },
@@ -288,46 +388,80 @@
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "beauty-color-a"
+          "program_id": "beauty-color-a",
+          "day": 1
         },
         {
-          "day": 1,
-          "program_id": "beauty-lash-a"
+          "program_id": "beauty-lash-a",
+          "day": 1
         },
         {
-          "day": 2,
-          "program_id": "beauty-makeup-a"
+          "program_id": "beauty-makeup-a",
+          "day": 2
         }
       ]
     },
     {
-      "id": "pkg-recovery-cn",
+      "id": "pkg-healing-sea",
       "theme": "healing",
-      "market": "greater_china",
+      "market": "southeast_asia",
       "days": 2,
       "title": {
-        "ko": "여행 피로 회복 힐링 2일",
-        "zh": "旅途疲劳恢复疗愈之旅 2天",
-        "en": "Travel Recovery Healing, 2 Days"
+        "ko": "제주 쿠킹·공예 클래스 2일",
+        "zh": "济州烹饪与手作课程 2天",
+        "en": "Jeju Cooking & Craft Classes, 2 Days"
       },
       "summary": {
-        "ko": "전신 마사지와 동백 아로마 테라피, 해수탕 찜질방으로 여행 피로를 풉니다.",
-        "zh": "以全身按摩、山茶花芳香疗愈和海水汗蒸缓解旅途疲劳。",
-        "en": "A full-body massage, camellia aroma therapy and a seawater jjimjilbang to ease travel fatigue."
+        "ko": "첫날은 김밥·떡볶이 쿠킹 클래스와 꽃차 만들기, 다음 날은 감귤 타르트 베이킹과 오메기떡 만들기를 강사에게 배웁니다.",
+        "zh": "第一天学做紫菜包饭、炒年糕并制作花茶，第二天跟随讲师烘焙柑橘挞、制作奥美基糕。",
+        "en": "Day one: a gimbap and tteokbokki cooking class plus flower tea making. Day two: tangerine tart baking and omegi rice cake making with instructors."
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "heal-massage-a"
+          "program_id": "heal-kfood-a",
+          "day": 1
         },
         {
-          "day": 1,
-          "program_id": "heal-sauna-a"
+          "program_id": "heal-flower-a",
+          "day": 1
         },
         {
-          "day": 2,
-          "program_id": "heal-aroma-a"
+          "program_id": "heal-baking-a",
+          "day": 2
+        },
+        {
+          "program_id": "heal-ricecake-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-wellness-sea",
+      "theme": "wellness",
+      "market": "southeast_asia",
+      "days": 2,
+      "title": {
+        "ko": "필라테스·요가 웰니스 2일",
+        "zh": "普拉提与瑜伽康养之旅 2天",
+        "en": "Pilates & Yoga Wellness, 2 Days"
+      },
+      "summary": {
+        "ko": "1:1 기구 필라테스와 요가 클래스, 스트레칭으로 몸을 풉니다.",
+        "zh": "一对一器械普拉提、瑜伽课与拉伸，舒展身体。",
+        "en": "1:1 equipment Pilates, a yoga class and stretching to loosen up."
+      },
+      "items": [
+        {
+          "program_id": "well-pilates-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-care-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-yoga-a",
+          "day": 2
         }
       ]
     },
@@ -348,16 +482,46 @@
       },
       "items": [
         {
-          "day": 1,
-          "program_id": "well-nutrition-a"
+          "program_id": "well-nutrition-a",
+          "day": 1
         },
         {
-          "day": 1,
-          "program_id": "well-aqua-a"
+          "program_id": "well-aqua-a",
+          "day": 1
         },
         {
-          "day": 2,
-          "program_id": "well-pt-a"
+          "program_id": "well-pt-a",
+          "day": 2
+        }
+      ]
+    },
+    {
+      "id": "pkg-footspa-sea",
+      "theme": "wellness",
+      "market": "southeast_asia",
+      "days": 2,
+      "title": {
+        "ko": "족욕과 스파 바디테라피 2일",
+        "zh": "足浴与水疗身体理疗 2天",
+        "en": "Foot Bath & Spa Body Therapy, 2 Days"
+      },
+      "summary": {
+        "ko": "감귤 족욕으로 피로를 풀고, 다음 날 아로마 스파와 녹차로 쉽니다.",
+        "zh": "以柑橘足浴消除疲劳，次日享受芳香水疗与绿茶。",
+        "en": "A tangerine foot bath to unwind, then an aroma spa and green tea the next day."
+      },
+      "items": [
+        {
+          "program_id": "well-foot-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-spa-a",
+          "day": 2
+        },
+        {
+          "program_id": "well-tea-a",
+          "day": 2
         }
       ]
     }

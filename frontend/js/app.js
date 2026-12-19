@@ -61,6 +61,47 @@ function won(n, lang) {
   return n === 0 ? t(lang, "free") : `₩${n.toLocaleString("en-US")}`;
 }
 
+// 프로그램 가격: 수술 후 경과 확인은 수술비에 포함
+function priceText(program, lang) {
+  return program.step === "aftercare" ? t(lang, "included") : won(program.price_krw, lang);
+}
+
+// 수술 프로그램이면 "회복 n일" 표시
+function recoveryBadge(program, lang) {
+  return program.recovery_days ? el("span", { class: "badge recovery", text: t(lang, "recovery_n", { n: program.recovery_days }) }) : null;
+}
+
+function hasSurgery(items) {
+  return items.some((i) => i.program.sub === "surgery" && !i.program.step);
+}
+
+// 일정 묶음: 일정이 있는 날은 {day, items}, 일정이 없는 날(수술 회복 중 휴식일)은 이어지는 날끼리 {rest, from, to}
+function scheduleSegments(items, days) {
+  const byDay = new Map();
+  items.forEach((it) => byDay.set(it.day, [...(byDay.get(it.day) || []), it]));
+  const last = Math.max(days || 0, ...byDay.keys());
+  const segs = [];
+  for (let d = 1; d <= last; d++) {
+    const its = byDay.get(d);
+    const prev = segs[segs.length - 1];
+    if (its) segs.push({ day: d, items: its });
+    else if (prev && prev.rest && prev.to === d - 1) prev.to = d;
+    else segs.push({ rest: true, from: d, to: d });
+  }
+  return segs;
+}
+
+function segLabel(seg, lang) {
+  if (seg.rest && seg.to > seg.from) return t(lang, "day_range", { a: seg.from, b: seg.to });
+  return t(lang, "day_n", { n: seg.rest ? seg.from : seg.day });
+}
+
+function restDay(seg, lang, cls = "day") {
+  return el("div", { class: `${cls} rest` },
+    el("div", { class: "day-label", text: segLabel(seg, lang) }),
+    el("p", { class: "rest-note", text: t(lang, "rest_day") }));
+}
+
 // 요소 만들기. 글자는 항상 textContent 로 넣는다.
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -236,8 +277,6 @@ async function renderPackageDetail(lang, id) {
   } catch {
     return [backLink(lang), message(t(lang, "not_found"))];
   }
-  const byDay = new Map();
-  pkg.items.forEach((it) => byDay.set(it.day, [...(byDay.get(it.day) || []), it]));
   const hasMedical = pkg.items.some((it) => it.business_category === "medical");
 
   return [
@@ -251,18 +290,18 @@ async function renderPackageDetail(lang, id) {
     el("p", { class: "desc", text: pick(pkg.summary, lang) }),
     el("h2", { text: t(lang, "schedule") }),
     el("div", { class: "schedule" },
-      [...byDay.entries()].map(([day, items]) =>
+      scheduleSegments(pkg.items, pkg.days).map((seg) => seg.rest ? restDay(seg, lang) :
         el("div", { class: "day" },
-          el("div", { class: "day-label", text: t(lang, "day_n", { n: day }) }),
-          el("ul", {}, items.map((it) =>
+          el("div", { class: "day-label", text: segLabel(seg, lang) }),
+          el("ul", {}, seg.items.map((it) =>
             el("li", {},
               el("div", {},
-                el("div", { class: "item-name", text: pick(it.program.name, lang) }),
+                el("div", { class: "item-name" }, pick(it.program.name, lang), recoveryBadge(it.program, lang)),
                 el("a", { class: "item-biz", href: `#business/${it.business_id}`, text: pick(it.business_name, lang) }),
               ),
               el("div", { class: "item-meta" },
                 el("span", { text: t(lang, "minutes", { n: it.program.duration_min }) }),
-                el("strong", { text: won(it.program.price_krw, lang) }),
+                el("strong", { text: priceText(it.program, lang) }),
               ),
             ),
           )),
@@ -275,6 +314,7 @@ async function renderPackageDetail(lang, id) {
     ),
     el("p", { class: "note", text: t(lang, "demo_price_note") }),
     hasMedical ? el("p", { class: "note medical", text: t(lang, "medical_note") }) : null,
+    hasSurgery(pkg.items) ? el("p", { class: "note medical", text: t(lang, "surgery_note") }) : null,
     el("button", { class: "btn", type: "button", disabled: true, text: t(lang, "book_disabled") }),
   ];
 }
@@ -313,13 +353,14 @@ async function renderBusinessDetail(lang, id) {
     el("h2", { text: t(lang, "programs") }),
     el("ul", { class: "program-list" }, biz.programs.map((p) =>
       el("li", {},
-        el("span", { class: "item-name", text: pick(p.name, lang) }),
+        el("span", { class: "item-name" }, pick(p.name, lang), recoveryBadge(p, lang)),
         el("span", { class: "item-meta" },
           el("span", { text: t(lang, "minutes", { n: p.duration_min }) }),
-          el("strong", { text: won(p.price_krw, lang) }),
+          el("strong", { text: priceText(p, lang) }),
         ),
       ),
     )),
+    biz.programs.some((p) => p.sub === "surgery" && !p.step) ? el("p", { class: "note medical", text: t(lang, "surgery_note") }) : null,
     el("h2", { text: t(lang, "nearby_title") }),
     el("div", { class: "nearby" },
       makeMap(points, { height: 300, note: `${t(lang, "map_note")} · ${t(lang, "walk_note")}` }),

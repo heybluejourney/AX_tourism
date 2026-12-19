@@ -1,5 +1,5 @@
 {
-  "_note": "시연용 가상 업체입니다. 이름·주소·위치·가격은 모두 가짜이며 실제 업체와 관계없습니다. 위치(lat/lng)는 신제주 안에 임의로 찍은 점입니다.",
+  "_note": "시연용 가상 업체입니다. 이름·주소·위치·가격·회복 기간은 모두 가짜이며 실제 업체와 관계없습니다. 위치(lat/lng)는 신제주 안에 임의로 찍은 점입니다. 프로그램의 sub 는 세부 항목(의료: procedure 간단 시술 / surgery 수술 / checkup 검진·한방·치과, 뷰티: cosmetics·esthetic·nail·hair·makeup, 힐링: craft 공예·만들기 / cooking 요리, 웰니스: yoga 요가·필라테스 / meditation 명상·티 / bodytherapy 바디테라피 / fitness 운동·건강관리). recovery_days 는 수술 뒤 회복 일수(시연용 예시), step 은 consult(상담)·aftercare(수술 후 경과 확인), light 는 회복 기간에 넣을 수 있는 가벼운 일정입니다.",
   "businesses": [
     {
       "id": "med-ps-1",
@@ -15,9 +15,9 @@
         "en": "Raon Plastic Surgery (Demo)"
       },
       "description": {
-        "ko": "외국인 전담 코디네이터가 있는 프리미엄 성형외과입니다.",
-        "zh": "配有外籍患者专属协调员的高端整形外科。",
-        "en": "Premium plastic surgery clinic with a dedicated international coordinator."
+        "ko": "안면 거상·양악처럼 회복 기간이 필요한 수술을 하는 프리미엄 성형외과입니다. 외국인 전담 코디네이터가 있습니다.",
+        "zh": "开展面部提升、双颚等需要恢复期手术的高端整形外科，配有外籍患者专属协调员。",
+        "en": "Premium plastic surgery clinic for operations that need recovery time, such as facelifts and jaw surgery, with a dedicated international coordinator."
       },
       "programs": [
         {
@@ -28,17 +28,45 @@
             "en": "1:1 Personal Consultation"
           },
           "price_krw": 50000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "surgery",
+          "step": "consult"
         },
         {
           "id": "med-ps-1-b",
           "name": {
-            "ko": "리프팅 시술",
-            "zh": "提拉项目",
-            "en": "Lifting Treatment"
+            "ko": "안면 거상 수술",
+            "zh": "面部提升手术",
+            "en": "Facelift Surgery"
           },
-          "price_krw": 1200000,
-          "duration_min": 120
+          "price_krw": 9800000,
+          "duration_min": 240,
+          "sub": "surgery",
+          "recovery_days": 14
+        },
+        {
+          "id": "med-ps-1-c",
+          "name": {
+            "ko": "양악 수술",
+            "zh": "双颚手术",
+            "en": "Double-Jaw Surgery"
+          },
+          "price_krw": 18000000,
+          "duration_min": 300,
+          "sub": "surgery",
+          "recovery_days": 21
+        },
+        {
+          "id": "med-ps-1-d",
+          "name": {
+            "ko": "수술 후 경과 확인",
+            "zh": "术后复诊",
+            "en": "Post-op Check-up"
+          },
+          "price_krw": 0,
+          "duration_min": 30,
+          "sub": "surgery",
+          "step": "aftercare"
         }
       ]
     },
@@ -56,9 +84,9 @@
         "en": "Mir Plastic Surgery (Demo)"
       },
       "description": {
-        "ko": "통역 동행과 회복 숙소 안내를 함께 제공하는 프리미엄 성형외과입니다.",
-        "zh": "提供翻译陪同与术后住宿指引的高端整形外科。",
-        "en": "Premium clinic offering interpreter support and recovery stay guidance."
+        "ko": "코·쌍꺼풀 수술을 하는 프리미엄 성형외과입니다. 통역 동행과 회복 숙소 안내를 함께 제공합니다.",
+        "zh": "开展隆鼻、双眼皮手术的高端整形外科，提供翻译陪同与术后住宿指引。",
+        "en": "Premium clinic for nose and double eyelid surgery, with interpreter support and recovery stay guidance."
       },
       "programs": [
         {
@@ -69,17 +97,45 @@
             "en": "1:1 Personal Consultation"
           },
           "price_krw": 50000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "surgery",
+          "step": "consult"
         },
         {
           "id": "med-ps-2-b",
           "name": {
-            "ko": "쁘띠 성형",
-            "zh": "微整形",
-            "en": "Petit Cosmetic Procedure"
+            "ko": "코 성형 수술",
+            "zh": "隆鼻手术",
+            "en": "Rhinoplasty"
           },
-          "price_krw": 600000,
-          "duration_min": 60
+          "price_krw": 4800000,
+          "duration_min": 180,
+          "sub": "surgery",
+          "recovery_days": 10
+        },
+        {
+          "id": "med-ps-2-c",
+          "name": {
+            "ko": "쌍꺼풀 수술",
+            "zh": "双眼皮手术",
+            "en": "Double Eyelid Surgery"
+          },
+          "price_krw": 1900000,
+          "duration_min": 90,
+          "sub": "surgery",
+          "recovery_days": 7
+        },
+        {
+          "id": "med-ps-2-d",
+          "name": {
+            "ko": "수술 후 경과 확인",
+            "zh": "术后复诊",
+            "en": "Post-op Check-up"
+          },
+          "price_krw": 0,
+          "duration_min": 30,
+          "sub": "surgery",
+          "step": "aftercare"
         }
       ]
     },
@@ -97,9 +153,9 @@
         "en": "Bombit Plastic Surgery (Demo)"
       },
       "description": {
-        "ko": "합리적인 가격의 간단 시술 중심 성형외과입니다.",
-        "zh": "以平价简易项目为主的整形外科。",
-        "en": "Affordable clinic focused on simple procedures."
+        "ko": "보톡스·필러 같은 간단 시술과 쌍꺼풀 수술을 합리적인 가격에 하는 성형외과입니다.",
+        "zh": "以平价提供肉毒素、玻尿酸等简易项目和双眼皮手术的整形外科。",
+        "en": "Affordable clinic for simple procedures like Botox and fillers, plus double eyelid surgery."
       },
       "programs": [
         {
@@ -109,18 +165,56 @@
             "zh": "咨询",
             "en": "Consultation"
           },
-          "price_krw": 0,
-          "duration_min": 30
+          "price_krw": 20000,
+          "duration_min": 30,
+          "sub": "surgery",
+          "step": "consult"
         },
         {
           "id": "med-ps-3-b",
           "name": {
-            "ko": "쁘띠 성형",
-            "zh": "微整形",
-            "en": "Petit Cosmetic Procedure"
+            "ko": "쌍꺼풀 수술",
+            "zh": "双眼皮手术",
+            "en": "Double Eyelid Surgery"
+          },
+          "price_krw": 1300000,
+          "duration_min": 80,
+          "sub": "surgery",
+          "recovery_days": 7
+        },
+        {
+          "id": "med-ps-3-c",
+          "name": {
+            "ko": "보톡스 주름 시술",
+            "zh": "肉毒素除皱",
+            "en": "Botox for Wrinkles"
+          },
+          "price_krw": 90000,
+          "duration_min": 20,
+          "sub": "procedure"
+        },
+        {
+          "id": "med-ps-3-d",
+          "name": {
+            "ko": "필러 시술",
+            "zh": "玻尿酸填充",
+            "en": "Filler Treatment"
           },
           "price_krw": 250000,
-          "duration_min": 40
+          "duration_min": 30,
+          "sub": "procedure"
+        },
+        {
+          "id": "med-ps-3-e",
+          "name": {
+            "ko": "수술 후 경과 확인",
+            "zh": "术后复诊",
+            "en": "Post-op Check-up"
+          },
+          "price_krw": 0,
+          "duration_min": 20,
+          "sub": "surgery",
+          "step": "aftercare"
         }
       ]
     },
@@ -151,7 +245,9 @@
             "en": "Skin Consultation"
           },
           "price_krw": 20000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "procedure",
+          "step": "consult"
         },
         {
           "id": "med-derm-1-b",
@@ -161,7 +257,19 @@
             "en": "Laser Toning"
           },
           "price_krw": 150000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "procedure"
+        },
+        {
+          "id": "med-derm-1-c",
+          "name": {
+            "ko": "보톡스 주름 시술",
+            "zh": "肉毒素除皱",
+            "en": "Botox for Wrinkles"
+          },
+          "price_krw": 120000,
+          "duration_min": 20,
+          "sub": "procedure"
         }
       ]
     },
@@ -192,7 +300,8 @@
             "en": "Laser Toning"
           },
           "price_krw": 80000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "procedure"
         },
         {
           "id": "med-derm-2-b",
@@ -202,7 +311,19 @@
             "en": "Hydration Care"
           },
           "price_krw": 50000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "procedure"
+        },
+        {
+          "id": "med-derm-2-c",
+          "name": {
+            "ko": "필러 시술",
+            "zh": "玻尿酸填充",
+            "en": "Filler Treatment"
+          },
+          "price_krw": 200000,
+          "duration_min": 30,
+          "sub": "procedure"
         }
       ]
     },
@@ -233,7 +354,8 @@
             "en": "Premium Hydration Care"
           },
           "price_krw": 200000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "procedure"
         },
         {
           "id": "med-derm-3-b",
@@ -243,7 +365,8 @@
             "en": "Lifting Laser"
           },
           "price_krw": 450000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "procedure"
         }
       ]
     },
@@ -274,7 +397,8 @@
             "en": "Basic Health Checkup"
           },
           "price_krw": 150000,
-          "duration_min": 90
+          "duration_min": 90,
+          "sub": "checkup"
         },
         {
           "id": "med-clinic-1-b",
@@ -284,7 +408,8 @@
             "en": "Nutrient IV Drip"
           },
           "price_krw": 70000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "checkup"
         }
       ]
     },
@@ -315,7 +440,8 @@
             "en": "Basic Health Checkup"
           },
           "price_krw": 130000,
-          "duration_min": 90
+          "duration_min": 90,
+          "sub": "checkup"
         },
         {
           "id": "med-clinic-2-b",
@@ -325,7 +451,8 @@
             "en": "Nutrient IV Drip"
           },
           "price_krw": 60000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "checkup"
         }
       ]
     },
@@ -356,7 +483,8 @@
             "en": "Nutrient IV Drip"
           },
           "price_krw": 40000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "checkup"
         },
         {
           "id": "med-clinic-3-b",
@@ -366,7 +494,8 @@
             "en": "Quick Health Check"
           },
           "price_krw": 60000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "checkup"
         }
       ]
     },
@@ -397,7 +526,8 @@
             "en": "Jeju Cosmetics Shopping (Coupon)"
           },
           "price_krw": 30000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "cosmetics"
         }
       ]
     },
@@ -428,7 +558,8 @@
             "en": "K-Style Hair Styling"
           },
           "price_krw": 70000,
-          "duration_min": 90
+          "duration_min": 90,
+          "sub": "hair"
         }
       ]
     },
@@ -446,9 +577,9 @@
         "en": "Yunseul Esthetic (Demo)"
       },
       "description": {
-        "ko": "제주 화산송이 팩을 쓰는 얼굴 관리 에스테틱입니다.",
-        "zh": "使用济州火山泥面膜的面部护理美容院。",
-        "en": "Facial esthetic using Jeju volcanic scoria masks."
+        "ko": "제주 화산송이 팩 얼굴 관리부터 바디 관리, 얼굴·바디 복합 관리까지 하는 에스테틱입니다.",
+        "zh": "从济州火山泥面部护理到身体护理、面部与身体综合护理的美容院。",
+        "en": "Esthetic salon offering Jeju volcanic scoria facials, body care and face-and-body combo care."
       },
       "programs": [
         {
@@ -459,7 +590,30 @@
             "en": "Volcanic Scoria Facial"
           },
           "price_krw": 90000,
-          "duration_min": 70
+          "duration_min": 70,
+          "sub": "esthetic"
+        },
+        {
+          "id": "beauty-esthetic-b",
+          "name": {
+            "ko": "바디 관리",
+            "zh": "身体护理",
+            "en": "Body Care"
+          },
+          "price_krw": 100000,
+          "duration_min": 80,
+          "sub": "esthetic"
+        },
+        {
+          "id": "beauty-esthetic-c",
+          "name": {
+            "ko": "얼굴·바디 복합 관리",
+            "zh": "面部与身体综合护理",
+            "en": "Face & Body Combo Care"
+          },
+          "price_krw": 160000,
+          "duration_min": 120,
+          "sub": "esthetic"
         }
       ]
     },
@@ -490,7 +644,8 @@
             "en": "Gel Manicure"
           },
           "price_krw": 50000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "nail"
         }
       ]
     },
@@ -521,13 +676,14 @@
             "en": "Pedicure + Foot Care"
           },
           "price_krw": 60000,
-          "duration_min": 70
+          "duration_min": 70,
+          "sub": "nail"
         }
       ]
     },
     {
-      "id": "heal-spa",
-      "category": "healing",
+      "id": "well-spa",
+      "category": "wellness",
       "subtype": "spa",
       "tier": null,
       "area": "신제주",
@@ -545,20 +701,21 @@
       },
       "programs": [
         {
-          "id": "heal-spa-a",
+          "id": "well-spa-a",
           "name": {
             "ko": "아로마 전신 관리",
             "zh": "芳香全身护理",
             "en": "Aroma Body Treatment"
           },
           "price_krw": 120000,
-          "duration_min": 90
+          "duration_min": 90,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-foot",
-      "category": "healing",
+      "id": "well-foot",
+      "category": "wellness",
       "subtype": "foot_bath",
       "tier": null,
       "area": "연동",
@@ -576,20 +733,21 @@
       },
       "programs": [
         {
-          "id": "heal-foot-a",
+          "id": "well-foot-a",
           "name": {
             "ko": "감귤 족욕 + 음료",
             "zh": "柑橘足浴 + 饮品",
             "en": "Tangerine Foot Bath + Drink"
           },
           "price_krw": 20000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-tea",
-      "category": "healing",
+      "id": "well-tea",
+      "category": "wellness",
       "subtype": "tea_house",
       "tier": null,
       "area": "노형동",
@@ -607,14 +765,16 @@
       },
       "programs": [
         {
-          "id": "heal-tea-a",
+          "id": "well-tea-a",
           "name": {
             "ko": "제주 녹차 다도 체험",
             "zh": "济州绿茶茶道体验",
             "en": "Jeju Green Tea Ceremony"
           },
           "price_krw": 25000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "meditation",
+          "light": true
         }
       ]
     },
@@ -645,7 +805,8 @@
             "en": "One-Day Yoga Class"
           },
           "price_krw": 30000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "yoga"
         }
       ]
     },
@@ -676,7 +837,9 @@
             "en": "Forest Sound Meditation"
           },
           "price_krw": 25000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "meditation",
+          "light": true
         }
       ]
     },
@@ -707,7 +870,8 @@
             "en": "1:1 Equipment Pilates"
           },
           "price_krw": 70000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "yoga"
         }
       ]
     },
@@ -738,7 +902,8 @@
             "en": "Posture Care + Stretching"
           },
           "price_krw": 60000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "fitness"
         }
       ]
     },
@@ -769,7 +934,8 @@
             "en": "Korean Medicine Constitution Consultation"
           },
           "price_krw": 60000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "checkup"
         },
         {
           "id": "med-kmed-1-b",
@@ -779,7 +945,8 @@
             "en": "Acupuncture & Moxibustion Session"
           },
           "price_krw": 90000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "checkup"
         }
       ]
     },
@@ -810,7 +977,8 @@
             "en": "Chuna Therapy"
           },
           "price_krw": 50000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "checkup"
         },
         {
           "id": "med-kmed-2-b",
@@ -820,7 +988,8 @@
             "en": "Herbal Compress Care"
           },
           "price_krw": 30000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "checkup"
         }
       ]
     },
@@ -851,7 +1020,8 @@
             "en": "Dental Scaling"
           },
           "price_krw": 50000,
-          "duration_min": 30
+          "duration_min": 30,
+          "sub": "checkup"
         },
         {
           "id": "med-dent-1-b",
@@ -861,7 +1031,8 @@
             "en": "Teeth Whitening Consultation"
           },
           "price_krw": 0,
-          "duration_min": 20
+          "duration_min": 20,
+          "sub": "checkup"
         }
       ]
     },
@@ -892,7 +1063,8 @@
             "en": "Volcanic Water Scalp Care"
           },
           "price_krw": 60000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "hair"
         }
       ]
     },
@@ -923,7 +1095,8 @@
             "en": "K-Style Makeup"
           },
           "price_krw": 80000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "makeup"
         }
       ]
     },
@@ -954,7 +1127,8 @@
             "en": "Lash Lift"
           },
           "price_krw": 50000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "makeup"
         }
       ]
     },
@@ -985,7 +1159,8 @@
             "en": "Personal Color Analysis"
           },
           "price_krw": 70000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "makeup"
         }
       ]
     },
@@ -1016,7 +1191,8 @@
             "en": "Jeju Ingredient Cosmetics Shopping"
           },
           "price_krw": 20000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "cosmetics"
         }
       ]
     },
@@ -1047,13 +1223,14 @@
             "en": "Head Spa + Blow-Dry"
           },
           "price_krw": 55000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "hair"
         }
       ]
     },
     {
-      "id": "heal-sauna",
-      "category": "healing",
+      "id": "well-sauna",
+      "category": "wellness",
       "subtype": "jjimjilbang",
       "tier": null,
       "area": "노형동",
@@ -1071,20 +1248,21 @@
       },
       "programs": [
         {
-          "id": "heal-sauna-a",
+          "id": "well-sauna-a",
           "name": {
             "ko": "해수탕 + 찜질방",
             "zh": "海水浴 + 汗蒸",
             "en": "Seawater Bath + Jjimjilbang"
           },
           "price_krw": 15000,
-          "duration_min": 120
+          "duration_min": 120,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-foot-2",
-      "category": "healing",
+      "id": "well-foot-2",
+      "category": "wellness",
       "subtype": "foot_bath",
       "tier": null,
       "area": "신제주",
@@ -1102,20 +1280,21 @@
       },
       "programs": [
         {
-          "id": "heal-foot-2-a",
+          "id": "well-foot-2-a",
           "name": {
             "ko": "한라봉 족욕 + 종아리 마사지",
             "zh": "汉拿峰足浴 + 小腿按摩",
             "en": "Hallabong Foot Bath + Calf Massage"
           },
           "price_krw": 30000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-tea-2",
-      "category": "healing",
+      "id": "well-tea-2",
+      "category": "wellness",
       "subtype": "tea_house",
       "tier": null,
       "area": "연동",
@@ -1133,20 +1312,22 @@
       },
       "programs": [
         {
-          "id": "heal-tea-2-a",
+          "id": "well-tea-2-a",
           "name": {
             "ko": "한방차와 다식",
             "zh": "韩方茶与茶点",
             "en": "Herbal Tea & Traditional Snacks"
           },
           "price_krw": 18000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "meditation",
+          "light": true
         }
       ]
     },
     {
-      "id": "heal-aroma",
-      "category": "healing",
+      "id": "well-aroma",
+      "category": "wellness",
       "subtype": "aroma_therapy",
       "tier": null,
       "area": "노형동",
@@ -1159,25 +1340,26 @@
       },
       "description": {
         "ko": "제주 동백 오일로 아로마 테라피를 하는 곳입니다.",
-        "zh": "使用济州山茶花油进行芳香疗愈的地方。",
+        "zh": "使用济州山茶花油进行芳香理疗的地方。",
         "en": "Aroma therapy studio using Jeju camellia oil."
       },
       "programs": [
         {
-          "id": "heal-aroma-a",
+          "id": "well-aroma-a",
           "name": {
             "ko": "동백 오일 아로마 테라피",
             "zh": "山茶花油芳香疗愈",
             "en": "Camellia Oil Aroma Therapy"
           },
           "price_krw": 80000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-massage",
-      "category": "healing",
+      "id": "well-massage",
+      "category": "wellness",
       "subtype": "massage",
       "tier": null,
       "area": "연동",
@@ -1195,20 +1377,21 @@
       },
       "programs": [
         {
-          "id": "heal-massage-a",
+          "id": "well-massage-a",
           "name": {
             "ko": "전신 마사지",
             "zh": "全身按摩",
             "en": "Full-Body Massage"
           },
           "price_krw": 70000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "bodytherapy"
         }
       ]
     },
     {
-      "id": "heal-spa-2",
-      "category": "healing",
+      "id": "well-spa-2",
+      "category": "wellness",
       "subtype": "spa",
       "tier": null,
       "area": "연동",
@@ -1226,14 +1409,15 @@
       },
       "programs": [
         {
-          "id": "heal-spa-2-a",
+          "id": "well-spa-2-a",
           "name": {
             "ko": "반신욕 + 바디 스크럽",
             "zh": "半身浴 + 身体磨砂",
             "en": "Half-Body Bath + Body Scrub"
           },
           "price_krw": 90000,
-          "duration_min": 80
+          "duration_min": 80,
+          "sub": "bodytherapy"
         }
       ]
     },
@@ -1264,13 +1448,15 @@
             "en": "Flower Tea Making Class"
           },
           "price_krw": 35000,
-          "duration_min": 70
+          "duration_min": 70,
+          "sub": "craft",
+          "light": true
         }
       ]
     },
     {
-      "id": "heal-sound",
-      "category": "healing",
+      "id": "well-sound",
+      "category": "wellness",
       "subtype": "sound_bath",
       "tier": null,
       "area": "노형동",
@@ -1283,19 +1469,21 @@
       },
       "description": {
         "ko": "싱잉볼 소리로 쉬어 가는 사운드배스 스튜디오입니다.",
-        "zh": "以颂钵声音放松的声音疗愈工作室。",
+        "zh": "以颂钵声音放松冥想的工作室。",
         "en": "Sound bath studio using singing bowls."
       },
       "programs": [
         {
-          "id": "heal-sound-a",
+          "id": "well-sound-a",
           "name": {
             "ko": "싱잉볼 사운드배스",
             "zh": "颂钵声音浴",
             "en": "Singing Bowl Sound Bath"
           },
           "price_krw": 40000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "meditation",
+          "light": true
         }
       ]
     },
@@ -1326,7 +1514,8 @@
             "en": "Morning Vinyasa Yoga"
           },
           "price_krw": 25000,
-          "duration_min": 60
+          "duration_min": 60,
+          "sub": "yoga"
         }
       ]
     },
@@ -1357,7 +1546,8 @@
             "en": "Small-Group Equipment Pilates"
           },
           "price_krw": 40000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "yoga"
         }
       ]
     },
@@ -1388,7 +1578,9 @@
             "en": "Breathing & Walking Meditation"
           },
           "price_krw": 20000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "meditation",
+          "light": true
         }
       ]
     },
@@ -1419,7 +1611,8 @@
             "en": "Body Composition Check + Diet Consultation"
           },
           "price_krw": 50000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "fitness"
         }
       ]
     },
@@ -1450,7 +1643,8 @@
             "en": "Single Personal Training Session"
           },
           "price_krw": 60000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "fitness"
         }
       ]
     },
@@ -1481,7 +1675,8 @@
             "en": "1:1 Assisted Stretching"
           },
           "price_krw": 45000,
-          "duration_min": 40
+          "duration_min": 40,
+          "sub": "fitness"
         }
       ]
     },
@@ -1512,7 +1707,334 @@
             "en": "Aqua Fitness"
           },
           "price_krw": 25000,
-          "duration_min": 50
+          "duration_min": 50,
+          "sub": "fitness"
+        }
+      ]
+    },
+    {
+      "id": "heal-glass",
+      "category": "healing",
+      "subtype": "glass_craft",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.4889,
+      "lng": 126.4951,
+      "name": {
+        "ko": "바람유리 공방 (가상)",
+        "zh": "风之玻璃工坊（虚拟）",
+        "en": "Baram Glass Studio (Demo)"
+      },
+      "description": {
+        "ko": "제주 바다 빛깔 유리로 작은 접시와 풍경을 만드는 유리공예 공방입니다. 강사가 처음부터 함께합니다.",
+        "zh": "用济州海水色玻璃制作小盘和风铃的玻璃工艺工坊，讲师全程指导。",
+        "en": "Glass studio where you make small plates and wind chimes in Jeju sea colors, guided by an instructor throughout."
+      },
+      "programs": [
+        {
+          "id": "heal-glass-a",
+          "name": {
+            "ko": "제주 바다색 유리공예 클래스",
+            "zh": "济州海色玻璃工艺课",
+            "en": "Jeju Sea-Glass Craft Class"
+          },
+          "price_krw": 65000,
+          "duration_min": 120,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-candle",
+      "category": "healing",
+      "subtype": "candle_craft",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.4905,
+      "lng": 126.4918,
+      "name": {
+        "ko": "향기담 캔들공방 (가상)",
+        "zh": "香气潭蜡烛工坊（虚拟）",
+        "en": "Hyanggidam Candle Studio (Demo)"
+      },
+      "description": {
+        "ko": "제주 꽃과 귤 향으로 캔들과 디퓨저를 만드는 공방입니다.",
+        "zh": "用济州花香与柑橘香制作蜡烛和扩香的工坊。",
+        "en": "Workshop for making candles and diffusers with Jeju flower and citrus scents."
+      },
+      "programs": [
+        {
+          "id": "heal-candle-a",
+          "name": {
+            "ko": "제주 향 캔들·디퓨저 만들기",
+            "zh": "济州香氛蜡烛与扩香制作",
+            "en": "Jeju Scent Candle & Diffuser Making"
+          },
+          "price_krw": 40000,
+          "duration_min": 80,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-cook",
+      "category": "healing",
+      "subtype": "cooking_class",
+      "tier": null,
+      "area": "연동",
+      "lat": 33.4878,
+      "lng": 126.4944,
+      "name": {
+        "ko": "제주 집밥 쿠킹클래스 (가상)",
+        "zh": "济州家常菜烹饪课（虚拟）",
+        "en": "Jeju Home Cooking Class (Demo)"
+      },
+      "description": {
+        "ko": "제주 가정식을 강사에게 직접 배우는 쿠킹 클래스입니다.",
+        "zh": "跟随讲师亲手学做济州家常菜的烹饪课堂。",
+        "en": "Cooking class where an instructor teaches Jeju home-style dishes hands-on."
+      },
+      "programs": [
+        {
+          "id": "heal-cook-a",
+          "name": {
+            "ko": "전복죽·해물파전 쿠킹 클래스",
+            "zh": "鲍鱼粥与海鲜煎饼烹饪课",
+            "en": "Abalone Porridge & Seafood Pancake Cooking Class"
+          },
+          "price_krw": 60000,
+          "duration_min": 120,
+          "sub": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "heal-wood",
+      "category": "healing",
+      "subtype": "woodwork",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.4869,
+      "lng": 126.4752,
+      "name": {
+        "ko": "나무결 목공방 (가상)",
+        "zh": "木纹木工坊（虚拟）",
+        "en": "Namugyeol Woodshop (Demo)"
+      },
+      "description": {
+        "ko": "제주 편백으로 도마와 소품을 만드는 목공방입니다. 공구 쓰는 법을 차근차근 알려 줍니다.",
+        "zh": "用济州扁柏制作砧板和小物件的木工坊，讲师会一步步教您使用工具。",
+        "en": "Woodworking studio for making cutting boards and small items from Jeju cypress, with step-by-step tool guidance."
+      },
+      "programs": [
+        {
+          "id": "heal-wood-a",
+          "name": {
+            "ko": "편백 도마 만들기 목공 클래스",
+            "zh": "扁柏砧板木工课",
+            "en": "Cypress Cutting Board Woodworking Class"
+          },
+          "price_krw": 55000,
+          "duration_min": 120,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-pottery",
+      "category": "healing",
+      "subtype": "pottery",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.4885,
+      "lng": 126.4761,
+      "name": {
+        "ko": "흙담 도예공방 (가상)",
+        "zh": "土墙陶艺工坊（虚拟）",
+        "en": "Heukdam Pottery Studio (Demo)"
+      },
+      "description": {
+        "ko": "물레로 나만의 그릇을 빚어 보는 도예 공방입니다.",
+        "zh": "用拉坯机亲手制作专属器皿的陶艺工坊。",
+        "en": "Pottery studio where you shape your own bowl on the wheel."
+      },
+      "programs": [
+        {
+          "id": "heal-pottery-a",
+          "name": {
+            "ko": "물레 도자기 체험",
+            "zh": "拉坯陶艺体验",
+            "en": "Wheel Pottery Experience"
+          },
+          "price_krw": 50000,
+          "duration_min": 90,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-baking",
+      "category": "healing",
+      "subtype": "baking_class",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.4858,
+      "lng": 126.4745,
+      "name": {
+        "ko": "감귤 디저트 베이킹 (가상)",
+        "zh": "柑橘甜点烘焙（虚拟）",
+        "en": "Tangerine Dessert Baking (Demo)"
+      },
+      "description": {
+        "ko": "제주 감귤로 타르트와 디저트를 굽는 베이킹 클래스입니다.",
+        "zh": "用济州柑橘烘焙柑橘挞和甜点的烘焙课堂。",
+        "en": "Baking class for tarts and desserts made with Jeju tangerines."
+      },
+      "programs": [
+        {
+          "id": "heal-baking-a",
+          "name": {
+            "ko": "감귤 타르트 베이킹 클래스",
+            "zh": "柑橘挞烘焙课",
+            "en": "Tangerine Tart Baking Class"
+          },
+          "price_krw": 40000,
+          "duration_min": 90,
+          "sub": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "heal-ricecake",
+      "category": "healing",
+      "subtype": "rice_cake_class",
+      "tier": null,
+      "area": "노형동",
+      "lat": 33.4844,
+      "lng": 126.4781,
+      "name": {
+        "ko": "오메기떡 체험관 (가상)",
+        "zh": "奥美基糕体验馆（虚拟）",
+        "en": "Omegi Rice Cake House (Demo)"
+      },
+      "description": {
+        "ko": "제주 전통 떡인 오메기떡을 직접 빚어 보는 체험관입니다.",
+        "zh": "亲手制作济州传统糕点奥美基糕的体验馆。",
+        "en": "Hands-on spot for making omegi tteok, a traditional Jeju rice cake."
+      },
+      "programs": [
+        {
+          "id": "heal-ricecake-a",
+          "name": {
+            "ko": "오메기떡 만들기",
+            "zh": "奥美基糕制作",
+            "en": "Omegi Rice Cake Making"
+          },
+          "price_krw": 30000,
+          "duration_min": 60,
+          "sub": "cooking"
+        }
+      ]
+    },
+    {
+      "id": "heal-dye",
+      "category": "healing",
+      "subtype": "natural_dyeing",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.4876,
+      "lng": 126.4889,
+      "name": {
+        "ko": "감물 염색공방 (가상)",
+        "zh": "柿染工坊（虚拟）",
+        "en": "Gammul Dye Studio (Demo)"
+      },
+      "description": {
+        "ko": "제주 전통 감물 염색으로 에코백과 손수건을 물들이는 공방입니다.",
+        "zh": "用济州传统柿汁染色制作环保袋和手帕的工坊。",
+        "en": "Workshop for dyeing tote bags and handkerchiefs with traditional Jeju persimmon dye."
+      },
+      "programs": [
+        {
+          "id": "heal-dye-a",
+          "name": {
+            "ko": "감물 염색 에코백 만들기",
+            "zh": "柿染环保袋制作",
+            "en": "Persimmon-Dye Tote Bag Workshop"
+          },
+          "price_krw": 35000,
+          "duration_min": 90,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-stone",
+      "category": "healing",
+      "subtype": "stone_craft",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.4893,
+      "lng": 126.4898,
+      "name": {
+        "ko": "돌담 공방 (가상)",
+        "zh": "石墙工坊（虚拟）",
+        "en": "Doldam Stone Studio (Demo)"
+      },
+      "description": {
+        "ko": "제주 현무암으로 작은 돌하르방을 만드는 공방입니다.",
+        "zh": "用济州玄武岩制作迷你石头爷爷的工坊。",
+        "en": "Studio for carving a mini dol hareubang from Jeju basalt."
+      },
+      "programs": [
+        {
+          "id": "heal-stone-a",
+          "name": {
+            "ko": "현무암 미니 돌하르방 만들기",
+            "zh": "玄武岩迷你石头爷爷制作",
+            "en": "Mini Basalt Dol Hareubang Making"
+          },
+          "price_krw": 35000,
+          "duration_min": 70,
+          "sub": "craft",
+          "light": true
+        }
+      ]
+    },
+    {
+      "id": "heal-kfood",
+      "category": "healing",
+      "subtype": "cooking_class",
+      "tier": null,
+      "area": "신제주",
+      "lat": 33.4867,
+      "lng": 126.4915,
+      "name": {
+        "ko": "K-푸드 쿠킹스튜디오 (가상)",
+        "zh": "K-美食烹饪工作室（虚拟）",
+        "en": "K-Food Cooking Studio (Demo)"
+      },
+      "description": {
+        "ko": "김밥·떡볶이 같은 K-푸드를 강사와 함께 만드는 쿠킹 스튜디오입니다.",
+        "zh": "与讲师一起制作紫菜包饭、炒年糕等韩国美食的烹饪工作室。",
+        "en": "Cooking studio where you make K-food like gimbap and tteokbokki with an instructor."
+      },
+      "programs": [
+        {
+          "id": "heal-kfood-a",
+          "name": {
+            "ko": "김밥·떡볶이 쿠킹 클래스",
+            "zh": "紫菜包饭与炒年糕烹饪课",
+            "en": "Gimbap & Tteokbokki Cooking Class"
+          },
+          "price_krw": 45000,
+          "duration_min": 90,
+          "sub": "cooking"
         }
       ]
     }
