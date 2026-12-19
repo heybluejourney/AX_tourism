@@ -1,5 +1,5 @@
 {
-  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). pkg-dol-cn 은 무드 체크 돌하르방 캐릭터용. 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다. images 는 database/image 의 파일 이름 (첫 장이 카드 대표 이미지, 모두 Gemini로 만든 시연용 이미지). 같은 이미지를 여러 패키지가 함께 쓸 수 있다.",
+  "_note": "시연용 추천 패키지입니다. 테마 4종(의료·뷰티·힐링·웰니스) × 중화권판(간체 먼저)·동남아권판(영문 먼저). pkg-dol-cn 은 무드 체크 돌하르방 캐릭터용. 가격은 포함된 프로그램 가격을 더한 가상 금액이고, 일정·회복 기간도 시연용입니다. 수술 패키지는 수술 다음 날부터 경과 확인과 가벼운 일정만 넣었고, 일정이 없는 날은 휴식일입니다. 3번 탭은 이것 말고도 주변 업체로 맞춤 패키지를 따로 묶습니다. images 는 database/image 의 파일 이름 (첫 장이 카드 대표 이미지, 모두 Gemini로 만든 시연용 이미지). 한 사진은 한 패키지에만 쓴다 (중복 없음). pkg-walk-* 7종은 걸으며 보기(편백숲 요가·바다 서핑 + 거울 앞 선택) 조합용: 바다 서핑은 아쿠아 피트니스로 대신하고, 수술 패키지는 요가·운동을 수술 전에 넣었다.",
   "packages": [
     {
       "id": "pkg-medical-cn",
@@ -35,7 +35,6 @@
         }
       ],
       "images": [
-        "pkg-esthetic1.jpg",
         "pkg-recovery2.jpg"
       ]
     },
@@ -81,8 +80,7 @@
         }
       ],
       "images": [
-        "pkg-rest.jpg",
-        "pkg-tea1.jpg"
+        "pkg-rest.jpg"
       ]
     },
     {
@@ -119,8 +117,7 @@
         }
       ],
       "images": [
-        "pkg-tea2.jpg",
-        "pkg-rest2.jpg"
+        "pkg-tea2.jpg"
       ]
     },
     {
@@ -153,8 +150,7 @@
         }
       ],
       "images": [
-        "pkg-beauty3.jpg",
-        "pkg-beauty4.jpg"
+        "pkg-beauty3.jpg"
       ]
     },
     {
@@ -187,8 +183,7 @@
         }
       ],
       "images": [
-        "pkg-esthetic2.jpg",
-        "pkg-esthetic3.jpg"
+        "pkg-esthetic2.jpg"
       ]
     },
     {
@@ -259,8 +254,7 @@
         }
       ],
       "images": [
-        "pkg-wellness2.jpg",
-        "pkg-wellness.jpg"
+        "pkg-wellness2.jpg"
       ]
     },
     {
@@ -331,8 +325,7 @@
         }
       ],
       "images": [
-        "pkg-tea3.jpg",
-        "pkg-rest2.jpg"
+        "pkg-tea3.jpg"
       ]
     },
     {
@@ -415,7 +408,6 @@
         }
       ],
       "images": [
-        "pkg-tea3.jpg",
         "pkg-rest4.jpg"
       ]
     },
@@ -483,8 +475,7 @@
         }
       ],
       "images": [
-        "pkg-beauty2.jpg",
-        "pkg-beauty5.jpg"
+        "pkg-beauty2.jpg"
       ]
     },
     {
@@ -624,6 +615,364 @@
       "images": [
         "pkg-spa2.jpg",
         "pkg-rest3.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-procedure",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "요가·바다 운동과 피부 시술 2일",
+        "zh": "瑜伽、海边运动与皮肤护理 2天",
+        "en": "Yoga, Sea Fitness & Skin Treatment, 2 Days"
+      },
+      "summary": {
+        "ko": "첫날 아침 요가와 아쿠아 운동으로 몸을 풀고, 둘째 날 레이저 토닝과 수분 관리를 받습니다. 시술은 물놀이 다음 날에 넣었어요.",
+        "zh": "第一天用晨间瑜伽和水中运动舒展身体，第二天做激光嫩肤和补水护理。皮肤项目安排在水上活动的第二天。",
+        "en": "Morning yoga and aqua fitness on day one, then laser toning and a hydration treatment on day two, after the water activities."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-derm-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-derm-2-b",
+          "day": 2
+        }
+      ],
+      "images": [
+        "pkg-walk-yoga.jpg",
+        "pkg-esthetic1.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-cosmetics",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "요가·바다 운동과 제주 원료 뷰티 2일",
+        "zh": "瑜伽、海边运动与济州原料美容 2天",
+        "en": "Yoga, Sea Fitness & Jeju-Ingredient Beauty, 2 Days"
+      },
+      "summary": {
+        "ko": "첫날 요가와 아쿠아 운동, 둘째 날 화산송이 얼굴 관리와 제주 원료 화장품 체험 쇼핑을 합니다.",
+        "zh": "第一天瑜伽和水中运动，第二天体验火山石面部护理和济州原料化妆品购物。",
+        "en": "Yoga and aqua fitness on day one; a volcanic-scoria facial and a Jeju-ingredient cosmetics experience on day two."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-esthetic-a",
+          "day": 2
+        },
+        {
+          "program_id": "beauty-cosmetics-2-a",
+          "day": 2
+        }
+      ],
+      "images": [
+        "pkg-walk-sup.jpg",
+        "pkg-beauty4.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-procedure-cosmetics",
+      "theme": "wellness",
+      "market": "greater_china",
+      "days": 2,
+      "title": {
+        "ko": "요가·바다 운동, 피부 시술과 화장품 2일",
+        "zh": "瑜伽、海边运动、皮肤护理与化妆品 2天",
+        "en": "Yoga, Sea Fitness, Skin Care & Cosmetics, 2 Days"
+      },
+      "summary": {
+        "ko": "첫날 요가·아쿠아 운동과 제주 원료 화장품 체험, 둘째 날 화산송이 얼굴 관리와 수분 관리를 받습니다.",
+        "zh": "第一天瑜伽、水中运动和济州原料化妆品体验，第二天做火山石面部护理和补水护理。",
+        "en": "Yoga, aqua fitness and a Jeju cosmetics experience on day one; a volcanic-scoria facial and hydration treatment on day two."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-cosmetics-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-esthetic-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-derm-2-b",
+          "day": 2
+        }
+      ],
+      "images": [
+        "pkg-walk-beach.jpg",
+        "pkg-beauty5.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-eyelid",
+      "theme": "medical",
+      "market": "greater_china",
+      "days": 10,
+      "title": {
+        "ko": "요가·바다 운동 뒤 쌍꺼풀 수술과 회복 10일",
+        "zh": "瑜伽、海边运动后双眼皮手术与恢复 10天",
+        "en": "Yoga & Sea Fitness, then Double Eyelid Surgery & Recovery, 10 Days"
+      },
+      "summary": {
+        "ko": "요가와 아쿠아 운동은 수술 전 첫날에 넣었어요. 상담 다음 날 수술을 받고, 그 뒤로는 경과 확인과 꽃차·공예 같은 가벼운 일정만 있습니다.",
+        "zh": "瑜伽和水中运动安排在手术前的第一天。咨询后次日手术，之后只安排复诊以及花茶、手工等轻松行程。",
+        "en": "Yoga and aqua fitness come first, before surgery. Surgery follows the consultation; after that, only check-ups and light activities."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-ps-3-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-3-b",
+          "day": 3
+        },
+        {
+          "program_id": "med-ps-3-e",
+          "day": 4
+        },
+        {
+          "program_id": "heal-flower-a",
+          "day": 6
+        },
+        {
+          "program_id": "heal-stone-a",
+          "day": 8
+        },
+        {
+          "program_id": "med-ps-3-e",
+          "day": 10
+        }
+      ],
+      "images": [
+        "pkg-wellness.jpg",
+        "pkg-walk-recovery.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-eyelid-cosmetics",
+      "theme": "medical",
+      "market": "greater_china",
+      "days": 10,
+      "title": {
+        "ko": "요가·바다 운동, 제주 화장품과 쌍꺼풀 수술 10일",
+        "zh": "瑜伽、海边运动、济州化妆品与双眼皮手术 10天",
+        "en": "Yoga, Sea Fitness, Jeju Cosmetics & Double Eyelid Surgery, 10 Days"
+      },
+      "summary": {
+        "ko": "요가·아쿠아 운동과 화장품 체험·얼굴 관리는 모두 수술 전에 넣었어요. 수술 다음 날부터는 경과 확인과 가벼운 일정만 있습니다.",
+        "zh": "瑜伽、水中运动、化妆品体验和面部护理都安排在手术前。术后第二天起只安排复诊和轻松行程。",
+        "en": "Yoga, aqua fitness, cosmetics and a facial all come before surgery; afterwards, only check-ups and light activities."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-esthetic-a",
+          "day": 2
+        },
+        {
+          "program_id": "beauty-cosmetics-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-3-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-3-b",
+          "day": 3
+        },
+        {
+          "program_id": "med-ps-3-e",
+          "day": 4
+        },
+        {
+          "program_id": "heal-flower-a",
+          "day": 6
+        },
+        {
+          "program_id": "heal-stone-a",
+          "day": 8
+        },
+        {
+          "program_id": "med-ps-3-e",
+          "day": 10
+        }
+      ],
+      "images": [
+        "pkg-walk-citrus.jpg",
+        "pkg-tea1.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-nose",
+      "theme": "medical",
+      "market": "greater_china",
+      "days": 13,
+      "title": {
+        "ko": "요가·바다 운동 뒤 코 성형과 회복 13일",
+        "zh": "瑜伽、海边运动后鼻整形与恢复 13天",
+        "en": "Yoga & Sea Fitness, then Rhinoplasty & Recovery, 13 Days"
+      },
+      "summary": {
+        "ko": "요가와 아쿠아 운동은 수술 전 첫날에 넣었어요. 상담 다음 날 수술을 받고, 그 뒤로는 경과 확인과 다도·사운드배스 같은 가벼운 일정만 있습니다.",
+        "zh": "瑜伽和水中运动安排在手术前的第一天。咨询后次日手术，之后只安排复诊以及茶道、颂钵等轻松行程。",
+        "en": "Yoga and aqua fitness come first, before surgery. Surgery follows the consultation; after that, only check-ups and light activities like tea and a sound bath."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "med-ps-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-2-b",
+          "day": 3
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 4
+        },
+        {
+          "program_id": "well-tea-a",
+          "day": 6
+        },
+        {
+          "program_id": "well-sound-a",
+          "day": 8
+        },
+        {
+          "program_id": "well-meditation-a",
+          "day": 10
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 13
+        }
+      ],
+      "images": [
+        "pkg-walk-meditation.jpg",
+        "pkg-rest2.jpg"
+      ]
+    },
+    {
+      "id": "pkg-walk-nose-cosmetics",
+      "theme": "medical",
+      "market": "greater_china",
+      "days": 13,
+      "title": {
+        "ko": "요가·바다 운동, 제주 화장품과 코 성형 13일",
+        "zh": "瑜伽、海边运动、济州化妆品与鼻整形 13天",
+        "en": "Yoga, Sea Fitness, Jeju Cosmetics & Rhinoplasty, 13 Days"
+      },
+      "summary": {
+        "ko": "요가·아쿠아 운동과 화장품 체험·얼굴 관리는 모두 수술 전에 넣었어요. 수술 다음 날부터는 경과 확인과 가벼운 일정만 있습니다.",
+        "zh": "瑜伽、水中运动、化妆品体验和面部护理都安排在手术前。术后第二天起只安排复诊和轻松行程。",
+        "en": "Yoga, aqua fitness, cosmetics and a facial all come before surgery; afterwards, only check-ups and light activities."
+      },
+      "items": [
+        {
+          "program_id": "well-yoga-2-a",
+          "day": 1
+        },
+        {
+          "program_id": "well-aqua-a",
+          "day": 1
+        },
+        {
+          "program_id": "beauty-esthetic-a",
+          "day": 2
+        },
+        {
+          "program_id": "beauty-cosmetics-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-2-a",
+          "day": 2
+        },
+        {
+          "program_id": "med-ps-2-b",
+          "day": 3
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 4
+        },
+        {
+          "program_id": "well-tea-a",
+          "day": 6
+        },
+        {
+          "program_id": "well-sound-a",
+          "day": 8
+        },
+        {
+          "program_id": "well-meditation-a",
+          "day": 10
+        },
+        {
+          "program_id": "med-ps-2-d",
+          "day": 13
+        }
+      ],
+      "images": [
+        "pkg-walk-seaskin.jpg",
+        "pkg-esthetic3.jpg"
       ]
     }
   ]

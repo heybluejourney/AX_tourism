@@ -807,6 +807,14 @@ body[data-view="recommend"] #view { max-width: none; padding: 0; }
 .wp-chip.theme-beauty { background: #f7e9ef; color: #9a3e63; }
 .wp-chip.theme-wellness { background: #efeaf6; color: #5f4690; }
 .walk-picked .hint { margin: 0; }
+/* 숲길 + 거울 앞 선택을 합쳐서: 쪽마다 한 줄, 아직 안 걸은 쪽은 바로 걸어 볼 수 있는 버튼 */
+.wp-row { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.wp-from { flex: none; min-width: 84px; font-size: 13px; font-weight: 700; color: var(--muted); }
+.wp-also { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  border: 1.5px dashed var(--line); background: transparent; color: var(--accent); }
+.wp-also:hover, .wp-also:focus-visible { border-color: var(--accent); background: var(--demo-bg); }
+.ws-skip.ws-combine { background: var(--accent); }
+.ws-skip.ws-combine:hover, .ws-skip.ws-combine:focus-visible { background: #c66a33; }
 
 @media (max-width: 760px) {
   .walk-split { flex-direction: column; height: calc(100svh - var(--header-h) - var(--tabbar-h)); min-height: 520px; }

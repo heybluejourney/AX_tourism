@@ -12,6 +12,8 @@ class RecommendIn(BaseModel):
     # 세부 항목 (app/common/taxonomy.py). 업종 안에서 고른 것만 쓰고, 안 고른 업종은 전체.
     # 수술(surgery)은 여기서 직접 골랐을 때만 추천한다.
     subs: list[str] = []
+    # 거울 앞에서 고른 수술 부위 (eyelid / nose). 수술을 골랐을 때 같은 부위의 패키지를 먼저 보여 준다.
+    surgery_kinds: list[str] = []
     purpose: str = "rest"
     budget_krw: int = Field(default=300000, ge=0)
     days: int = Field(default=2, ge=1, le=30)

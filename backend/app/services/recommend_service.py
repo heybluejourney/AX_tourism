@@ -1,7 +1,9 @@
 """3번 탭 AI 추천.
 
 고르고 묶는 일은 전부 규칙으로 한다. AI(Gemini)는 추천 이유와 맞춤 패키지 이름만 쓴다.
-- 미리 만든 패키지: 예산·일수 안에서 관심·목적·언어권이 가장 잘 맞는 1개
+- 미리 만든 패키지(업체·패키지 탭): 세부 항목을 골랐으면 고른 것을 많이 담은 순서로 최대 3개
+  (담은 것 +3, 안 고른 것이 섞이면 -1, 고른 일수와 하루 차이마다 -0.5, 같으면 싼 것).
+  세부 항목 없이 관심·목적만 있으면 관심·목적·언어권이 가장 잘 맞는 1개
 - 맞춤 패키지: 관심 업종의 중심 업체 하나를 고르고, 도보 15분 안의 업체 프로그램으로 하루 2~3개씩 채운 1~2개
 - 수술 일정: 세부 항목에서 '수술'을 직접 골랐을 때만. 상담 → 수술 → 다음 날 경과 확인 → 가벼운 일정만 →
   회복 마지막 날 경과 확인. 회복 기간을 포함한 체류 일수가 충분할 때만 내보낸다.
@@ -94,9 +96,80 @@ def _theme_score(theme: str, req: RecommendIn, interests: set[str]) -> float:
 
 # ---------- 미리 만든 패키지 ----------
 
+SURGERY_KINDS = {"eyelid": "쌍꺼풀", "nose": "코 성형"}  # 거울 앞에서 고른 부위 → 수술 프로그램 이름
+HIT, MISS, DAY_GAP = 3, 1, 0.5  # 고른 것을 담으면 +3, 안 고른 것이 섞이면 -1, 고른 일수와 하루 차이마다 -0.5
+CURATED_MAX = 3
+
+
+def _surgery_token(prog) -> str:
+    for kind, word in SURGERY_KINDS.items():
+        if word in prog.name.ko:
+            return f"surgery:{kind}"
+    return "surgery:other"
+
+
+def _pkg_tokens(out) -> set[str]:
+    """패키지에 든 세부 항목. 수술은 부위까지 (surgery:eyelid). 상담·경과 확인과 수술 뒤 가벼운 일정은 세지 않는다."""
+    op_days = [i.day for i in out.items if _is_surgery(i.program)]
+    op_day = min(op_days) if op_days else None
+    tokens = set()
+    for i in out.items:
+        if i.program.sub == "surgery":
+            if _is_surgery(i.program):
+                tokens.add(_surgery_token(i.program))
+        elif op_day is None or i.day < op_day:  # 수술 뒤 회복 기간의 가벼운 일정은 세지 않는다
+            tokens.add(i.program.sub)
+    return tokens
+
+
+def _picked_tokens(req: RecommendIn) -> set[str]:
+    tokens = {s for s in req.subs if s != "surgery"}
+    if "surgery" in req.subs:
+        kinds = [k for k in req.surgery_kinds if k in SURGERY_KINDS]
+        tokens |= {f"surgery:{k}" for k in kinds} if kinds else {"surgery:*"}
+    return tokens
+
+
+def _match_score(out, picked: set[str], req: RecommendIn, days_gap: bool = True) -> float | None:
+    """고른 세부 항목과 얼마나 맞는지. 하나도 안 맞거나 고르지 않은 수술이 들었으면 None."""
+    tokens = _pkg_tokens(out)
+    if any(t.startswith("surgery:") for t in tokens) and not any(p.startswith("surgery:") for p in picked):
+        return None
+
+    def hit(p):
+        return any(t.startswith("surgery:") for t in tokens) if p == "surgery:*" else p in tokens
+
+    def wanted(t):
+        return t in picked or (t.startswith("surgery:") and "surgery:*" in picked)
+
+    hits = sum(1 for p in picked if hit(p))
+    if not hits:
+        return None
+    misses = sum(1 for t in tokens if not wanted(t))
+    return HIT * hits - MISS * misses - (DAY_GAP * abs(req.days - out.days) if days_gap else 0)
+
+
+def _curated_ranked(db: Session, req: RecommendIn, limit: bool = True):
+    """세부 항목을 골랐을 때: 업체·패키지 탭의 패키지를 고른 것과 맞는 순서로. limit=False 면 예산·일수를 보지 않는다."""
+    picked = _picked_tokens(req)
+    scored = []
+    for p in repo.list_packages(db):
+        out = package_out(p)
+        if limit and (out.total_price_krw > req.budget_krw or out.days > req.days):
+            continue
+        s = _match_score(out, picked, req, days_gap=limit)
+        if s is not None:
+            scored.append((s, -out.total_price_krw, out))
+    scored.sort(key=lambda x: (x[0], x[1]), reverse=True)  # 점수가 같으면 싼 것 먼저
+    return [out for _, _, out in scored]
+
+
 def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResult]:
     market = LANG_MARKET.get(req.lang)
     picked = _picked(req)
+    if req.subs:
+        return [_curated_result(out) for out in _curated_ranked(db, req)[:CURATED_MAX]]
+    # 세부 항목 없이 관심사·목적만 있을 때: 테마 점수로 1개
     scored = []
     for p in repo.list_packages(db):
         out = package_out(p)
@@ -115,21 +188,33 @@ def _curated(db: Session, req: RecommendIn, interests: set[str]) -> list[RecResu
             s += 1  # 세부 항목까지 맞으면 조금 더 앞에
         scored.append((s, -out.total_price_krw, out))
     scored.sort(key=lambda x: (x[0], x[1]), reverse=True)
-    results = []
-    for _, _, out in scored[:1]:
-        items, prev_by_day = [], {}
-        for it in out.items:
-            prev = prev_by_day.get(it.day)
-            w = walk_min(distance_m(prev[0], prev[1], it.lat, it.lng)) if prev else None
-            prev_by_day[it.day] = (it.lat, it.lng)
-            items.append(RecItem(day=it.day, program=it.program, business_id=it.business_id,
-                                 business_category=it.business_category, business_name=it.business_name,
-                                 lat=it.lat, lng=it.lng, walk_min_from_prev=w))
-        results.append(RecResult(kind="curated", id=out.id, theme=out.theme, market=out.market, title=out.title,
-                                 days=out.days, total_price_krw=out.total_price_krw,
-                                 max_walk_min=max([i.walk_min_from_prev or 0 for i in items] or [0]),
-                                 items=items, images=out.images, reason="", reason_source="template"))
-    return results
+    return [_curated_result(out) for _, _, out in scored[:1]]
+
+
+def _curated_result(out) -> RecResult:
+    items, prev_by_day = [], {}
+    for it in out.items:
+        prev = prev_by_day.get(it.day)
+        w = walk_min(distance_m(prev[0], prev[1], it.lat, it.lng)) if prev else None
+        prev_by_day[it.day] = (it.lat, it.lng)
+        items.append(RecItem(day=it.day, program=it.program, business_id=it.business_id,
+                             business_category=it.business_category, business_name=it.business_name,
+                             lat=it.lat, lng=it.lng, walk_min_from_prev=w))
+    return RecResult(kind="curated", id=out.id, theme=out.theme, market=out.market, title=out.title,
+                     days=out.days, total_price_krw=out.total_price_krw,
+                     max_walk_min=max([i.walk_min_from_prev or 0 for i in items] or [0]),
+                     items=items, images=out.images, reason="", reason_source="template")
+
+
+def _better_hint(db: Session, req: RecommendIn, shown: list[RecResult]) -> dict | None:
+    """고른 것과 가장 잘 맞는 탭 패키지가 예산·일수 때문에 빠졌으면, 그 패키지에 필요한 일수·예산."""
+    if not req.subs:
+        return None
+    best = next(iter(_curated_ranked(db, req, limit=False)), None)
+    if best is None or any(r.id == best.id for r in shown):
+        return None
+    return {"min_days": max(best.days, req.days), "min_budget_krw": -(-best.total_price_krw // 10_000) * 10_000,
+            "package_id": best.id, "title": best.title.model_dump()}
 
 
 # ---------- 맞춤 패키지 ----------
@@ -449,8 +534,9 @@ def recommend(db: Session, req: RecommendIn) -> RecommendOut:
     shown_ops = {i.program.id for r in curated for i in r.items if _is_surgery(i.program)}
     results = curated + _surgery(db, req, interests, shown_ops) + _custom(db, req, interests)
     _add_reasons(results, req, interests)
-    hint = None
-    if results and "surgery" in req.subs and not any(_is_surgery(i.program) for r in results for i in r.items):
+    # 고른 것을 모두 담은 탭 패키지가 예산·일수 때문에 빠졌으면 그 패키지 기준으로, 아니면 수술 일정 기준으로 안내
+    hint = _better_hint(db, req, curated) if results else None
+    if hint is None and results and "surgery" in req.subs and not any(_is_surgery(i.program) for r in results for i in r.items):
         hint = _surgery_hint(db, req, interests)
     return RecommendOut(results=results, suggestion=None if results else _suggestion(db, req, interests),
                         surgery_hint=hint, ai_mode=get_settings().ai_mode)

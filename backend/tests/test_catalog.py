@@ -10,8 +10,8 @@ def _client() -> TestClient:
 
 
 def test_seed_counts():
-    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 17 (중화권 9·동남아권 8)
-    assert reset_and_seed() == (55, 17)
+    # 의료 12·뷰티 11·힐링 11·웰니스 21, 패키지 24 (중화권 16·동남아권 8, 걸으며 보기 조합 pkg-walk-* 7종 포함)
+    assert reset_and_seed() == (55, 24)
 
 
 def test_every_program_has_sub_of_its_category():
@@ -130,7 +130,9 @@ def test_every_package_has_served_images():
                 used.append(url)
         r = c.get(pkgs[0]["images"][0])
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
-    # 패키지 이미지 31장이 모두 어딘가에 쓰인다 (같은 이미지를 여러 패키지가 함께 쓸 수 있음)
+    # 한 사진은 한 패키지에만 쓴다 (카드 사진이 겹치지 않게)
+    assert len(used) == len(set(used))
+    # 패키지 이미지 38장(걸으며 보기 조합용 pkg-walk-* 7장 포함)이 모두 어딘가에 쓰인다
     assert {u.removeprefix("/media/") for u in used} == {f.name for f in IMAGE_DIR.glob("pkg-*.jpg")}
 
 

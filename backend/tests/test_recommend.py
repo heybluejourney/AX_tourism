@@ -153,13 +153,52 @@ def test_surgery_needs_enough_days_for_recovery():
 
 
 def test_subs_limit_programs_within_category():
+    # 맞춤 패키지는 고른 세부 항목만. 탭 패키지는 고른 것을 꼭 담고, 안 고른 것이 섞이면 뒤로 밀린다.
     with _client() as c:
         r = _post(c, interests=["beauty"], subs=["nail"], budget_krw=300000, days=2)
     assert r["results"]
     for x in r["results"]:
-        for i in x["items"]:
-            if i["business_category"] == "beauty":
-                assert i["program"]["sub"] == "nail"
+        subs = [i["program"]["sub"] for i in x["items"] if i["business_category"] == "beauty"]
+        if x["kind"] == "custom":
+            assert all(s == "nail" for s in subs)
+        else:
+            assert "nail" in subs
+
+
+def _walk(c, beauty_subs=(), kinds=(), days=2, budget=300000):
+    return _post(c, interests=[], subs=["yoga", "fitness", *beauty_subs], surgery_kinds=list(kinds),
+                 purpose="beauty", budget_krw=budget, days=days)
+
+
+def test_walk_picks_rank_matching_tab_package_first():
+    # 편백숲 요가·바다 서핑 + 거울 앞 선택 → 그 조합을 모두 담은 업체·패키지 탭 패키지가 1위
+    cases = [((), (), "pkg-wellness-sea"), (("procedure",), (), "pkg-walk-procedure"),
+             (("cosmetics",), (), "pkg-walk-cosmetics"), (("esthetic",), (), "pkg-walk-cosmetics"),
+             (("procedure", "cosmetics"), (), "pkg-walk-procedure-cosmetics")]
+    with _client() as c:
+        for subs, kinds, want in cases:
+            r = _walk(c, subs, kinds)
+            curated = [x for x in r["results"] if x["kind"] == "curated"]
+            assert curated[0]["id"] == want, (subs, curated[0]["id"])
+            assert len(curated) <= 3
+
+
+def test_walk_surgery_hint_points_to_matching_tab_package():
+    # 수술은 일수·예산이 모자라면 그 부위의 조합 패키지로 안내하고, 안내대로 바꾸면 그 패키지가 1위
+    cases = [(("surgery",), ("eyelid",), "pkg-walk-eyelid"), (("surgery",), ("nose",), "pkg-walk-nose"),
+             (("surgery", "cosmetics"), ("eyelid",), "pkg-walk-eyelid-cosmetics"),
+             (("surgery", "cosmetics"), ("nose",), "pkg-walk-nose-cosmetics")]
+    with _client() as c:
+        for subs, kinds, want in cases:
+            r = _walk(c, subs, kinds, days=7)
+            hint = r["surgery_hint"]
+            assert hint["package_id"] == want
+            r = _walk(c, subs, kinds, days=hint["min_days"], budget=hint["min_budget_krw"])
+            assert r["results"][0]["id"] == want
+            items = r["results"][0]["items"]
+            op_day = next(i["day"] for i in items if _is_surgery(i))
+            # 요가·운동은 수술 전에만
+            assert all(i["day"] < op_day for i in items if i["program"]["sub"] in ("yoga", "fitness"))
 
 
 def test_surgery_hint_when_other_results_only():
