@@ -60,4 +60,5 @@ class PackageOut(BaseModel):
     summary: I18nText
     total_price_krw: int
     is_demo: bool
+    images: list[str] = []  # 이미지 주소 (/media/...), 첫 장이 대표
     items: list[PackageItemOut]

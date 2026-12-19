@@ -20,6 +20,16 @@ OPT_IN_SUBS = {"surgery"}
 # 회복 일수가 적혀 있지 않은 수술(4번 탭 신규 입점 등)에 쓰는 기본값
 DEFAULT_RECOVERY_DAYS = 7
 
+# 세부 항목 대표 이미지 (database/image). 규칙으로 묶는 맞춤 패키지·수술 일정에 쓴다.
+SUB_IMAGE = {
+    "procedure": "pkg-esthetic1.jpg", "surgery": "pkg-rest.jpg", "checkup": "pkg-medical.jpg",
+    "cosmetics": "pkg-beauty4.jpg", "esthetic": "pkg-esthetic2.jpg", "nail": "pkg-beauty1.jpg",
+    "hair": "pkg-beauty3.jpg", "makeup": "pkg-beauty2.jpg",
+    "craft": "pkg-healing.jpg", "cooking": "pkg-class.jpg",
+    "yoga": "pkg-wellness.jpg", "meditation": "pkg-wellness2.jpg", "bodytherapy": "pkg-recovery.jpg",
+    "fitness": "pkg-spa.jpg",
+}
+
 DEFAULT_SUB = {"medical": "procedure", "beauty": "esthetic", "healing": "craft", "wellness": "bodytherapy"}
 # 4번 탭 신규 입점 업체 프로그램은 이름으로 세부 항목을 짐작한다 (업종 안에서만)
 KEYWORDS: list[tuple[str, tuple[str, ...]]] = [

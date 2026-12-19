@@ -138,6 +138,51 @@ function toggleFav(id) {
   localStorage.setItem(FAV_KEY, JSON.stringify([...favs]));
 }
 
+// 패키지 이미지 (database/image → /media/...). 모두 Gemini로 만든 시연용 이미지라 작은 표시를 붙인다.
+function photo(src, lang, alt, cls = "card-img") {
+  if (!src) return null;
+  return el("div", { class: cls },
+    el("img", { src, alt: alt || "", loading: "lazy", decoding: "async" }),
+    el("span", { class: "img-tag", text: t(lang, "photo_tag") }));
+}
+
+// [시안 F] 카드 사진: 마우스를 올리면 패키지 사진이 천천히 넘어간다 (사진이 1장이면 살짝 확대만)
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function cardGallery(pkg, lang) {
+  const srcs = pkg.images;
+  const slides = srcs.map((src, i) => el("img", { src, alt: i === 0 ? pick(pkg.title, lang) : "", loading: "lazy", decoding: "async", class: i === 0 ? "on" : "" }));
+  const dots = srcs.length > 1 ? el("span", { class: "img-dots", "aria-hidden": "true" }, srcs.map((_, i) => el("i", { class: i === 0 ? "on" : "" }))) : null;
+  const box = el("div", { class: "card-img card-gallery" }, slides, el("span", { class: "img-tag", text: t(lang, "photo_tag") }), dots);
+  if (srcs.length < 2 || REDUCED_MOTION) return box;
+  let i = 0, timer = null;
+  const show = (n) => {
+    i = n % slides.length;
+    slides.forEach((im, k) => im.classList.toggle("on", k === i));
+    dots.querySelectorAll("i").forEach((d, k) => d.classList.toggle("on", k === i));
+  };
+  const start = () => { if (timer) return; timer = setInterval(() => show(i + 1), 2600); };  // 바로 바뀌지 않고 잠시 뒤부터 천천히
+  const stop = () => { clearInterval(timer); timer = null; show(0); };
+  // 휴대폰(마우스 없음): 화면에 60% 이상 보이는 카드만 천천히 혼자 넘어간다
+  if (window.matchMedia("(hover: none)").matches && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!box.isConnected) { io.disconnect(); clearInterval(timer); return; }
+      if (e.isIntersecting) { if (!timer) timer = setInterval(() => show(i + 1), 3600); }
+      else { clearInterval(timer); timer = null; }
+    }, { threshold: 0.6 });
+    io.observe(box);
+    return box;
+  }
+  // 카드 전체(사진·글)에 마우스를 올릴 때와 키보드로 카드에 들어올 때
+  requestAnimationFrame(() => {
+    const card = box.closest(".pkg-card") || box;
+    card.addEventListener("mouseenter", start);
+    card.addEventListener("mouseleave", stop);
+    card.addEventListener("focusin", start);
+    card.addEventListener("focusout", stop);
+  });
+  return box;
+}
+
 function packageCard(pkg, lang, { lockLang = false } = {}) {
   // lockLang: 홈처럼 카드가 자기 언어(중화권=간체, 동남아=영문)로 고정될 때
   const cardLang = lockLang ? pkg.default_lang : lang;
@@ -161,10 +206,12 @@ function packageCard(pkg, lang, { lockLang = false } = {}) {
   return el(
     "div",
     { class: `card pkg-card theme-${pkg.theme}`, lang: cardLang },
-    themeCover(pkg),
-    heart,
+    // 팀 이미지가 있으면 사진(마우스를 올리면 넘어감), 없으면 [시안 F] 일러스트
+    (pkg.images || []).length ? cardGallery(pkg, cardLang) : themeCover(pkg),
     el("div", { class: "card-top" },
-      el("span", { class: `badge theme-pill theme-${pkg.theme}`, text: `${t(cardLang, `theme_${pkg.theme}`)} · ${t(cardLang, "days", { n: pkg.days })}` }),
+      el("span", { class: `badge theme-badge theme-${pkg.theme}`, text: t(cardLang, `theme_${pkg.theme}`) }),
+      el("span", { class: "badge muted", text: t(cardLang, "days", { n: pkg.days }) }),
+      heart,
     ),
     el("h3", {}, el("a", { class: "card-link", href: `#package/${pkg.id}`, onclick: go, text: pick(pkg.title, cardLang) })),
     el("p", { class: "card-desc", text: pick(pkg.summary, cardLang) }),
@@ -265,11 +312,7 @@ async function renderHome(lang) {
   const rowCn = row("greater_china", "home_row_cn", "home_row_cn_desc", "zh-CN");
   const rowSea = row("southeast_asia", "home_row_sea", "home_row_sea_desc", "en");
   return [
-    hero(lang, "home_eyebrow", "home_hero_title", "home_hero_desc", "images/hero_home.jpg", [
-      el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "home_cta_ai")),
-      el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") }),
-    ]),
-    searchBar(lang),
+    homeBanner(lang),
     ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
     el("section", { class: "guide-strip" },
       el("a", { class: "card guide-card", href: "#entry" },
@@ -293,6 +336,96 @@ async function renderHome(lang) {
     ),
     el("p", { class: "notice", text: t(lang, "home_note") }),
   ];
+}
+
+// 홈 머리 판 사진: 팀이 올린 시연용 이미지(database/image)에서 제주 풍경이 보이는 장면 위주
+const HOME_SLIDES = ["images/hero_home.jpg", "/media/pkg-tea1.jpg", "/media/pkg-wellness.jpg", "/media/pkg-rest.jpg", "/media/pkg-spa.jpg", "/media/pkg-healing2.jpg"];
+
+// [시안 F-5] 홈 배너: 배너 전체(사진+글+버튼)가 옆으로 넘어가는 캐러셀.
+// 1장은 서비스 소개, 2~5장은 업종별. 업종 장의 버튼은 그 업종을 골라 둔 채 AI 추천으로 간다.
+// pos: 사진에서 보여 줄 중심(가로% 세로%)
+const BANNER = [  // 가로로 넓힌 배너 사진(images/banner, 2000×600). 원본 사진은 오른쪽에 그대로.
+  { key: "main", img: "/images/banner/main.jpg", pos: "100% 50%" },
+  { key: "medical", img: "/images/banner/medical.jpg", pos: "100% 50%" },
+  { key: "beauty", img: "/images/banner/beauty.jpg", pos: "100% 50%" },
+  { key: "healing", img: "/images/banner/healing.jpg", pos: "100% 50%" },
+  { key: "wellness", img: "/images/banner/wellness.jpg", pos: "100% 50%" },
+];
+function homeBanner(lang) {
+  const n = BANNER.length;
+  const aiWith = (theme) => (e) => {
+    e.preventDefault();
+    recState.interests = new Set([theme]); recState.subs = new Set(); recState.result = null;
+    location.hash = "#recommend";
+  };
+  const slides = BANNER.map((b, k) => {
+    const isMain = b.key === "main";
+    return el("div", { class: `hb-slide hb-${b.key}`, role: "group", "aria-roledescription": "slide",
+        "aria-label": `${k + 1} / ${n}` },
+      el("div", { class: "hb-photo", "aria-hidden": "true" },
+        el("div", { class: "hb-photo-img", style: `background-image:url('${b.img}');background-position:${b.pos};background-size:${b.size || 'cover'}` })),
+      el("div", { class: "hb-copy" },
+        el("p", { class: "eyebrow", text: isMain ? t(lang, "home_eyebrow") : t(lang, `theme_${b.key}`) }),
+        el(k === 0 ? "h1" : "h2", { class: "hb-title", text: t(lang, isMain ? "home_hero_title" : `bn_${b.key}_title`) }),
+        el("p", { class: "desc", text: t(lang, isMain ? "home_hero_desc" : `bn_${b.key}_desc`) }),
+        el("div", { class: "hero-actions" },
+          isMain
+            ? [el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "home_cta_ai")),
+               el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })]
+            : [el("a", { class: "hero-cta", href: "#recommend", onclick: aiWith(b.key) }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "bn_cta_theme")),
+               el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })],
+        ),
+      ),
+    );
+  });
+  const track = el("div", { class: "hb-track" }, slides);
+  const box = el("section", { class: "home-banner", role: "region", "aria-roledescription": "carousel", "aria-label": t(lang, "home_hero_title") },
+    track, el("span", { class: "photo-note", text: t(lang, "photo_note") }));
+  let i = 0, paused = REDUCED_MOTION, hold = false;
+  const dots = BANNER.map((b, k) => el("button", { type: "button", class: "hc-dot", "aria-label": `${k + 1} / ${n}`,
+    "aria-current": String(k === 0), onclick: () => go(k, true) }));
+  const go = (m, user = false) => {
+    i = (m + n) % n;
+    track.style.transform = `translateX(-${i * 100}%)`;
+    slides.forEach((sl, k) => { const on = k === i; sl.classList.toggle("on", on); sl.toggleAttribute("inert", !on); sl.setAttribute("aria-hidden", String(!on)); });
+    dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+    if (user) restart();
+  };
+  let timer = null;
+  const restart = () => { clearInterval(timer); timer = setInterval(() => {
+    if (!box.isConnected) { clearInterval(timer); return; }
+    if (!paused && !hold && !document.hidden) go(i + 1);
+  }, 7000); };
+  const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const prev = el("button", { type: "button", class: "hc-nav hc-prev", "aria-label": t(lang, "rail_prev"), onclick: () => go(i - 1, true) });
+  const next = el("button", { type: "button", class: "hc-nav hc-next", "aria-label": t(lang, "rail_next"), onclick: () => go(i + 1, true) });
+  prev.innerHTML = svg("M15 5l-7 7 7 7"); next.innerHTML = svg("M9 5l7 7-7 7");
+  const pause = el("button", { type: "button", class: "hc-pause" });
+  const paint = () => {
+    pause.setAttribute("aria-label", t(lang, paused ? "slide_play" : "slide_pause"));
+    pause.setAttribute("aria-pressed", String(paused));
+    pause.innerHTML = paused ? '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+  };
+  pause.addEventListener("click", () => { paused = !paused; paint(); });
+  paint();
+  box.addEventListener("mouseenter", () => { hold = true; });
+  box.addEventListener("mouseleave", () => { hold = false; });
+  box.addEventListener("focusin", () => { hold = true; });
+  box.addEventListener("focusout", () => { hold = false; });
+  let x0 = null;
+  box.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1), true);
+  });
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { go(i - 1, true); } else if (e.key === "ArrowRight") { go(i + 1, true); }
+  });
+  box.append(prev, next, el("div", { class: "hc-bar" }, pause, el("div", { class: "hc-dots" }, dots)));
+  go(0); restart();
+  return box;
 }
 
 // [시안 F] 홈 검색 막대: 추천 폼의 실제 항목(테마·일정·동행)을 미리 채우고 AI 추천 탭으로 보낸다.
@@ -330,17 +463,65 @@ function searchBar(lang) {
 }
 
 function hero(lang, eyebrowKey, titleKey, descKey, img, actions = null) {
-  return el("section", { class: "hero" },
-    el("div", { class: "intro" },
-      el("p", { class: "eyebrow", text: t(lang, eyebrowKey) }),
-      el("h1", { text: t(lang, titleKey) }),
-      el("p", { class: "desc", text: t(lang, descKey) }),
-      actions ? el("div", { class: "hero-actions" }, actions) : null,
-    ),
-    el("div", { class: "hero-photo", style: `background-image:url('${img}')`, role: "img", "aria-label": t(lang, "photo_note") },
-      el("span", { class: "photo-note", text: t(lang, "photo_note") }),
-    ),
+  // img: 주소 하나 또는 여러 장(홈: 사진 캐러셀 — 6초마다 옆으로 넘어감, 좌우 버튼·점·멈춤)
+  const imgs = Array.isArray(img) ? img : [img];
+  const intro = el("div", { class: "intro" },
+    el("p", { class: "eyebrow", text: t(lang, eyebrowKey) }),
+    el("h1", { text: t(lang, titleKey) }),
+    el("p", { class: "desc", text: t(lang, descKey) }),
+    actions ? el("div", { class: "hero-actions" }, actions) : null,
   );
+  const track = el("div", { class: "hc-track" },
+    imgs.map((src, k) => el("div", { class: "hc-slide", role: "group", "aria-roledescription": "slide",
+      "aria-label": `${k + 1} / ${imgs.length}`, style: `background-image:url('${src}')` })));
+  const box = el("div", { class: "hero-carousel", role: "region", "aria-roledescription": "carousel", "aria-label": t(lang, "photo_note") },
+    track, el("span", { class: "photo-note", text: t(lang, "photo_note") }));
+  if (imgs.length > 1) {
+    let i = 0, paused = REDUCED_MOTION, timer = null;
+    const dots = imgs.map((_, k) => el("button", { type: "button", class: "hc-dot", "aria-label": `${k + 1} / ${imgs.length}`,
+      "aria-current": k === 0 ? "true" : "false", onclick: () => { go(k); restart(); } }));
+    const go = (n) => {
+      i = (n + imgs.length) % imgs.length;
+      track.style.transform = `translateX(-${i * 100}%)`;
+      dots.forEach((d, k) => d.setAttribute("aria-current", String(k === i)));
+    };
+    const tick = () => {
+      if (!box.isConnected) { clearInterval(timer); return; }
+      if (!paused && !document.hidden) go(i + 1);
+    };
+    let restart = () => {};
+    const svg = (d) => `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const prev = el("button", { type: "button", class: "hc-nav hc-prev", "aria-label": t(lang, "rail_prev"), onclick: () => { go(i - 1); restart(); } });
+    const next = el("button", { type: "button", class: "hc-nav hc-next", "aria-label": t(lang, "rail_next"), onclick: () => { go(i + 1); restart(); } });
+    prev.innerHTML = svg("M15 5l-7 7 7 7"); next.innerHTML = svg("M9 5l7 7-7 7");
+    // 5초 넘게 움직이므로 멈춤 버튼 (WCAG 2.2.2). 동작 줄이기 설정이면 처음부터 멈춤.
+    const pause = el("button", { type: "button", class: "hc-pause" });
+    const paint = () => {
+      pause.setAttribute("aria-label", t(lang, paused ? "slide_play" : "slide_pause"));
+      pause.setAttribute("aria-pressed", String(paused));
+      pause.innerHTML = paused ? '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+    };
+    pause.addEventListener("click", () => { paused = !paused; paint(); });
+    paint();
+    // 마우스를 올려 두거나 키보드로 안에 들어오면 잠시 멈춤
+    let hold = false;
+    box.addEventListener("mouseenter", () => { hold = true; });
+    box.addEventListener("mouseleave", () => { hold = false; });
+    const baseTick = tick;
+    timer = setInterval(() => { if (!hold) baseTick(); }, 6000);
+    restart = () => { clearInterval(timer); timer = setInterval(() => { if (!hold) baseTick(); }, 6000); };
+    // 휴대폰: 옆으로 밀어서 넘기기
+    let x0 = null;
+    box.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener("touchend", (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 40) { go(i + (dx < 0 ? 1 : -1)); restart(); }
+    });
+    box.append(prev, next, el("div", { class: "hc-bar" }, pause, el("div", { class: "hc-dots" }, dots)));
+  }
+  return el("section", { class: `hero${imgs.length > 1 ? " hero-carousel-on" : ""}` }, intro, box);
 }
 
 // 2번 탭: 업체 목록(분류 필터) + 패키지 목록 (고른 언어)
@@ -398,7 +579,7 @@ async function renderPackageDetail(lang, id) {
 
   return [
     backLink(lang),
-    themeCover(pkg, "detail-cover"),
+    (pkg.images || []).length ? null : themeCover(pkg, "detail-cover"),
     el("div", { class: "card-top" },
       el("span", { class: `badge theme-badge theme-${pkg.theme}`, text: t(lang, `theme_${pkg.theme}`) }),
       el("span", { class: "badge muted", text: t(lang, `market_${pkg.market}`) }),
@@ -406,6 +587,10 @@ async function renderPackageDetail(lang, id) {
     ),
     el("h1", { text: pick(pkg.title, lang) }),
     el("p", { class: "desc", text: pick(pkg.summary, lang) }),
+    (pkg.images || []).length
+      ? el("div", { class: `pkg-gallery n${pkg.images.length}` },
+        pkg.images.map((src) => photo(src, lang, pick(pkg.title, lang), "gallery-img")))
+      : null,
     el("h2", { text: t(lang, "schedule") }),
     el("div", { class: "schedule" },
       scheduleSegments(pkg.items, pkg.days).map((seg) => seg.rest ? restDay(seg, lang) :
@@ -505,6 +690,25 @@ function backLink(lang) {
 
 // ---------- 그리기 ----------
 
+// [시안 F] 스크롤하면 묶음이 살짝 떠오른다. 다른 화면으로 옮겨 왔을 때만 (칩 하나 누를 때마다 다시 나오지 않게)
+let lastRevealRoute = null;
+const revealIO = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); revealIO.unobserve(e.target); } });
+}, { rootMargin: "0px 0px -8% 0px" }) : null;
+function revealOnScroll() {
+  const route = location.hash.split("/")[0] || "#home";
+  const fresh = route !== lastRevealRoute;
+  lastRevealRoute = route;
+  if (!fresh || !revealIO || REDUCED_MOTION) return;
+  // 첫 화면에 이미 보이는 것은 바로 보여 준다 (비어 보이는 순간이 없게). 아래쪽 묶음만 떠오름.
+  document.querySelectorAll("#view > *, #view .rail-track > .pkg-card, #view .grid > .card").forEach((node, k) => {
+    if (node.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.9) return;
+    node.classList.add("reveal");
+    node.style.setProperty("--d", `${Math.min(k % 6, 5) * 60}ms`);
+    revealIO.observe(node);
+  });
+}
+
 let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
@@ -551,6 +755,7 @@ async function render() {
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
   view.replaceChildren(...nodes.filter(Boolean));
   runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
+  revealOnScroll();
 }
 
 document.querySelectorAll(".lang-switch button").forEach((b) => {
