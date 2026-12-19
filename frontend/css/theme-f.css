@@ -1262,3 +1262,153 @@ body.trip-lock { overflow: hidden; }
   .view > h2, .view .pkg-row .section-head h2, .view .trip-sec, #rec-results > h2 { font-size: var(--fs-title-3) !important; }
   .trip-main h3, .rec-title, .trip-cert-body h3, .trip-panel-head h2, .trip-sent h2 { font-size: var(--fs-lead) !important; }
 }
+
+/* =========================================================
+   F-14 · 팀원 새 화면(main PR #13~#17)을 사이트 톤앤매너로
+   캐릭터 그림 · 캐릭터 맞춤 2번 탭 · 비짓제주 실제 장소 · 3일 추천 슬라이드 · 걸으며 보기 탭
+   ========================================================= */
+/* 캐릭터 그림: 바탕색이 그림과 이어지도록 상자 바탕을 그림 바탕에 맞추고 크기를 키움 */
+.char-art { background: color-mix(in srgb, var(--char) 14%, #fff) !important; border-radius: var(--radius-m) !important; overflow: hidden; }
+.char-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.char-card .char-art, .char-strip .char-art { box-shadow: none !important; }
+@media (min-width: 761px) { .char-card { grid-template-columns: 240px 1fr !important; } .char-card .char-art { width: 240px; height: 240px; } }
+
+/* 3일 추천: 큰 외곽선 숫자 "01"(AI 티) 없애고, 선택된 날짜 탭의 "1일차"가 보이게 */
+.ds-num { display: none !important; }
+.ds-tab[aria-selected="true"] .flow-day { color: rgba(255,255,255,.88) !important; }
+.ds-tab strong { font-size: var(--fs-body) !important; }
+.view .ds-head h2, .ds-slide-head h3 { letter-spacing: var(--track-tight); }
+.ds-view, .day-slider .ds-view { border-radius: var(--radius-m); }
+.ds-count { font-size: var(--fs-caption) !important; }
+
+/* 업체 카드 오른쪽 글자 화살표 → 선 아이콘 */
+.biz-card::after {
+  content: "" !important;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23237a4f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9.5 6 6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat !important; }
+a.biz-card:hover::after { background-color: var(--color-primary-soft) !important; }
+
+/* 비짓제주 실제 장소: 사이트 카드와 같은 테두리 · 글자 단계, 배지는 주황 대신 브랜드 보조색 옅은 바탕 */
+.vj-card { border: 1px solid var(--color-border) !important; box-shadow: none !important; border-radius: var(--radius-m) !important; }
+.vj-card:hover { box-shadow: var(--hover-ring) !important; border-color: rgba(35,122,79,.45) !important; }
+.vj-card h3 { font-size: var(--fs-lead) !important; }
+.vj-intro { font-size: var(--fs-small) !important; color: var(--color-text-secondary) !important; }
+.vj-meta, .vj-credit, .vj-hint { font-size: var(--fs-caption) !important; color: var(--color-text-secondary) !important; }
+.vj-card .card-top .badge.vj-badge { background: #fbece1 !important; color: #8f4413 !important; }  /* 대비 6.4:1 */
+.vj-chip { border-radius: var(--radius-m) !important; box-shadow: none !important; }
+.vj-chip-text small { font-size: var(--fs-caption) !important; }
+
+/* 걸으며 보기 탭: 사이트 선택 버튼과 같은 모양, 아이콘은 SVG */
+.walk-head h2 { font-size: var(--fs-title-3) !important; }
+.walk-tab { border: 1px solid var(--color-border) !important; border-radius: var(--radius-m) !important; background: var(--color-surface) !important; color: var(--color-text-primary) !important; font-size: var(--fs-body) !important; }
+.walk-tab:hover { border-color: rgba(35,122,79,.45) !important; box-shadow: var(--hover-ring); background: var(--color-surface) !important; }
+.walk-tab .walk-icon { display: inline-grid; place-items: center; color: var(--color-primary); }
+.walk-close { display: inline-flex !important; align-items: center; gap: 6px; background: rgba(12,28,20,.78) !important; }
+@media (max-width: 760px) { .char-card .char-art { width: 100%; max-width: 260px; aspect-ratio: 1; height: auto; margin: 0 auto; } }
+.mood-shared .btn-accent, .mood-shared a { white-space: nowrap; flex: none; }
+
+/* =========================================================
+   F-15 · impeccable 재점검 (설치한 impeccable 스킬 audit + craft-floor)
+   ========================================================= */
+/* 이모지 아이콘 → 캐릭터 그림 · SVG */
+.mood-emblems span, .mood-back-emblem { overflow: hidden; padding: 0 !important; }
+.mood-emblems span img, .mood-back-emblem img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.25); }
+.mood-grid.weather .wx { display: grid; place-items: center; color: var(--color-primary); line-height: 0; }
+.mood-opt.on .wx, .mood-opt[aria-pressed="true"] .wx, .mood-opt[aria-checked="true"] .wx { color: var(--color-primary-strong); }
+/* 무드 흐름 사이 글자 화살표 → 선 아이콘 */
+.mood-flow li:not(:last-child)::after {
+  content: "" !important; width: 18px; height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356605a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m13 6 6 6-6 6'/%3E%3C/svg%3E") center / 18px no-repeat; }
+@media (max-width: 760px) { .mood-flow li:not(:last-child)::after { transform: translateX(-50%) rotate(90deg) !important; } }
+/* 따뜻한 크림 바탕 위 보조 글자는 회색 대신 같은 색 기운 (6.6:1) */
+.vj-chip-text small { color: #6b5440 !important; }
+/* 모서리는 8 · 12 · 끝 둥글게 세 가지만 */
+.guide-ico { border-radius: var(--radius-s) !important; }
+.inp, .rec-form .inp, .guide-warn, .notice { border-radius: var(--radius-m) !important; }
+/* 테두리 + 넓은 그림자 겹침 정리 */
+.btn-accent { box-shadow: none !important; }
+/* PC 머리글 메뉴 글자 15px → 16px (본문 단계에 맞춤) */
+@media (min-width: 900px) { .tabbar a, .tabbar a span { font-size: var(--fs-body) !important; } }
+
+/* =========================================================
+   F-16 · 움직임 다듬기 (emil-design-eng 기준)
+   - 들어오고 나가는 것은 강한 ease-out, 색 바뀜은 ease
+   - 눌림 피드백 140ms, 작은 것 150~250ms, 대화 상자 240ms(닫힘은 더 빠르게 160ms)
+   - 마우스가 있는 기기에서만 hover 움직임, 움직임 줄이기 설정에서는 이동 없이 흐려지기만
+   ========================================================= */
+:root {
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --dur-press: 140ms; --dur-hover: 150ms; --dur-pop: 240ms; --dur-exit: 160ms;
+}
+
+/* 1. 버튼·칩: 색은 ease 150ms, 눌림(scale)은 ease-out 140ms */
+.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+.rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip {
+  transition: background-color var(--dur-hover) ease, color var(--dur-hover) ease, border-color var(--dur-hover) ease,
+              box-shadow var(--dur-hover) ease, transform var(--dur-press) var(--ease-out) !important;
+}
+.walk-tab:active, .trip-link:active, .trip-x:active, .lang-switch button:active, .mood-close:active, .trip-step:active, .trip-chip:active { transform: scale(.97); }
+
+/* 2. 카드 hover: 떠오름은 ease-out 200ms. 마우스가 없는 기기(휴대폰)에서는 떠오름·사진 확대 없음 */
+.card, .pkg-card, .guide-card, .biz-card, .vj-card, .mood-flow li {
+  transition: transform 200ms var(--ease-out), box-shadow var(--dur-hover) ease, border-color var(--dur-hover) ease !important;
+}
+.pkg-card .card-img img, .card-gallery img { transition: transform 400ms var(--ease-out), opacity 300ms ease; }
+@media (hover: none), (pointer: coarse) {
+  .card:hover, .pkg-card:hover, .guide-card:hover, .biz-card:hover, .vj-card:hover, a.card:hover, .mood-flow li:hover { transform: none !important; }
+  .pkg-card:hover .card-img img, .pkg-card:hover .card-gallery img.on { transform: none !important; }
+  .card:hover, .pkg-card:hover, .biz-card:hover, .vj-card:hover, .btn-accent:hover, .btn-ghost:hover, .row-chip:hover, .chips button:hover { box-shadow: none !important; }
+}
+
+/* 3. 화면 등장: 다른 화면으로 옮겨 왔을 때만 한 번, 6px만 떠오름 (이전: 매번 다시 그릴 때마다 420~500ms) */
+@keyframes f16-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.view > *, .view .grid > .card { animation: none !important; }
+.view.route-enter > * { animation: f16-rise 320ms var(--ease-out) both !important; }
+.view.route-enter > *:nth-child(2) { animation-delay: 40ms !important; }
+.view.route-enter > *:nth-child(3) { animation-delay: 70ms !important; }
+.view.route-enter > *:nth-child(n+4) { animation-delay: 90ms !important; }
+/* 스크롤 카드 등장: 8px, 360ms ease-out (이전 14px, 600ms) */
+.reveal { opacity: 0; transform: translateY(8px); }
+.reveal.in { opacity: 1; transform: none; transition: opacity 360ms var(--ease-out) var(--d, 0ms), transform 360ms var(--ease-out) var(--d, 0ms) !important; }
+
+/* 4. 배너 글자 바뀜: 600ms ease → 420ms ease-out, 제목·설명·버튼 순서로 살짝 엇갈리게 */
+.hb-title, .home-banner .desc, .home-banner .hero-actions { transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out) !important; }
+.home-banner .desc { transition-delay: 40ms !important; }
+.home-banner .hero-actions { transition-delay: 70ms !important; }
+
+/* 5. 찜 하트: 작고 빠르게 (1 → 1.18 → 1, 240ms) */
+@keyframes f16-heart { 0% { transform: scale(1); } 45% { transform: scale(1.18); } 100% { transform: scale(1); } }
+.fav-btn[aria-pressed="true"] svg { animation: f16-heart 240ms var(--ease-out) !important; }
+
+/* 6. 대화 상자·팝업: 바탕은 흐려지며 들어오고, 판은 .97에서 커지며 들어옴. 닫힘은 더 빠르게 */
+@keyframes f16-fade-in { from { opacity: 0; } }
+@keyframes f16-fade-out { to { opacity: 0; } }
+@keyframes f16-pop-in { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes f16-pop-out { to { opacity: 0; transform: translateY(4px) scale(.98); } }
+.mood-modal, .trip-modal { animation: f16-fade-in 200ms var(--ease-out) both !important; }
+.mood-panel, .trip-panel { animation: f16-pop-in var(--dur-pop) var(--ease-out) both !important; transform-origin: center; }
+.mood-modal.closing, .trip-modal.closing { animation: f16-fade-out var(--dur-exit) ease-out forwards !important; }
+.mood-modal.closing .mood-panel, .trip-modal.closing .trip-panel { animation: f16-pop-out var(--dur-exit) ease-out forwards !important; }
+/* 무드 질문 넘김: 새 질문만 짧게 흐려지며 들어옴 */
+.mood-panel .mood-q, .mood-panel .mood-grid { animation: f16-fade-in 200ms ease both; }
+/* 걸으며 보기 전체 화면: 들어올 때 280ms, 나갈 때 180ms */
+.walk-overlay { animation: f16-fade-in 280ms var(--ease-out) both; }
+.walk-overlay iframe { animation: f16-pop-in 280ms var(--ease-out) both; }
+.walk-overlay.closing { animation: f16-fade-out 180ms ease-out forwards; }
+
+/* 7. 움직임 줄이기: 이동·확대는 없애고, 흐려지며 나타나기와 색 바뀜만 남김 (이전: 모든 전환을 0으로) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-property: opacity, color, background-color, border-color, box-shadow !important; transition-duration: 150ms !important; transition-delay: 0ms !important; }
+  .view.route-enter > *, .mood-panel, .trip-panel, .walk-overlay iframe, .fav-btn[aria-pressed="true"] svg { animation: f16-fade-in 150ms ease both !important; }
+  .mood-modal.closing .mood-panel, .trip-modal.closing .trip-panel { animation: f16-fade-out 120ms ease forwards !important; }
+  .reveal { transform: none !important; }
+  .card:hover, .pkg-card:hover, .guide-card:hover, .biz-card:hover, .btn-accent:active, .row-chip:active { transform: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+      .rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip,
+      .card, .pkg-card, .guide-card, .biz-card, .vj-card, .mood-flow li) {
+    transition-property: background-color, color, border-color, box-shadow, opacity !important; }
+  :is(.btn-accent, .btn-p, .btn-ghost, .sb-go, .hero-cta, .hero-link, .card-more, .guide-btn, .row-chip, .chips button, .seg button,
+      .rail-btn, .hc-nav, .fav-btn, .lang-switch button, .trip-link, .trip-x, .walk-tab, .mood-opt, .mood-close, .tabbar a, .trip-step, .trip-chip):active { transform: none !important; }
+}

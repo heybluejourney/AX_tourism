@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 숲길에서 바다까지 (걸으며 보기)</title>
+<meta name="claude:search" content="실사 사진으로 만든 스크롤 인터랙션 웹페이지 프로토타입. 스크롤하면 제주 곶자왈 숲길 사진 속으로 걸어 들어가고, 멈추지 않고 계속 걸으며 화산송이 걷기·지질 체험·편백숲 요가를 하는 사람들 곁을 지나가는 동안 설명 카드를 보여준다. 편백숲 요가 구간은 실제 걷는 영상으로 다가가 멈춰 확대한 뒤 지나간다. 숲길 끝에서 바다가 열리고 현무암 해변의 서핑 장면으로 끝난다. 활동마다 '이 활동 하고싶어요'를 체크하면 하단 바와 요약에 모인다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ede6d8,#111613);--ink:light-dark(#1a231e,#ece7dc);--mist:light-dark(#e2dac8,#1b241f);--card:light-dark(#fbf8f2,#18211c);--muted:light-dark(#58635a,#b2b9ae);--acc:#d96b27;--line:light-dark(rgba(26,35,30,.12),rgba(236,231,220,.14));--glass:light-dark(rgba(251,248,242,.84),rgba(24,33,28,.82))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.68 "Pretendard",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spacing:-.02em;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#walk{height:1900vh;position:relative}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#1d2a20}
+.vscene{position:absolute;inset:0;width:100%;height:100%;opacity:0;transform-origin:50% 50%}
+.scene{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform,opacity;opacity:0;user-select:none;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;z-index:20;background:linear-gradient(180deg,rgba(10,16,12,.18),transparent 30%,transparent 70%,rgba(10,16,12,.28))}
+.vig{position:absolute;inset:0;pointer-events:none;z-index:21;background:radial-gradient(ellipse at var(--vx,50%) var(--vy,50%),transparent 30%,rgba(10,16,12,.5));opacity:0}
+.intro,.outro{position:absolute;left:50%;top:16%;translate:-50% 0;text-align:center;width:min(660px,90vw);z-index:30;padding:28px 34px;border-radius:28px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 24px 60px rgba(18,24,19,.18)}
+.intro h1,.outro h1{font-size:clamp(28px,5vw,46px)}
+.intro p,.outro p{color:var(--muted);margin:.75em 0 0;font-size:clamp(14px,1.5vw,16px)}
+.hint{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:18px;padding:8px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--acc);background:light-dark(rgba(217,107,39,.12),rgba(217,107,39,.2));animation:bob 1.8s ease-in-out infinite}
+.hint:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+@keyframes bob{50%{transform:translateY(6px)}}
+.caption{position:absolute;left:50%;bottom:110px;translate:-50% 0;z-index:30;padding:12px 22px;border-radius:999px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);font-family:"Noto Serif KR",serif;font-weight:700;font-size:clamp(16px,2vw,20px);opacity:0;white-space:nowrap}
+.steps{position:absolute;left:50%;top:18px;translate:-50% 0;display:flex;gap:4px 14px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 32px);padding:8px 16px;z-index:30;padding:12px;border-radius:22px;background:var(--glass);backdrop-filter:blur(12px);border:1px solid var(--line);box-shadow:0 12px 32px rgba(16,22,18,.15)}
+.steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-size:12.5px;font-weight:500;color:var(--ink);min-height:30px;padding:0 6px 0 2px}
+.steps i{width:11px;height:11px;border-radius:50%;border:1.8px solid var(--ink);background:var(--card);flex:none;transition:transform .3s,background .3s,border-color .3s,box-shadow .3s}
+.steps button.now{color:var(--acc);font-weight:600}
+.steps button.now i{background:var(--acc);border-color:var(--acc);transform:scale(1.32)}
+.steps button.pick i{box-shadow:0 0 0 4px rgba(217,107,39,.3)}
+.steps button:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:8px}
+@media(max-width:760px){.steps span{display:none}.steps{gap:14px;padding:8px 14px}.intro,.outro{padding:20px 22px;border-radius:22px;top:11%}.caption{bottom:96px;white-space:normal;text-align:center;width:max-content;max-width:86vw}}
+</style>
+
+<section id="walk" aria-label="제주 숲길에서 바다까지 걷기">
+  <div class="stage" id="stage">
+    <div id="scenes"></div>
+    <div class="shade"></div>
+    <div class="vig" id="vig"></div>
+
+    <div class="intro" id="intro">
+      <h1>곶자왈 숲길로 걸어 들어가요</h1>
+      <p>스크롤할수록 숲 안쪽으로 걸어갑니다. 쉼터에서 잠시 멈춰 마음에 드는 활동을 담아 보세요.</p>
+      <button class="hint" id="hint"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg> 걷기 시작</button>
+    </div>
+    <div class="caption" id="caption">숲길 끝에서 바다가 열려요</div>
+    <div class="outro" id="outro" style="opacity:0">
+      <h1>숲에서 바다까지 걸어왔어요</h1>
+      <p>아래에서 고른 활동을 확인하세요.</p>
+    </div>
+
+    <nav class="steps" id="steps" aria-label="활동 바로가기"></nav>
+
+    <style>
+    .card{position:absolute;right:clamp(16px,6vw,90px);top:50%;width:min(410px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 26px 60px rgba(15,24,18,.3),0 4px 14px rgba(15,24,18,.1);overflow:hidden;opacity:0;pointer-events:none;z-index:40}
+    .card.on{pointer-events:auto}
+    .card figure{margin:0;aspect-ratio:16/9;position:relative;overflow:hidden;background:#2a3a2d}
+    .card figure img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.6)}
+    .card figcaption{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:#fbf8f2;background:rgba(20,27,23,.62);backdrop-filter:blur(6px);padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
+    .card .body{padding:20px 24px 24px}
+    .card .no{font-size:12px;letter-spacing:.04em;color:var(--acc);font-weight:700}
+    .card h3{font-size:clamp(23px,2.8vw,29px);margin:.25em 0 .45em}
+    .card p{margin:0 0 14px;color:var(--muted);font-size:14.5px;line-height:1.65}
+    .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+    .meta b{font-weight:500;font-size:12.5px;background:var(--mist);border:1px solid var(--line);padding:4px 11px;border-radius:999px}
+    .want{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 18px;border:1.5px solid var(--ink);border-radius:16px;cursor:pointer;font-size:16px;font-weight:600;transition:background .22s,border-color .22s,color .22s;user-select:none}
+    .want input{appearance:none;width:23px;height:23px;border:2px solid currentColor;border-radius:7px;margin:0;display:grid;place-items:center;flex:none;cursor:pointer}
+    .want input:checked{background:#fbf8f2;border-color:#fbf8f2}
+    .want input:checked::after{content:"";width:6px;height:12px;border:solid var(--acc);border-width:0 3px 3px 0;rotate:45deg;translate:0 -2px}
+    .want:has(input:checked){background:var(--acc);border-color:var(--acc);color:#fff}
+    .want:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:3px}
+    @media(max-width:760px){.card{right:14px;left:14px;top:auto;bottom:84px;width:auto;border-radius:22px}.card figure{display:none}.card .body{padding:14px 16px 16px}.card p{font-size:14px;margin-bottom:8px}.want{min-height:48px;font-size:15px}}
+    </style>
+    <div id="cards"></div>
+  </div>
+</section>
+
+<style>
+#summary{background:linear-gradient(180deg,#1a2621,#141d19);color:#f2ede2;padding:88px 24px 150px}
+#summary .in{max-width:900px;margin:0 auto}
+#summary h2{font-size:clamp(30px,5vw,44px)}
+#summary .in>p{color:#c9cfc5;margin:.6em 0 32px;font-size:15.5px}
+#picked{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:14px;list-style:none;padding:0;margin:0 0 28px}
+#picked li{background:rgba(251,248,242,.06);border:1px solid rgba(251,248,242,.16);border-radius:18px;padding:15px 18px;display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:500}
+#picked button{all:unset;cursor:pointer;font-size:12.5px;color:#f5b489;min-height:32px;padding:2px 8px;border-radius:999px;background:rgba(217,107,39,.16)}
+#picked .empty{grid-column:1/-1;color:#b8c2b9;border-style:dashed;justify-content:center}
+.dev{font-size:13.5px;color:#b8c2b9}
+.dev code{background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.1);padding:3px 10px;border-radius:8px;overflow-wrap:anywhere;color:#f5d5be}
+.note{font-size:12.5px;color:#8e9a92;margin-top:26px}
+#bar{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:50;display:flex;align-items:center;gap:14px;background:var(--glass);backdrop-filter:blur(14px);color:var(--ink);border:1px solid var(--line);padding:8px 8px 8px 22px;border-radius:999px;box-shadow:0 16px 40px rgba(12,18,14,.3);white-space:nowrap}
+#bar b{color:var(--acc);font-size:18px;font-weight:700}
+#bar a{background:var(--acc);color:#fff;text-decoration:none;padding:0 20px;min-height:44px;display:flex;align-items:center;border-radius:999px;font-weight:600;font-size:14.5px}
+#bar a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#bar.bump{animation:bump .35s}@keyframes bump{50%{transform:scale(1.07)}}
+</style>
+<section id="summary">
+  <div class="in">
+    <h2>내가 고른 숲과 바다의 쉼</h2>
+    <p>체크한 활동이 여기 모여요. 패키지 페이지로 넘길 때 이 목록을 함께 전달하면 됩니다.</p>
+    <ul id="picked"></ul>
+    <div class="dev">패키지 페이지로 넘길 값: <code id="query">?activities=</code></div>
+    <p class="note">프로토타입입니다. 사진과 영상은 AI로 생성한 시안용이고 설명은 예시 문구예요. 공개 전에 실제 사진과 검수한 설명으로 바꿔 주세요.</p>
+  </div>
+</section>
+
+<div id="bar" role="status">선택한 활동 <b id="count">0</b>개 <a id="pkg" href="/#packages" target="_top">맞춤 패키지 보기 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></div>
+
+<script>
+{
+const $=i=>document.getElementById(i),clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=x=>x*x*(3-2*x),lerp=(a,b,t)=>a+(b-a)*t;
+
+/* 장면 목록 (사진 한 장 = 길의 한 구간)
+   len: 스크롤 길이 비율 / vp: 길 끝 소실점(사진 안 0~1) / z: 이 구간을 다 걸었을 때 확대 배율
+   fx,fy: 길 옆 활동 위치 (휴대폰에서는 이쪽을 화면 중심에 둠) / card: 설명 카드 */
+const S=[
+ {img:'img/01-gotjawal.jpg',len:1,vp:[.36,.52],z:1.5,
+  card:{id:'gotjawal',name:'곶자왈 걷기',time:'1~2시간',when:'오전',tag:'원시림 · 숲 호흡',
+   desc:'용암이 굳어 쪼개진 돌무더기 위에 나무와 덩굴, 이끼가 함께 자란 제주 고유의 숲이에요. 사계절 푸르고 습도가 일정해 천천히 숨 고르며 걷기 좋아요.'}},
+ {img:'img/02-songi.jpg',len:1.2,vp:[.5,.51],fx:.21,fy:.56,z:1.9,
+  card:{id:'songi',name:'화산송이 걷기',time:'30~40분',when:'오전',tag:'맨발 · 혈액순환',
+   desc:'숲길 옆으로 붉은 화산송이 알갱이를 깐 맨발길이 이어져요. 발바닥이 자극되고 땅과 맞닿는 감각에 집중하며 천천히 걸어요.'}},
+ {img:'img/03-geo.jpg',len:1.2,vp:[.5,.5],fx:.32,fy:.56,z:1.9,
+  card:{id:'geo',name:'지질 체험',time:'1시간 내외',when:'오전 · 오후',tag:'숲 해설 · 화산 지형',
+   desc:'숲 해설가와 함께 용암이 만든 구멍 숭숭 난 바위와 숨골 같은 지형을 살펴봐요. 제주 섬과 곶자왈이 어떻게 만들어졌는지 이야기로 들을 수 있어요.'}},
+ {img:'img/04-to-hinoki.jpg',len:.7,vp:[.5,.55],z:1.7},
+ // 영상 장면: 멀리서 다가감 → 요가 옆에서 멈춰 확대(고해상도 사진) → 카드 → 축소 → 옆을 지나감
+ {video:true,img:'video/yoga-stop.jpg',len:2.6,vp:[.5,.5],fx:.3,fy:.69,win:[.34,.54],
+  card:{id:'yoga',name:'편백숲 요가',time:'50~60분',when:'오전',tag:'호흡 · 스트레칭 · 초보 가능',
+   desc:'곧게 뻗은 편백나무 아래 매트를 펴고 호흡과 스트레칭 위주로 몸을 풀어요. 숲 향을 맡으며 움직이다 보면 몸과 마음이 함께 가라앉아요.'}},
+ {img:'img/06-forest-exit.jpg',len:.9,vp:[.4,.53],z:1.6,caption:true},
+ {img:'img/07-surf.jpg',len:1.3,vp:[.39,.5],fx:.39,fy:.5,z:1.6,last:true,
+  card:{id:'surf',name:'바다 서핑',time:'2시간 내외 (강습 포함)',when:'오후',tag:'서핑 강습 · 초보 가능',
+   desc:'숲을 빠져나오면 검은 현무암 바위가 놓인 모래 해변이 나와요. 강습을 받으며 밀려오는 파도 위에 일어서 보는 서핑으로 하루를 시원하게 마무리해요.'}}
+];
+// 장면 안 진행(u) 구간: 걷기 → 확대 → 머무름(카드) → 축소 → 다음 사진으로 넘어감
+const U={in:.2,focus:.34,hold:.72,out:.82};
+const ZW=1.1,ZOUT=1.9,IW=2400,IH=1350;
+const TOT=S.reduce((s,a)=>s+a.len,0);let acc=0;S.forEach(a=>{a.p0=acc/TOT;acc+=a.len;a.p1=acc/TOT});
+const A=S.filter(s=>s.card).map(s=>Object.assign(s.card,{s}));
+
+let sel=new Set();
+try{sel=new Set(JSON.parse(localStorage.getItem('jejuWish5')||'[]'))}catch(e){}
+
+$('scenes').innerHTML=S.map((s,i)=>s.video?`<canvas class="vscene" id="sc${i}" role="img" aria-label="편백숲 길을 걸어 요가하는 사람들 옆을 지나가는 영상"></canvas>`:`<img class="scene" id="sc${i}" src="${s.img}" alt="" ${i>1?'loading="lazy"':''} decoding="async">`).join('');
+S.forEach((s,i)=>s.el=$('sc'+i));
+
+$('cards').innerHTML=A.map((a,i)=>{const s=a.s,fx=s.fx??s.vp[0],fy=s.fy??s.vp[1];return `<article class="card" id="c-${a.id}" aria-label="${a.name}">
+ <figure><img src="${s.img}" alt="${a.name} 장면" style="object-position:${fx*100}% ${fy*100}%;transform-origin:${fx*100}% ${fy*100}%" loading="lazy"><figcaption>AI 생성 시안 이미지</figcaption></figure>
+ <div class="body"><div class="no">쉼터 ${i+1} / ${A.length}</div><h3>${a.name}</h3><p>${a.desc}</p>
+ <div class="meta"><b>⏱ ${a.time}</b><b>추천 ${a.when}</b><b>${a.tag}</b></div>
+ <label class="want"><input type="checkbox" id="w-${a.id}" data-id="${a.id}"> 이 활동 하고싶어요</label></div></article>`}).join('');
+A.forEach(a=>a.card=$('c-'+a.id));
+$('steps').innerHTML=A.map((a,i)=>`<button data-i="${i}" id="s-${a.id}"><i></i><span>${a.name}</span></button>`).join('');
+
+// 카드가 보이는 구간 (장면 안 u 기준)
+const win=s=>s.win||[.22,.74];
+const walk=$('walk'),stage=$('stage'),vig=$('vig');
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const pOf=(s,u)=>s.p0+(s.p1-s.p0)*u;
+function goP(p){const r=walk.getBoundingClientRect();scrollTo({top:scrollY+r.top+p*(walk.offsetHeight-innerHeight),behavior:RM.matches?'auto':'smooth'})}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=A[+b.dataset.i].s,[a,c]=win(s);goP(pOf(s,(a+c)/2))});
+$('hint').addEventListener('click',()=>{const s=A[0].s,[a,c]=win(s);goP(pOf(s,(a+c)/2))});
+
+// 걸음 속도: 카드가 떠 있는 동안(.24~.72)은 천천히, 그 앞뒤는 보통 속도로
+const KEY=[[0,0],[.24,.32],[.72,.46],[U.out,.72]];
+function walkOf(s,u){
+ if(u>U.out)return .72+.6*ease((u-U.out)/(1-U.out));
+ const k=s.card?KEY:[[0,0],[U.out,.72]];
+ for(let i=1;i<k.length;i++)if(u<=k[i][0]){const[a0,b0]=k[i-1],[a1,b1]=k[i];return lerp(b0,b1,(u-a0)/(a1-a0))}
+ return .72;
+}
+// 사진 한 장을 화면에 덮어 놓기. 휴대폰은 화면이 좁아서 길 옆 활동 쪽을 가운데로
+function place(s,sw,sh,mob){const k=Math.max(sw/IW,sh/IH),W=IW*k,H=IH*k,c=mob&&s.fx?[s.fx,s.fy]:s.vp;
+ return {W,H,ox:clamp(sw/2-c[0]*W,sw-W,0),oy:clamp(sh/2-c[1]*H,sh-H,0)}}
+// 사진 가장자리가 화면 안으로 들어와 빈 곳이 보이지 않게 위치를 묶어 둠
+let SW=0,SH=0,BOT=0; // BOT: 휴대폰에서 카드·하단 바에 가려지는 아래쪽 높이
+const tf=(g,A,X,Z)=>[clamp(X[0]-A[0]*g.W*Z,SW-g.W*Z,0),clamp(X[1]-A[1]*g.H*Z,SH-BOT-g.H*Z,0),Z];
+// 길 끝(소실점)을 향해 걸어 들어감 → 길 옆 사람들은 점점 커지며 바깥으로 지나감
+function camera(s,u,sw,sh,mob){
+ const g=place(s,sw,sh,mob),A=mob&&s.fx?[s.fx,s.fy]:s.vp,X=[g.ox+A[0]*g.W,g.oy+A[1]*g.H];
+ const w=walkOf(s,u);
+ // 휴대폰: 카드가 아래를 가리므로 사람들을 화면 위쪽(30%)으로 올리고 확대는 덜 하기
+ if(mob&&s.fx){const m=Math.min(1,w/.32),Z=1+(s.z-1)*.8*w;return {g,t:tf(g,A,[lerp(X[0],sw*.5,m),lerp(X[1],sh*.36,m)],Z),e:0}}
+ if(s.last){const Z=lerp(1,s.z,w/.72>1?1:w/.72);return {g,t:tf(g,A,X,Z),e:0}}
+ return {g,t:tf(g,A,X,1+(s.z-1)*w),e:0};
+}
+/* ---- 영상 장면 ----
+   다가가는 영상(뒤로 걷는 영상을 거꾸로) 120장 + 지나가는 영상 120장을 캔버스에 한 장씩 그림 */
+const VSRC=[...Array.from({length:120},(_,i)=>`video/a${String(i+1).padStart(3,'0')}.webp`),...Array.from({length:120},(_,i)=>`video/f${String(i+1).padStart(3,'0')}.webp`)];
+const VN=VSRC.length,FW=1120,FH=630,STOPI=119;
+// 장면 안 진행(u) → 영상 위치: 다가감(0~.3) → 멈춤(.3~.58) → 지나감(.58~.82)
+const VKEY=[[0,0],[.3,STOPI/(VN-1)],[.58,STOPI/(VN-1)],[U.out,1]];
+const VZIN=[.3,.37],VZOUT=[.51,.58];
+const vframes=new Array(VN);let vStarted=false;
+function loadVideo(){if(vStarted)return;vStarted=true;VSRC.forEach((src,i)=>{const im=new Image();im.decoding='async';im.onload=()=>tick();im.src=src;vframes[i]=im})}
+const VHI=new Image();VHI.src='video/yoga-stop.jpg';VHI.onload=()=>tick();
+function drawVideo(s,u,mob){
+ const cv=s.el,d=Math.min(2,devicePixelRatio||1),W=Math.round(stage.clientWidth*d),H=Math.round(stage.clientHeight*d);
+ if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ let f=1;for(let k=1;k<VKEY.length;k++)if(u<=VKEY[k][0]){const[a0,b0]=VKEY[k-1],[a1,b1]=VKEY[k];f=lerp(b0,b1,(u-a0)/(a1-a0));break}
+ const i=Math.round(f*(VN-1));
+ let k=i;while(k>0&&!(vframes[k]&&vframes[k].naturalWidth))k--;
+ const im=(i===STOPI||i===STOPI+1)&&VHI.naturalWidth?VHI:vframes[k];if(!im||!im.naturalWidth)return 0;
+ const e=ease(clamp((u-VZIN[0])/(VZIN[1]-VZIN[0])))*(1-ease(clamp((u-VZOUT[0])/(VZOUT[1]-VZOUT[0]))));
+ const ctx=cv.getContext('2d'),s0=Math.max(W/FW,H/FH),dw0=FW*s0,dh0=FH*s0;
+ const x0=clamp(W*.5-.5*dw0,W-dw0,0),y0=clamp(H*.5-.5*dh0,H-dh0,0);
+ // 멈춘 동안: 요가하는 사람들을 데스크톱은 카드 왼쪽, 휴대폰은 카드 위쪽으로 가져오며 확대
+ const Z=1+((mob?1.3:2.1)-1)*e,dw=dw0*Z,dh=dh0*Z,P=[x0+s.fx*dw0,y0+s.fy*dh0],T=mob?[W*.5,H*.33]:[W*.33,H*.5];
+ const X=[lerp(P[0],T[0],e),lerp(P[1],T[1],e)],bot=mob?H*.36*e:0;
+ const x=clamp(X[0]-s.fx*dw,W-dw,0),y=clamp(X[1]-s.fy*dh,H-bot-dh,0);
+ ctx.fillStyle='#2a3328';ctx.fillRect(0,0,W,H);ctx.drawImage(im,x,y,dw,dh);
+ return e;
+}
+function render(){
+ const r=walk.getBoundingClientRect(),p=clamp(-r.top/(walk.offsetHeight-innerHeight));
+ const sw=stage.clientWidth,sh=stage.clientHeight,mob=sw<=760;SW=sw;SH=sh;BOT=mob?120:0;
+ const i=Math.max(0,S.findIndex(s=>p<s.p1)===-1?S.length-1:S.findIndex(s=>p<s.p1)),s=S[i],u=clamp((p-s.p0)/(s.p1-s.p0));
+ const tr=!s.last&&u>U.out?ease((u-U.out)/(1-U.out)):0;
+ let e=0;
+ S.forEach((x,j)=>{
+  let o=0,c;
+  if(x.video){
+   // 영상 장면: 바로 앞 장면에 다가가면 미리 불러오기 시작
+   if(j<=i+1)loadVideo();
+   if(j===i){drawVideo(x,u,mob);o=1-tr;x.el.style.transform=tr?`scale(${1+.7*tr})`:''}
+   else if(j===i+1&&tr>0){drawVideo(x,0,mob);o=tr;x.el.style.transform=''}
+   x.el.style.opacity=o;x.el.style.visibility=o>0?'visible':'hidden';x.el.style.zIndex=j===i?2:1;return;
+  }
+  if(j===i){c=camera(x,u,sw,sh,mob);o=1-tr;e=c.e}
+  else if(j===i+1&&tr>0){c=camera(x,0,sw,sh,mob);o=tr}
+  x.el.style.opacity=o;x.el.style.visibility=o>0?'visible':'hidden';
+  if(c){const{g,t}=c;x.el.style.width=g.W+'px';x.el.style.height=g.H+'px';x.el.style.transform=`translate(${t[0]}px,${t[1]}px) scale(${t[2]})`;x.el.style.zIndex=j===i?2:1}
+ });
+ vig.style.opacity=e*.8;
+ $('intro').style.opacity=i===0?1-clamp(u/.12):0;
+ $('caption').style.opacity=s.caption?Math.min(clamp((u-.15)/.12),1-clamp((u-.6)/.12)):0;
+ $('outro').style.opacity=s.last?clamp((u-.86)/.08):0;
+ let now=-1;
+ A.forEach((a,k)=>{let o=0,d=0;if(a.s===s){const[w0,w1]=win(s),m=(w0+w1)/2,h=(w1-w0)/2;d=(u-m)/h;const ad=Math.abs(d);o=ad>=1?0:Math.min(1,(1-ad)/.3)}
+  a.card.style.opacity=o;a.card.style.transform=`translateY(calc(${mob?'0px':'-50%'} + ${-d*30}px))`;a.card.classList.toggle('on',o>.5);if(o>.5)now=k});
+ A.forEach((a,k)=>$('s-'+a.id).classList.toggle('now',k===now));
+}
+let q=0;const tick=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;render()})}};
+addEventListener('scroll',tick,{passive:true});addEventListener('resize',tick);
+
+function sync(bump){
+ A.forEach(a=>{$('w-'+a.id).checked=sel.has(a.id);$('s-'+a.id).classList.toggle('pick',sel.has(a.id))});
+ $('count').textContent=sel.size;
+ const ids=A.filter(a=>sel.has(a.id));
+ $('picked').innerHTML=ids.length?ids.map(a=>`<li><span>${a.name}</span><button data-id="${a.id}" aria-label="${a.name} 빼기">빼기</button></li>`).join(''):'<li class="empty">아직 고른 활동이 없어요. 위로 올라가 숲길을 걸어 보세요.</li>';
+ $('query').textContent='?activities='+ids.map(a=>a.id).join(',');
+ try{localStorage.setItem('jejuWish5',JSON.stringify([...sel]))}catch(e){}
+ // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 패키지 화면으로, 고른 활동을 함께 넘긴다
+ $('pkg').href='/?activities='+ids.map(a=>a.id).join(',')+'#packages';
+ if(bump){const b=$('bar');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')}
+}
+$('cards').addEventListener('change',e=>{const id=e.target.dataset.id;if(!id)return;e.target.checked?sel.add(id):sel.delete(id);sync(true)});
+$('picked').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sel.delete(b.dataset.id);sync(true)}});
+sync(false);render();
+// AI 추천 탭에서 ?theme=wellness 로 열면 편백숲 요가 쉼터부터 보여 준다
+if(new URLSearchParams(location.search).get('theme')==='wellness'){const s=A.find(a=>a.id==='yoga').s,[a,c]=win(s);const r=walk.getBoundingClientRect();scrollTo({top:scrollY+r.top+pOf(s,(a+c)/2)*(walk.offsetHeight-innerHeight),behavior:'auto'})}
+}
+</script>
+<style>
+/* ===== [F-14 · 팀원 C] 본 사이트 톤앤매너로 맞춤 (글꼴·색·모서리·흐림·그림자). 동작 코드는 손대지 않음 ===== */
+:root{color-scheme:light;--ink:#1c2420;--muted:#56605a;--card:#fff;--mist:#f1f4f2;--line:#e2e7e3;--glass:rgba(255,255,255,.94);--r-m:12px;--r-l:16px}
+body{font-family:"Noto Sans KR","Noto Sans SC",system-ui,-apple-system,sans-serif!important}
+h1,h2,h3,.caption,.label{font-family:inherit!important;font-weight:700!important;letter-spacing:-.02em}
+/* 장식용 흐림 효과 없애고 단색 판 */
+.intro,.outro,.box,.caption,.label,.steps,#bar,.card figcaption,.panel,.tag{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.intro,.outro,.box{border-radius:var(--r-l)!important;box-shadow:0 8px 24px rgba(12,28,20,.16)!important;border:0!important}
+.intro h1,.outro h1,.box h1{font-size:clamp(24px,3.4vw,32px)!important;line-height:1.25!important;text-wrap:balance}
+.intro p,.outro p,.box p{font-size:16px!important;text-wrap:pretty}
+.steps{border-radius:var(--r-m)!important;box-shadow:0 4px 14px rgba(12,28,20,.12)!important;border:0!important}
+.steps button,.steps b{font-size:13px!important}
+.caption,.label{border-radius:var(--r-m)!important;border:0!important;font-size:clamp(16px,2vw,18px)!important}
+/* 설명 카드: 테두리 대신 그림자 하나, 모서리 16 */
+.card,.panel{border-radius:var(--r-l)!important;border:0!important;box-shadow:0 12px 32px rgba(12,28,20,.22)!important}
+.card h3,.panel h3{font-size:clamp(20px,2.4vw,24px)!important;line-height:1.3!important}
+.card p,.panel p{font-size:14px!important;line-height:1.6!important}
+.no{font-size:13px!important;letter-spacing:0!important}
+.meta b,.tags b{font-size:13px!important;border:0!important;background:var(--mist)!important;border-radius:999px}
+.card figcaption{font-size:12px!important;border:0!important;background:rgba(12,28,20,.72)!important}
+.want{border-radius:var(--r-m)!important;border:1px solid var(--line)!important;font-size:16px!important}
+.want:hover{border-color:var(--acc)!important}
+.want:has(input:checked){border-color:var(--acc)!important}
+.hint{font-size:14px!important;border-radius:999px}
+/* 아래 바: 단색 흰 판 + 브랜드 버튼 */
+#bar{border:0!important;box-shadow:0 8px 24px rgba(12,28,20,.22)!important;font-size:14px}
+#bar a{font-size:14px!important;border-radius:var(--r-m)!important;gap:6px}
+#bar a:hover{background:var(--acc-strong)!important}
+#summary h2{font-size:clamp(24px,3.4vw,32px)!important}
+#summary .in>p{font-size:16px!important}
+#picked li{border-radius:var(--r-m)!important}
+#picked button{font-size:13px!important}
+.dev,.note{font-size:13px!important}
+:root{--acc:#237a4f;--acc-strong:#185a3a}
+.hint{background:#e6f2eb!important}
+.steps button.pick i{box-shadow:0 0 0 4px rgba(35,122,79,.25)!important}
+#summary{background:#16231c!important}
+#picked button{color:#bfe3cd!important;background:rgba(35,122,79,.3)!important}
+</style>
+</body>
+</html>

@@ -110,6 +110,7 @@ async function renderRecommend(lang) {
 
   return [
     hero(lang, "recommend_eyebrow", "recommend_title", "recommend_desc", "images/hero_recommend.jpg"),
+    walkTabs(lang),
     form,
     recState.loading ? recSkeleton(lang) : recResults(lang),
     el("p", { class: "notice", text: `${T("recommend_note")} ${T("rec_rule_note")}` }),
@@ -124,6 +125,54 @@ function recSkeleton(lang) {
     el("h2", { text: t(lang, "rec_results") }),
     el("p", { class: "loading-line", role: "status", text: t(lang, "rec_loading_stage") }),
     card(), card());
+}
+
+/*
+ * 걸으며 보기 탭: 누르면 스크롤 페이지를 화면 전체 창으로 연다.
+ *   walk/index.html   제주 숲길에서 바다까지 (자연 탭)
+ *   beauty/index.html 거울 앞 뷰티 가이드 (뷰티·의료 탭)
+ * 페이지는 iframe 안에서 그대로 돌아가서 앱 CSS·id와 섞이지 않는다.
+ * 요가·명상·테라피, 공예·수작업 탭은 전용 페이지가 생기면 여기에 한 줄씩 더한다.
+ * (숲길 페이지는 walk/index.html?theme=wellness 로 열면 편백숲 요가 쉼터부터 보여 준다)
+ */
+const WALK_TABS = [
+  { key: "nature", icon: "wellness", src: "walk/index.html" },  // [F-14] 이모지 → SVG 아이콘 이름
+  { key: "beauty", icon: "beauty", src: "beauty/index.html" },
+];
+
+function walkTabs(lang) {
+  const T = (k) => t(lang, k);
+  return el("section", { class: "card walk-tabs" },
+    el("div", { class: "walk-head" },
+      el("h2", { text: T("walk_title") }),
+      el("p", { class: "hint", text: T("walk_desc") })),
+    el("div", { class: "walk-tablist", role: "group", "aria-label": T("walk_title") },
+      WALK_TABS.map((w) => el("button", {
+        type: "button", class: "walk-tab", onclick: () => openWalk(w, lang),
+      }, el("span", { class: "walk-icon", "aria-hidden": "true" }, icon(w.icon, 22)), el("span", { text: T(`walk_${w.key}`) })))),
+  );
+}
+
+function openWalk(w, lang) {
+  document.querySelector(".walk-overlay")?.remove();
+  const close = () => {
+    // [F-16] 닫힐 때 짧게 사라진다
+    overlay.classList.add("closing");
+    setTimeout(() => overlay.remove(), REDUCED_MOTION ? 0 : 180);
+    document.documentElement.classList.remove("walk-open");
+    removeEventListener("keydown", onKey);
+    removeEventListener("hashchange", close);
+  };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  const overlay = el("div", { class: "walk-overlay", role: "dialog", "aria-modal": "true", "aria-label": t(lang, `walk_${w.key}`) },
+    el("iframe", { src: w.src, title: t(lang, `walk_${w.key}`) }),
+    el("button", { type: "button", class: "walk-close", onclick: close }, icon("x", 18), t(lang, "walk_close")),
+  );
+  document.body.append(overlay);
+  document.documentElement.classList.add("walk-open");
+  addEventListener("keydown", onKey);
+  addEventListener("hashchange", close);
+  overlay.querySelector(".walk-close").focus();
 }
 
 function recResults(lang) {

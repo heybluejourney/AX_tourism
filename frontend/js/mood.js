@@ -37,7 +37,7 @@ const MOOD_SCENES = [
   { id: "beauty", img: "/media/pkg-beauty2.jpg" }, { id: "pool", img: "/media/pkg-spa.jpg" },
 ];
 const MOOD_WEATHER = [
-  { id: "sunny", icon: "☀️" }, { id: "cloudy", icon: "☁️" }, { id: "rainy", icon: "🌧️" }, { id: "windy", icon: "🍃" },
+  { id: "sunny", icon: "sun" }, { id: "cloudy", icon: "cloud" }, { id: "rainy", icon: "rain" }, { id: "windy", icon: "wind" },  // [F-15] 이모지 → SVG 아이콘 이름
 ];
 
 // 캐릭터: 색·상징 그림·이미지(char-*.jpg, 없으면 상징 그림)와 3일 흐름.
@@ -89,6 +89,7 @@ const MOOD_TEXT = {
     pk_title: "{name}에게 맞춘 업체·패키지",
     pk_desc: "무드 체크 결과에 맞춰 3일 흐름대로 골랐어요. 하루 테마마다 업체를 둘러보세요.",
     pk_packages: "나에게 맞는 패키지",
+    ds_title: "{name}의 3일 추천", ds_hint: "일차를 누르거나 옆으로 넘겨 하루씩 보세요.", ds_count: "업체 {n}곳",
     pk_no_pkg: "딱 맞는 패키지는 아직 없어요. 아래 하루 테마별 업체를 둘러보세요.",
     pk_show_all: "전체 업체·패키지 보기",
     pk_back_char: "{name} 맞춤 보기",
@@ -138,6 +139,7 @@ const MOOD_TEXT = {
     pk_title: "为{name}挑选的商家与套餐",
     pk_desc: "根据心情测试结果，按3天的节奏为你挑选。看看每天主题下的商家吧。",
     pk_packages: "适合你的套餐",
+    ds_title: "{name}的3天推荐", ds_hint: "点击天数或左右滑动，逐日查看。", ds_count: "{n}家商家",
     pk_no_pkg: "暂时没有完全匹配的套餐，请看看下面按每日主题挑选的商家。",
     pk_show_all: "查看全部商家与套餐",
     pk_back_char: "查看{name}专属推荐",
@@ -187,6 +189,7 @@ const MOOD_TEXT = {
     pk_title: "Partners & packages picked for {name}",
     pk_desc: "Picked from your mood check, following a 3-day flow. Browse partners for each day's theme.",
     pk_packages: "Packages for you",
+    ds_title: "{name}'s 3-day picks", ds_hint: "Tap a day or swipe to browse one day at a time.", ds_count: "{n} partners",
     pk_no_pkg: "No exact package match yet. Browse partners by daily theme below.",
     pk_show_all: "See all partners & packages",
     pk_back_char: "Back to picks for {name}",
@@ -292,7 +295,9 @@ function openMoodPopup() {
   const onKey = (e) => { if (e.key === "Escape") close(true); };
   const onHash = () => close(false); // 팝업이 떠 있는 채로 주소가 바뀌면 (뒤로 가기 등) 조용히 닫는다
   const close = (skipped) => {
-    overlay.remove();
+    // [F-16] 닫힐 때도 짧게 사라진다 (열릴 때보다 빠르게)
+    overlay.classList.add("closing");
+    setTimeout(() => overlay.remove(), REDUCED_MOTION ? 0 : 160);
     document.body.classList.remove("modal-open");
     document.removeEventListener("keydown", onKey);
     window.removeEventListener("hashchange", onHash);
@@ -334,7 +339,7 @@ function moodBanner(lang) {
   if (moodBannerClosed() || !moodIntroSeen() || moodModal) return null;
   const box = el("section", { class: "mood-banner" },
     el("div", { class: "mood-emblems", "aria-hidden": "true" },
-      MOOD_CHAR_ORDER.map((k) => el("span", { style: `background:${MOOD_CHARS[k].color}`, text: MOOD_CHARS[k].emblem }))),
+      MOOD_CHAR_ORDER.map((k) => el("span", { style: `background:${MOOD_CHARS[k].color}` }, el("img", { src: MOOD_CHARS[k].img, alt: "", loading: "lazy" })))),  // [F-15] 이모지 대신 캐릭터 그림
     el("div", { class: "mood-banner-text" },
       el("strong", { text: mt(lang, "title") }),
       el("p", { text: mt(lang, "banner_desc") })),
@@ -380,7 +385,7 @@ function moodQuestion(lang, opts = {}) {
     title = M("q3");
     body = el("div", { class: "mood-grid weather" }, MOOD_WEATHER.map((w) =>
       moodOption(M(`weather_${w.id}`), s.weather === w.id, () => { s.weather = w.id; redraw(); },
-        { cls: "weather", sub: M(`weather_${w.id}_sub`), children: [el("span", { class: "wx", text: w.icon })] })));
+        { cls: "weather", sub: M(`weather_${w.id}_sub`), children: [el("span", { class: "wx" }, icon(w.icon, 34))] })));
   } else if (s.step === 4) {
     title = M("q4");
     const fill = el("span", { class: "battery-fill" });
@@ -517,9 +522,119 @@ function moodBackChip(lang) {
   if (!moodState.result || !moodState.showAll) return null;
   const id = moodState.result.char;
   return el("div", { class: "mood-back" },
-    el("span", { class: "mood-back-emblem", style: `background:${MOOD_CHARS[id].color}`, text: MOOD_CHARS[id].emblem }),
+    el("span", { class: "mood-back-emblem", style: `background:${MOOD_CHARS[id].color}` }, el("img", { src: MOOD_CHARS[id].img, alt: "" })),
     el("button", { type: "button", class: "btn-ghost", text: mt(lang, "pk_back_char", { name: mt(lang, `name_${id}`) }),
       onclick: () => { moodState.showAll = false; render(); } }));
+}
+
+// 3일 추천 슬라이드: 일차 탭·화살표·옆으로 밀기·←→ 키로 하루씩 넘긴다
+// days: [{ d, list: 업체[] }], nearby: 날마다 비짓제주 근처 장소 (vjDaysNearby 결과의 days)
+function moodDaySlider(lang, charId, days, nearby) {
+  const M = (k, v) => mt(lang, k, v);
+  const c = MOOD_CHARS[charId];
+  const n = days.length;
+  let cur = 0;
+  const slides = days.map(({ d, list }, i) => el("div", {
+    class: "ds-slide", id: `ds-${charId}-${i}`, role: "tabpanel", "aria-label": t(lang, "day_n", { n: i + 1 }) },
+    el("div", { class: "ds-slide-head" },
+      el("span", { class: "ds-num", "aria-hidden": "true", text: String(i + 1).padStart(2, "0") }),
+      el("div", {},
+        el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
+        el("h3", { text: moodDayName(d, lang) }),
+        el("p", { class: "desc", text: moodDayHint(d, lang) })),
+      el("span", { class: "badge muted ds-count", text: M("ds_count", { n: list.length }) })),
+    el("div", { class: "ds-cards" }, list.map((b, k) => {
+      const card = businessCard(b, lang);
+      card.style.setProperty("--k", Math.min(k, 8));
+      return card;
+    })),
+    vjDayStrip((nearby || [])[i], lang),
+  ));
+  const track = el("div", { class: "ds-track" }, slides);
+  const view = el("div", { class: "ds-view" }, track);
+  const tabs = days.map(({ d }, i) => el("button", {
+    type: "button", class: "ds-tab", role: "tab", "aria-controls": `ds-${charId}-${i}`, onclick: () => go(i) },
+    el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
+    el("strong", { text: moodDayName(d, lang) })));
+  const ink = el("span", { class: "ds-ink", "aria-hidden": "true" });
+  const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => go(cur - 1) }, icon("chevronLeft", 20)); // [F-14] 글자 화살표 → 아이콘
+  const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => go(cur + 1) }, icon("chevronRight", 20));
+  const counter = el("span", { class: "ds-counter", "aria-live": "polite" });
+  let root = null;
+
+  const fit = () => { view.style.height = `${slides[cur].offsetHeight}px`; };
+  const ro = "ResizeObserver" in window ? new ResizeObserver(fit) : null;
+  function go(i, instant) {
+    cur = Math.max(0, Math.min(n - 1, i));
+    track.style.transition = instant ? "none" : "";
+    track.style.transform = `translateX(${-cur * 100}%)`;
+    ink.style.transform = `translateX(${cur * 100}%)`;
+    slides.forEach((s, k) => {
+      const on = k === cur;
+      s.classList.toggle("on", on);
+      s.toggleAttribute("inert", !on); // 안 보이는 날은 키보드로 들어가지 않게
+      s.setAttribute("aria-hidden", String(!on));
+    });
+    tabs.forEach((b, k) => b.setAttribute("aria-selected", String(k === cur)));
+    prev.disabled = cur === 0;
+    next.disabled = cur === n - 1;
+    counter.textContent = `${cur + 1} / ${n}`;
+    if (ro) { ro.disconnect(); ro.observe(slides[cur]); }
+    requestAnimationFrame(fit);
+    // 아래로 내려 읽다가 다른 날로 넘기면, 그날 첫 줄부터 보이게 슬라이드 맨 위로 올린다
+    if (!instant && root && view.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: REDUCED_MOTION ? "auto" : "smooth" });
+    // 끝에 닿아 화살표가 꺼지면 포커스가 사라지므로 슬라이드에 남겨 ←→ 키가 계속 먹게 한다
+    if (document.activeElement && document.activeElement.disabled && root) root.focus({ preventScroll: true });
+  }
+
+  // 옆으로 밀기 (손가락·마우스). 조금만 움직이면 그냥 누르기로 본다
+  let x0 = null, y0 = 0, dx = 0, dragging = false;
+  view.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    x0 = e.clientX; y0 = e.clientY; dx = 0; dragging = false;
+  });
+  view.addEventListener("pointermove", (e) => {
+    if (x0 === null) return;
+    dx = e.clientX - x0;
+    if (!dragging && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(e.clientY - y0)) {
+      dragging = true; view.setPointerCapture(e.pointerId); view.classList.add("dragging");
+    }
+    if (dragging) {
+      const edge = (cur === 0 && dx > 0) || (cur === n - 1 && dx < 0) ? 0.3 : 1; // 끝에서는 덜 끌린다
+      track.style.transition = "none";
+      track.style.transform = `translateX(calc(${-cur * 100}% + ${dx * edge}px))`;
+    }
+  });
+  const end = () => {
+    if (x0 === null) return;
+    const moved = dragging;
+    x0 = null; dragging = false; view.classList.remove("dragging");
+    if (!moved) return;
+    go(Math.abs(dx) > Math.min(90, view.clientWidth * 0.18) ? cur - Math.sign(dx) : cur);
+  };
+  view.addEventListener("dragstart", (e) => e.preventDefault()); // 카드 링크·사진을 끌면 밀기가 취소되므로 막는다
+  view.addEventListener("pointerup", end);
+  view.addEventListener("pointercancel", end);
+  view.addEventListener("click", (e) => { if (Math.abs(dx) > 10) { e.preventDefault(); e.stopPropagation(); dx = 0; } }, true);
+
+  root = el("section", { class: "day-slider", style: `--char:${c.color}; --n:${n}`, tabindex: "-1",
+    onkeydown: (e) => {
+      if (e.target.closest("input, textarea")) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); }
+    } },
+    el("div", { class: "ds-head" },
+      el("div", {},
+        el("h2", { text: M("ds_title", { name: M(`name_${charId}`) }) }),
+        el("p", { class: "desc", text: M("ds_hint") })),
+      el("div", { class: "ds-ctl" }, counter, prev, next)),
+    el("div", { class: "ds-tabs", role: "tablist" }, tabs, ink),
+    view,
+  );
+  root.go = (i) => go(i);
+  window.addEventListener("resize", fit, { passive: true });
+  go(0, true);
+  return root;
 }
 
 async function renderCharPackages(lang, charId) {
@@ -541,6 +656,21 @@ async function renderCharPackages(lang, charId) {
     d, list: businesses.filter((b) => b.category !== "medical" && d.kinds.includes(b.subtype))
       .sort((a, b) => d.kinds.indexOf(a.subtype) - d.kinds.indexOf(b.subtype)),
   }));
+  // 비짓제주: 자유시간 명소 + 날마다 첫 업체 근처 장소 (데이터가 없으면 둘 다 비어 있다)
+  const bizById = Object.fromEntries(businesses.map((b) => [b.id, b]));
+  const [vjSpots, vjNear] = await Promise.all([
+    vjCharSection(charId, lang, name, c.color),
+    vjDaysNearby(days.map(({ list }) => ({ items: list.length ? [{ business_id: list[0].id }] : [] })), bizById),
+  ]);
+  const slider = moodDaySlider(lang, charId, days, vjNear.days);
+  const flowJump = moodFlow(charId, lang);
+  flowJump.classList.add("flow-jump");
+  [...flowJump.children].forEach((li, i) => {
+    li.tabIndex = 0; li.setAttribute("role", "button");
+    const jump = () => { slider.go(i); slider.scrollIntoView({ behavior: REDUCED_MOTION ? "auto" : "smooth", block: "start" }); };
+    li.addEventListener("click", jump);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jump(); } });
+  });
   const points = days.flatMap(({ list }, i) => list.map((b) => ({
     lat: b.lat, lng: b.lng, category: b.category, label: pick(b.name, lang),
     sub: `${t(lang, "day_n", { n: i + 1 })} · ${moodDayName(c.days[i], lang)}`, href: `#business/${b.id}`,
@@ -554,7 +684,7 @@ async function renderCharPackages(lang, charId) {
         el("h1", { text: M("pk_title", { name }) }),
         el("blockquote", { class: "char-mind" }, el("strong", { text: M(`mind_${charId}`) })),
         el("p", { class: "desc", text: M("pk_desc") }),
-        moodFlow(charId, lang),
+        flowJump,
         el("div", { class: "actions" },
           el("button", { type: "button", class: "btn-ghost", text: M("pk_show_all"),
             onclick: () => { moodState.showAll = true; render(); } }),
@@ -565,12 +695,8 @@ async function renderCharPackages(lang, charId) {
     fit.length
       ? el("div", { class: "grid grid-4" }, sortByTheme(fit).map((p) => packageCard(p, lang)))
       : el("p", { class: "desc", text: M("pk_no_pkg") }),
-    ...days.flatMap(({ d, list }, i) => [
-      el("h2", { class: "char-day-title", style: `--char:${c.color}` },
-        el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
-        ` ${moodDayName(d, lang)}`, el("small", { text: ` · ${moodDayHint(d, lang)}` })),
-      el("div", { class: "grid grid-3" }, list.map((b) => businessCard(b, lang))),
-    ]),
+    ...vjSpots, // 비짓제주 실제 장소: 자유시간 명소 (visitjeju.js)
+    slider, // 3일 추천 슬라이드
     el("h2", { text: t(lang, "packages_section_biz") }),
     makeMap(points, { height: 340, note: t(lang, "map_note") }),
     el("p", { class: "note", text: M("disclaimer") }),

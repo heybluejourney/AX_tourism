@@ -540,6 +540,10 @@ async function renderPackagesTab(lang) {
   // 무드 체크를 끝냈으면 그 캐릭터에 맞춘 업체·패키지 (js/mood.js). "전체 보기"를 누르면 아래 원래 목록
   const ch = moodChar();
   if (ch) return renderCharPackages(lang, ch);
+  // TODO: 걸으며 보기에서 넘어오면 주소에 고른 항목이 붙는다.
+  //       숲길(walk/index.html): ?activities=songi,yoga
+  //       뷰티 가이드(beauty/index.html): ?beauty=eyelid,nose&ingredient=songi,citrus
+  //       이 값으로 패키지를 골라 보여 주는 건 아직 안 했다. new URLSearchParams(location.search)
   // 업체 목록은 4번 탭 승인으로 바뀔 수 있어 매번 새로 받는다.
   delete cache["/api/businesses"];
   const [businesses, pkgs] = await Promise.all([api("/api/businesses"), api("/api/packages")]);
@@ -591,6 +595,10 @@ async function renderPackageDetail(lang, id) {
     return [backLink(lang), message(t(lang, "not_found"))];
   }
   const hasMedical = pkg.items.some((it) => it.business_category === "medical");
+  const segs = scheduleSegments(pkg.items, pkg.days);
+  // 비짓제주: 날마다 첫 업체 근처의 실제 장소 (데이터가 없으면 아무것도 안 나온다)
+  const bizById = Object.fromEntries((await api("/api/businesses").catch(() => [])).map((b) => [b.id, b]));
+  const vj = await vjDaysNearby(segs, bizById);
 
   return [
     backLink(lang),
@@ -608,7 +616,7 @@ async function renderPackageDetail(lang, id) {
       : null,
     el("h2", { text: t(lang, "schedule") }),
     el("div", { class: "schedule" },
-      scheduleSegments(pkg.items, pkg.days).map((seg) => seg.rest ? restDay(seg, lang) :
+      segs.map((seg, si) => seg.rest ? restDay(seg, lang) :
         el("div", { class: "day" },
           el("div", { class: "day-label", text: segLabel(seg, lang) }),
           el("ul", {}, seg.items.map((it) =>
@@ -623,9 +631,11 @@ async function renderPackageDetail(lang, id) {
               ),
             ),
           )),
+          vjDayStrip(vj.days[si], lang),
         ),
       ),
     ),
+    vj.any ? vjCredit(vj, lang) : null,
     el("div", { class: "total" },
       el("span", { text: t(lang, "total") }),
       el("strong", { text: won(pkg.total_price_krw, lang) }),
@@ -651,10 +661,14 @@ async function renderBusinessDetail(lang, id) {
   try {
     near = (await api(`/api/businesses/${encodeURIComponent(biz.id)}/nearby?minutes=10`)).slice(0, 8);
   } catch {}
+  const VJ_MIN = 15;
+  const vjNear = await vjNearbyData(biz.lat, biz.lng, { minutes: VJ_MIN, limit: 6 }); // 비짓제주 실제 장소
   const points = [
     { lat: biz.lat, lng: biz.lng, category: biz.category, label: pick(biz.name, lang), main: true },
     ...near.map((n) => ({ lat: n.business.lat, lng: n.business.lng, category: n.business.category,
       label: pick(n.business.name, lang), sub: t(lang, "walk_min", { n: n.walk_min }), href: `#business/${n.business.id}` })),
+    ...(vjNear.items || []).map((it) => ({ lat: it.lat, lng: it.lng, category: "vj",
+      label: vjPick(it.title, lang), sub: `${vjPick(it.category_label, lang)} · ${t(lang, "walk_min", { n: it.walk_min })}` })),
   ];
 
   return [
@@ -688,6 +702,7 @@ async function renderBusinessDetail(lang, id) {
           " ",
           el("a", { class: "item-biz", href: `#business/${n.business.id}`, text: pick(n.business.name, lang) })),
         el("span", { class: "item-meta", text: t(lang, "walk_min", { n: n.walk_min }) }))))),
+    ...vjNearbySection(vjNear, lang, VJ_MIN),
     el("h2", { text: t(lang, "included_in") }),
     pkgs.length
       ? el("div", { class: "grid grid-3" }, sortByTheme(pkgs).map((p) => packageCard(p, lang)))
@@ -719,7 +734,7 @@ function revealOnScroll() {
   document.querySelectorAll("#view > *, #view .rail-track > .pkg-card, #view .grid > .card").forEach((node, k) => {
     if (node.getBoundingClientRect().top + window.scrollY < window.innerHeight * 0.9) return;
     node.classList.add("reveal");
-    node.style.setProperty("--d", `${Math.min(k % 6, 5) * 60}ms`);
+    node.style.setProperty("--d", `${[0, 50, 90, 120, 140, 155][k % 6]}ms`); // [F-16] 점점 좁아지는 간격 (같은 간격보다 자연스러움)
     revealIO.observe(node);
   });
 }
@@ -768,6 +783,8 @@ async function render() {
     nodes = [message(t(lang, "load_error"))];
   }
   if (seq !== renderSeq) return; // 그 사이 다른 화면으로 이동함
+  // [F-16] 화면 등장 애니메이션은 다른 화면으로 옮겨 왔을 때만 (칩·필터를 누를 때마다 다시 나오지 않게)
+  view.classList.toggle("route-enter", (location.hash.split("/")[0] || "#home") !== lastRevealRoute);
   view.replaceChildren(...nodes.filter(Boolean));
   runMapInits(); // 지도는 화면에 붙은 뒤에 그린다
   tripHeader(visitorLang, route); // [시안 F-12] 머리글 "내 여행" 링크
