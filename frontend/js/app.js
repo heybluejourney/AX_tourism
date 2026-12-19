@@ -364,7 +364,7 @@ function homeBanner(lang) {
   const aiWith = (theme) => (e) => {
     e.preventDefault();
     recState.interests = new Set([theme]); recState.subs = new Set(); recState.result = null;
-    location.hash = "#recommend";
+    location.hash = "#recommend/form"; // 업종을 이미 골랐으니 걸으며 보기 없이 맞춤 선택으로
   };
   const slides = BANNER.map((b, k) => {
     const isMain = b.key === "main";
@@ -461,7 +461,7 @@ function searchBar(lang) {
       recState.days = Number(f.querySelector("#sb-days").value);
       recState.companion = f.querySelector("#sb-with").value;
       recState.result = null;
-      location.hash = "#recommend";
+      location.hash = "#recommend/form"; // 조건을 이미 골랐으니 맞춤 선택으로
     } },
     sel("sb-theme", t(lang, "sb_theme"), [["any", t(lang, "sb_any")], ...REC_THEMES.map((k) => [k, t(lang, `theme_${k}`)])], curTheme),
     sel("sb-days", t(lang, "sb_days"), [1, 2, 3, 7, 14].map((v) => [v, t(lang, "days", { n: v })]), recState.days),
@@ -750,6 +750,7 @@ async function render() {
 
   document.documentElement.lang = lang;
   document.body.dataset.audience = route.audience;
+  document.body.dataset.view = id ? `${name}/${id}` : name; // 화면별 CSS (예: AI 추천 첫 화면은 여백 없이 화면 전체)
   document.title = t(lang, headKey("brand"));
 
   document.querySelectorAll("[data-i18n]").forEach((node) => {
