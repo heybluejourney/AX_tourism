@@ -555,8 +555,10 @@ function moodDaySlider(lang, charId, days, nearby) {
     el("span", { class: "flow-day", text: t(lang, "day_n", { n: i + 1 }) }),
     el("strong", { text: moodDayName(d, lang) })));
   const ink = el("span", { class: "ds-ink", "aria-hidden": "true" });
-  const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), text: "←", onclick: () => go(cur - 1) });
-  const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), text: "→", onclick: () => go(cur + 1) });
+  // 화살표: 디자인 시안의 아이콘(icons.js)이 있으면 아이콘, 없으면 글자
+  const arrow = (name, ch) => (typeof icon === "function" ? icon(name, 20) : ch);
+  const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => go(cur - 1) }, arrow("chevronLeft", "←"));
+  const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => go(cur + 1) }, arrow("chevronRight", "→"));
   const counter = el("span", { class: "ds-counter", "aria-live": "polite" });
   let root = null;
 
