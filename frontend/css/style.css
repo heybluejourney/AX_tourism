@@ -348,3 +348,49 @@ label.card.consent { flex-direction: row; }
   padding: 14px; font-family: inherit; font-size: 13.5px; line-height: 1.7; margin: 0; max-height: 360px; overflow: auto;
 }
 .btn-p.link { margin-top: 8px; }
+
+/* ---------- 지도 (OpenStreetMap) ---------- */
+.map-box { margin: 0 0 16px; }
+.map { width: 100%; border-radius: 18px; border: 1px solid var(--line); overflow: hidden; background: #e8ece6; z-index: 0; }
+.map-note { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.num-pin {
+  display: grid !important; place-items: center; border-radius: 50%; color: #fff; font-weight: 800; font-size: 13px;
+  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25);
+}
+.map-pop a { color: var(--green); font-weight: 700; text-decoration: none; }
+.leaflet-container { font-family: inherit; }
+.nearby { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; align-items: start; }
+.nearby .map-box { margin: 0; }
+@media (max-width: 760px) { .nearby { grid-template-columns: 1fr; } }
+
+/* ---------- 3번 탭 추천 ---------- */
+.rec-form { gap: 18px; }
+.rec-field { display: flex; flex-direction: column; gap: 8px; }
+.rec-field .chips { margin: 0; }
+.rec-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 640px) { .rec-row { grid-template-columns: 1fr; } }
+.rec-card { margin-bottom: 16px; border-top-width: 4px; gap: 12px; }
+.rec-card.theme-medical { border-top-color: var(--medical); }
+.rec-card.theme-beauty { border-top-color: var(--beauty); }
+.rec-card.theme-healing { border-top-color: var(--healing); }
+.rec-card.theme-wellness { border-top-color: var(--wellness); }
+.rec-title { font-size: 19px !important; }
+.rec-reason { background: #f3f7f3; border-radius: 12px; padding: 10px 14px; }
+.rec-reason p { margin: 2px 0 0; color: var(--ink); }
+.rec-body { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+@media (max-width: 900px) { .rec-body { grid-template-columns: 1fr; } }
+.rec-body .map-box { margin: 0; }
+.rec-day { margin-bottom: 10px; }
+.rec-day ol { list-style: none; margin: 0; padding: 0; }
+.rec-day li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.rec-day li:first-child { border-top: 0; }
+.rec-item { flex: 1; min-width: 0; }
+.rec-item .badge { margin-left: 6px; }
+.rec-price { white-space: nowrap; color: var(--deep); }
+.num-dot { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 800; }
+.num-dot.theme-medical { background: var(--medical); }
+.num-dot.theme-beauty { background: var(--beauty); }
+.num-dot.theme-healing { background: var(--healing); }
+.num-dot.theme-wellness { background: var(--wellness); }
+.rec-card .total { margin-top: 4px; }
+.rec-empty { gap: 10px; }

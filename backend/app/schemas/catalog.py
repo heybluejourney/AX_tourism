@@ -21,11 +21,19 @@ class BusinessOut(BaseModel):
     subtype: str
     tier: str | None
     area: str
+    lat: float
+    lng: float
     name: I18nText
     description: I18nText
     is_demo: bool
     is_new: bool = False
     programs: list[ProgramOut]
+
+
+class NearbyOut(BaseModel):
+    business: BusinessOut
+    distance_m: int
+    walk_min: int
 
 
 class PackageItemOut(BaseModel):
@@ -34,6 +42,8 @@ class PackageItemOut(BaseModel):
     business_id: str
     business_category: str
     business_name: I18nText
+    lat: float
+    lng: float
 
 
 class PackageOut(BaseModel):
