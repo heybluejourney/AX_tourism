@@ -162,11 +162,23 @@ h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.18;letter-spaci
     <p>체크한 시술과 원료 화장품이 여기 모여요. 패키지 페이지로 넘길 때 이 목록을 함께 전달하면 됩니다.</p>
     <div id="pickedAll"></div>
     <div class="dev">패키지 페이지로 넘길 값: <code id="query">?beauty=&amp;ingredient=</code></div>
+    <nav class="nextnav" aria-label="다음으로"><a class="nn-home" href="/#recommend" target="_top">← 처음으로</a><a class="nn-other" id="nnOther" href="../walk/index.html"></a><a class="nn-go" id="nnGo" href="/#recommend/form" target="_top">맞춤 선택으로 →</a></nav>
     <p class="note">시안입니다. 시술 정보와 병원·매장은 예시이며, 실제 내용은 의료기관·판매처 검수와 의료광고 심의 대상 여부 확인이 필요해요. 비포·애프터 사진은 해당 병원에서 진료한 환자 본인 사진만, 촬영 시기와 부작용을 함께 표기해 써야 하므로 자리만 비워 두었어요. 사진은 모두 AI로 생성한 시안용 이미지예요.</p>
   </div>
 </section>
 
-<div id="bar" role="status">선택 <b id="count">0</b>개 <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 →</a></div>
+<style>
+/* 요약 아래 다음 길: 처음으로 · 다른 쪽 걸어 보기 · 맞춤 선택으로 (고른 것은 브라우저에 남아 두 쪽이 합쳐진다) */
+.nextnav{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 6px}
+.nextnav a{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1.5px solid rgba(255,255,255,.28);color:#f2ede2}
+.nextnav a:hover{background:rgba(255,255,255,.08)}
+.nextnav a:focus-visible,#bar a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nextnav .nn-other{border-color:var(--acc);color:#fff;background:rgba(255,255,255,.06)}
+.nextnav .nn-go{background:var(--acc);border-color:var(--acc);color:#fff;margin-left:auto}
+#bar a.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:0 16px}
+@media(max-width:760px){.nextnav{flex-direction:column;align-items:stretch}.nextnav a{justify-content:center}.nextnav .nn-go{margin-left:0;order:-2}.nextnav .nn-other{order:-1}#bar a.ghost{display:none}}
+</style>
+<div id="bar" role="status">선택 <b id="count">0</b>개 <a id="otherBar" class="ghost" href="../walk/index.html"></a> <a id="pkg" href="/#recommend/form" target="_top">맞춤 선택으로 →</a></div>
 
 <script>
 {
@@ -398,6 +410,8 @@ function render(){const now={id:null};renderA(now);renderB(now);ITEMS.forEach(it
 let q=0;const tick=()=>{if(!q){q=1;requestAnimationFrame(()=>{q=0;render()})}};
 addEventListener('scroll',tick,{passive:true});addEventListener('resize',()=>{fitArt();tick()});fitArt();
 
+// 다른 쪽 걸으며 보기 (두 페이지가 같은 주소에서 열려 브라우저 저장소를 함께 쓴다)
+const OTHER={key:'jejuWish5',ids:['gotjawal','songi','geo','yoga','surf'],go:'숲길도 걸어 보기',again:'숲길 다시 걷기 ({n}개 고름)',bar:'숲길도 걷기',barN:'숲길 {n}개',ctaN:'숲길에서 고른 {n}개와 합쳐 맞춤 선택으로 →',ctaBarN:'{n}개와 합쳐 맞춤 선택 →'};
 function sync(bump){
  ITEMS.forEach(it=>{$('w-'+it.id).checked=sel.has(it.id);$('s-'+it.id).classList.toggle('pick',sel.has(it.id))});
  $('count').textContent=sel.size;
@@ -407,6 +421,13 @@ function sync(bump){
  $('query').textContent=qs;
  // 앱 안(AI 추천 탭)에서 열렸을 때: 하단 버튼은 앱의 맞춤 선택(AI 추천 조건) 화면으로, 고른 시술·원료를 함께 넘긴다
  $('pkg').href='/'+qs+'#recommend/form';
+ // 다른 쪽(OTHER)에서 고른 개수: 버튼에 붙여 두 쪽이 합쳐진다는 걸 보여 준다
+ let on=0;try{on=JSON.parse(localStorage.getItem(OTHER.key)||'[]').filter(x=>OTHER.ids.includes(x)).length}catch(e){}
+ $('nnOther').textContent=on?OTHER.again.replace('{n}',on):OTHER.go;
+ $('otherBar').textContent=on?OTHER.barN.replace('{n}',on):OTHER.bar;
+ $('pkg').textContent=on?OTHER.ctaBarN.replace('{n}',on):'맞춤 선택으로 →';
+ $('nnGo').textContent=on?OTHER.ctaN.replace('{n}',on):'맞춤 선택으로 →';
+ $('nnGo').href=$('pkg').href;
  try{localStorage.setItem('jejuBeauty2',JSON.stringify([...sel]))}catch(e){}
  if(bump){const el=$('bar');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
 }

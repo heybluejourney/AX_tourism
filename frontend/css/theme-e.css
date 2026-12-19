@@ -362,6 +362,8 @@ a.pkg-card:hover::after { background: var(--forest); color: #fff; }
 /* ---------- AI 추천 폼 ---------- */
 .rec-form .label { font-size: 15px; font-weight: 700; color: var(--ink); }
 .rec-form .rec-field + .rec-field, .rec-form .rec-row { margin-top: var(--s3); }
+/* 예산·일수처럼 옆으로 나란한 칸은 위 간격 없이 같은 높이에서 시작 (좁은 화면에서는 grid gap 으로 띄운다) */
+.rec-form .rec-row > .rec-field, .rec-form > .rec-row:first-child { margin-top: 0; }
 .rec-form .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
 .rec-form .actions .btn-accent { padding: 14px 32px; font-size: 16px; }
 .rec-form .actions .hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
