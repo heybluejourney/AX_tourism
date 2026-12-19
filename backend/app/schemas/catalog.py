@@ -1,0 +1,48 @@
+"""API 응답 형태. 문구는 {ko, zh, en} 묶음으로 내보낸다."""
+from pydantic import BaseModel
+
+
+class I18nText(BaseModel):
+    ko: str
+    zh: str
+    en: str
+
+
+class ProgramOut(BaseModel):
+    id: str
+    name: I18nText
+    price_krw: int
+    duration_min: int
+
+
+class BusinessOut(BaseModel):
+    id: str
+    category: str
+    subtype: str
+    tier: str | None
+    area: str
+    name: I18nText
+    description: I18nText
+    is_demo: bool
+    programs: list[ProgramOut]
+
+
+class PackageItemOut(BaseModel):
+    day: int
+    program: ProgramOut
+    business_id: str
+    business_name: I18nText
+
+
+class PackageOut(BaseModel):
+    id: str
+    theme: str
+    market: str
+    # 홈에서 처음 보여 줄 언어: 중화권판은 간체, 동남아권판은 영문
+    default_lang: str
+    days: int
+    title: I18nText
+    summary: I18nText
+    total_price_krw: int
+    is_demo: bool
+    items: list[PackageItemOut]
