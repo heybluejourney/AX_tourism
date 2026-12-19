@@ -118,24 +118,20 @@ def test_nearby_sorted_and_within_walk_limit():
     assert all(n["business"]["id"] != "med-derm-1" for n in near)
 
 
-IMAGE_PENDING = {"pkg-dol-cn"}  # Gemini 이미지가 오면 빼고 packages.json 에 images 를 넣는다
-
-
 def test_every_package_has_served_images():
     from app.core.database import IMAGE_DIR
     with _client() as c:
         pkgs = c.get("/api/packages").json()
         used = []
         for p in pkgs:
-            if p["id"] in IMAGE_PENDING:
-                continue
             assert 1 <= len(p["images"]) <= 2, p["id"]
             for url in p["images"]:
                 assert url.startswith("/media/") and (IMAGE_DIR / url.removeprefix("/media/")).is_file()
                 used.append(url)
         r = c.get(pkgs[0]["images"][0])
         assert r.status_code == 200 and r.headers["content-type"] == "image/jpeg"
-    assert len(used) == len(set(used)) == 31  # 31장 모두 한 번씩
+    # 패키지 이미지 31장이 모두 어딘가에 쓰인다 (같은 이미지를 여러 패키지가 함께 쓸 수 있음)
+    assert {u.removeprefix("/media/") for u in used} == {f.name for f in IMAGE_DIR.glob("pkg-*.jpg")}
 
 
 def test_dol_package_fits_calm_body_care():
