@@ -635,3 +635,24 @@ body.modal-open { overflow: hidden; }
   .char-strip { flex-direction: column; align-items: stretch; }
   .char-strip .char-art { width: 100%; max-width: 220px; margin: 0 auto; }
 }
+
+/* 비짓제주 실제 장소 (visitjeju.js): 가상 업체 카드와 구분되게 주황 표시 */
+.vj-hint { margin: -6px 0 12px; }
+.vj-card { padding: 0 0 14px; overflow: hidden; gap: 6px; }
+.vj-card > :not(.vj-img) { margin-left: 14px; margin-right: 14px; }
+.vj-img { aspect-ratio: 4 / 3; background: #f1efe9; overflow: hidden; }
+.vj-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vj-card .card-top { margin-top: 12px; }
+.vj-card .card-top .badge.vj-badge { background: #fbeee2; color: #a65517; font-weight: 700; }
+.vj-intro { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vj-meta { font-size: 13px; color: var(--muted); }
+.vj-credit { margin-top: 10px; }
+.vj-day { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #e3e6e0; }
+.vj-day-title { font-size: 12px; font-weight: 700; color: #a65517; margin-bottom: 6px; }
+.vj-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.vj-chip { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; border-radius: 12px; background: #fbf6f0; max-width: 100%; }
+.vj-chip-img { width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex: none; }
+.vj-chip-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vj-chip-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+.vj-chip-text strong { font-size: 13px; color: var(--deep); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vj-chip-text small { font-size: 12px; color: var(--muted); }

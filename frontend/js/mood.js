@@ -571,6 +571,7 @@ async function renderCharPackages(lang, charId) {
         ` ${moodDayName(d, lang)}`, el("small", { text: ` · ${moodDayHint(d, lang)}` })),
       el("div", { class: "grid grid-3" }, list.map((b) => businessCard(b, lang))),
     ]),
+    ...(await vjCharSection(charId, lang, name, c.color)), // 비짓제주 실제 장소 (visitjeju.js)
     el("h2", { text: t(lang, "packages_section_biz") }),
     makeMap(points, { height: 340, note: t(lang, "map_note") }),
     el("p", { class: "note", text: M("disclaimer") }),

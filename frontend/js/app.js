@@ -588,6 +588,10 @@ async function renderPackageDetail(lang, id) {
     return [backLink(lang), message(t(lang, "not_found"))];
   }
   const hasMedical = pkg.items.some((it) => it.business_category === "medical");
+  const segs = scheduleSegments(pkg.items, pkg.days);
+  // 비짓제주: 날마다 첫 업체 근처의 실제 장소 (데이터가 없으면 아무것도 안 나온다)
+  const bizById = Object.fromEntries((await api("/api/businesses").catch(() => [])).map((b) => [b.id, b]));
+  const vj = await vjDaysNearby(segs, bizById);
 
   return [
     backLink(lang),
@@ -605,7 +609,7 @@ async function renderPackageDetail(lang, id) {
       : null,
     el("h2", { text: t(lang, "schedule") }),
     el("div", { class: "schedule" },
-      scheduleSegments(pkg.items, pkg.days).map((seg) => seg.rest ? restDay(seg, lang) :
+      segs.map((seg, si) => seg.rest ? restDay(seg, lang) :
         el("div", { class: "day" },
           el("div", { class: "day-label", text: segLabel(seg, lang) }),
           el("ul", {}, seg.items.map((it) =>
@@ -620,9 +624,11 @@ async function renderPackageDetail(lang, id) {
               ),
             ),
           )),
+          vjDayStrip(vj.days[si], lang),
         ),
       ),
     ),
+    vj.any ? vjCredit(vj, lang) : null,
     el("div", { class: "total" },
       el("span", { text: t(lang, "total") }),
       el("strong", { text: won(pkg.total_price_krw, lang) }),
@@ -648,10 +654,14 @@ async function renderBusinessDetail(lang, id) {
   try {
     near = (await api(`/api/businesses/${encodeURIComponent(biz.id)}/nearby?minutes=10`)).slice(0, 8);
   } catch {}
+  const VJ_MIN = 15;
+  const vjNear = await vjNearbyData(biz.lat, biz.lng, { minutes: VJ_MIN, limit: 6 }); // 비짓제주 실제 장소
   const points = [
     { lat: biz.lat, lng: biz.lng, category: biz.category, label: pick(biz.name, lang), main: true },
     ...near.map((n) => ({ lat: n.business.lat, lng: n.business.lng, category: n.business.category,
       label: pick(n.business.name, lang), sub: t(lang, "walk_min", { n: n.walk_min }), href: `#business/${n.business.id}` })),
+    ...(vjNear.items || []).map((it) => ({ lat: it.lat, lng: it.lng, category: "vj",
+      label: vjPick(it.title, lang), sub: `${vjPick(it.category_label, lang)} · ${t(lang, "walk_min", { n: it.walk_min })}` })),
   ];
 
   return [
@@ -685,6 +695,7 @@ async function renderBusinessDetail(lang, id) {
           " ",
           el("a", { class: "item-biz", href: `#business/${n.business.id}`, text: pick(n.business.name, lang) })),
         el("span", { class: "item-meta", text: t(lang, "walk_min", { n: n.walk_min }) }))))),
+    ...vjNearbySection(vjNear, lang, VJ_MIN),
     el("h2", { text: t(lang, "included_in") }),
     pkgs.length
       ? el("div", { class: "grid grid-3" }, sortByTheme(pkgs).map((p) => packageCard(p, lang)))
