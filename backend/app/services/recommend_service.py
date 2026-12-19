@@ -383,7 +383,8 @@ def _nature_courses(req: RecommendIn) -> list[RecCourse]:
     """무료 자연 코스를 규칙으로 고른다 (AI는 이유만 쓴다).
     걸으며 보기에서 고른 활동과 이어지는 코스가 맨 앞, 그다음 여행 목적이 맞는 코스, 하루 일정이면 신제주에서 가까운 코스 먼저,
     진료 후 회복이면 오름 오르막이 있는 코스는 뺀다.
-    점수가 같으면 가까운 코스(바다·수목원)와 먼 코스(숲·곶자왈)를 번갈아 골라 숲에서 바다까지 섞이게 한다."""
+    점수가 같으면 아직 안 고른 종류(숲길·오름·해변·해안)를 먼저, 그다음 가까운 코스와 먼 코스를 번갈아 골라
+    숲에서 바다까지 섞이게 한다."""
     pool = []
     for i, c in enumerate(vj.courses()["items"]):
         if req.purpose == "recovery" and c["climb"]:
@@ -396,7 +397,8 @@ def _nature_courses(req: RecommendIn) -> list[RecCourse]:
         pool.append((score, i, near, c, match))
     picked: list[tuple] = []
     while pool and len(picked) < MAX_COURSES:
-        best = min(pool, key=lambda x: (-x[0], sum(p[2] == x[2] for p in picked), x[1]))
+        best = min(pool, key=lambda x: (-x[0], sum(p[3].get("type") == x[3].get("type") for p in picked),
+                                         sum(p[2] == x[2] for p in picked), x[1]))
         picked.append(best)
         pool.remove(best)
     return [RecCourse(id=c["id"], title=_i18n(c["title"]), summary=_i18n(c["summary"]), photo=c["photo"],

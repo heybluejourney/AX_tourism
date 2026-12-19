@@ -658,6 +658,7 @@ a.course-card { color: inherit; text-decoration: none; }
 .course-card .card-bottom { margin-top: auto; }
 .course-card .price { color: #2f6b47; }
 .badge.course-fit { background: #e6f2ea; color: #2f6b47; font-weight: 700; }
+.course-chips { margin: 10px 0 0; }
 .view > .card-top .badge.vj-badge, .course-step .badge.vj-badge { background: #fbeee2; color: #a65517; font-weight: 700; }
 .course-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 640px) { .course-gallery { grid-template-columns: 1fr 1fr; } .course-gallery > :nth-child(3) { display: none; } }
