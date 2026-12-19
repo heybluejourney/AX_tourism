@@ -296,10 +296,11 @@ async function renderHome(lang) {
     };
     ["all", ...themesHere, "fav"].forEach((th) => chips.append(el("button", {
       type: "button", class: `row-chip${th === "fav" ? " fav-chip" : ""}`, "data-th": th, "aria-pressed": String(th === "all"), lang: rowLang,
-      text: th === "all" ? t(rowLang, "filter_all") : th === "fav" ? `♡ ${t(rowLang, "fav_chip")}` : t(rowLang, `theme_${th}`), onclick: () => pickTheme(th) })));
+      text: th === "all" ? t(rowLang, "filter_all") : th === "fav" ? t(rowLang, "fav_chip") : t(rowLang, `theme_${th}`), onclick: () => pickTheme(th) })));
+    chips.querySelector(".fav-chip")?.prepend(icon("heart", 14)); // [F-13] 글자 ♡ 대신 아이콘
     const step = (dir) => track.scrollBy({ left: dir * track.clientWidth * 0.85, behavior: "smooth" });
-    const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), text: "←", onclick: () => step(-1) });
-    const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), text: "→", onclick: () => step(1) });
+    const prev = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_prev"), onclick: () => step(-1) }, icon("chevronLeft", 20));
+    const next = el("button", { type: "button", class: "rail-btn", "aria-label": t(lang, "rail_next"), onclick: () => step(1) }, icon("chevronRight", 20));
     const sync = () => {
       prev.disabled = track.scrollLeft < 8;
       next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 8;
@@ -326,7 +327,7 @@ async function renderHome(lang) {
     ...(lang === "en" ? [rowSea, rowCn] : [rowCn, rowSea]),
     el("section", { class: "guide-strip" },
       el("a", { class: "card guide-card", href: "#entry" },
-        el("span", { class: "guide-ico", "aria-hidden": "true", text: "✈" }),
+        el("span", { class: "guide-ico", "aria-hidden": "true" }, icon("plane", 22)),
         el("div", {},
           el("span", { class: "eyebrow", text: t(lang, "guide_entry_eyebrow") }),
           el("h3", { text: t(lang, "guide_entry") }),
@@ -335,7 +336,7 @@ async function renderHome(lang) {
         ),
       ),
       el("a", { class: "card guide-card", href: "#account" },
-        el("span", { class: "guide-ico", "aria-hidden": "true", text: "◎" }),
+        el("span", { class: "guide-ico", "aria-hidden": "true" }, icon("shield", 22)),
         el("div", {},
           el("span", { class: "eyebrow", text: t(lang, "guide_account_eyebrow") }),
           el("h3", { text: t(lang, "guide_account") }),
@@ -380,9 +381,9 @@ function homeBanner(lang) {
         el("p", { class: "desc", text: t(lang, isMain ? "home_hero_desc" : `bn_${b.key}_desc`) }),
         el("div", { class: "hero-actions" },
           isMain
-            ? [el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "home_cta_ai")),
+            ? [el("a", { class: "hero-cta", href: "#recommend" }, el("span", { class: "spark", "aria-hidden": "true" }, icon("sparkle", 16)), t(lang, "home_cta_ai")),
                el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })]
-            : [el("a", { class: "hero-cta", href: "#recommend", onclick: aiWith(b.key) }, el("span", { class: "spark", "aria-hidden": "true", text: "✦" }), t(lang, "bn_cta_theme")),
+            : [el("a", { class: "hero-cta", href: "#recommend", onclick: aiWith(b.key) }, el("span", { class: "spark", "aria-hidden": "true" }, icon("sparkle", 16)), t(lang, "bn_cta_theme")),
                el("a", { class: "hero-link", href: "#packages", text: t(lang, "home_cta_browse") })],
         ),
       ),

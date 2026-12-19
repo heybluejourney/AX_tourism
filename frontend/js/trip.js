@@ -12,7 +12,6 @@
 
 const TRIP_KEY = "trip_v1";
 const TRIP_CATS = ["medical", "beauty", "healing", "wellness"];
-const TRIP_CAT_ICON = { medical: "✚", beauty: "✿", healing: "✦", wellness: "❂" };
 const TRIP_CONTACTS = ["wechat", "whatsapp", "email"];
 
 const TRIP_TEXT = {
@@ -61,7 +60,7 @@ const TRIP_TEXT = {
     cancel_confirm: "이 예약 요청을 취소할까요?",
     remove: "목록에서 지우기",
     cert_eyebrow: "제주 복합 회복 여행 인증",
-    cert_title: "{name}의 여행을 마쳤어요",
+    cert_title: "{name} 여행 완료 인증",
     cert_sub: "{a}부터 {b}까지 · {n}가지 체험",
     cert_kinds: "함께한 여행",
     cert_save: "인증 카드 이미지로 저장",
@@ -126,7 +125,7 @@ const TRIP_TEXT = {
     cancel_confirm: "要取消这个预约申请吗？",
     remove: "从列表删除",
     cert_eyebrow: "济州复合休养旅行认证",
-    cert_title: "完成了{name}的旅程",
+    cert_title: "{name} · 旅程完成认证",
     cert_sub: "{a} 至 {b} · {n} 项体验",
     cert_kinds: "体验类型",
     cert_save: "保存认证卡图片",
@@ -191,7 +190,7 @@ const TRIP_TEXT = {
     cancel_confirm: "Cancel this booking request?",
     remove: "Remove from list",
     cert_eyebrow: "Jeju recovery journey certificate",
-    cert_title: "You finished {name}",
+    cert_title: "{name}: journey complete",
     cert_sub: "{a} – {b} · {n} experiences",
     cert_kinds: "What you did",
     cert_save: "Save card as image",
@@ -279,7 +278,7 @@ function tripHeader(lang, route) {
   let link = right.querySelector(".trip-link");
   if (!link) {
     link = el("a", { class: "trip-link", href: "#trip" },
-      el("span", { class: "trip-link-icon", "aria-hidden": "true", text: "✈" }),
+      el("span", { class: "trip-link-icon", "aria-hidden": "true" }, icon("trip", 16)),
       el("span", { class: "trip-link-text" }),
       el("span", { class: "trip-count", "aria-hidden": "true" }));
     right.prepend(link);
@@ -302,7 +301,7 @@ function tripHeader(lang, route) {
   let tab = bar.querySelector(".tab-trip");
   if (!tab) {
     tab = el("a", { class: "tab-trip", href: "#trip" },
-      el("span", { class: "tab-icon", "aria-hidden": "true", text: "✈" }),
+      el("span", { class: "tab-icon", "aria-hidden": "true" }, icon("trip", 20)),
       el("span", { class: "tab-trip-text" }),
       el("span", { class: "trip-count", "aria-hidden": "true" }));
     bar.append(tab);
@@ -359,7 +358,7 @@ function openBookDialog(plan, lang, opener) {
     if (st.sent) {
       panel.replaceChildren(
         el("div", { class: "trip-sent" },
-          el("span", { class: "trip-sent-mark", "aria-hidden": "true", text: "✓" }),
+          el("span", { class: "trip-sent-mark", "aria-hidden": "true" }, icon("check", 30)),
           el("h2", { id: "trip-dlg-title", text: T("sent_title") }),
           el("p", { class: "desc", text: T("sent_desc", { id: st.sent }) }),
           el("div", { class: "trip-actions" },
@@ -378,9 +377,9 @@ function openBookDialog(plan, lang, opener) {
     panel.replaceChildren(...[
       el("div", { class: "trip-panel-head" },
         el("div", {},
-          el("p", { class: "eyebrow", text: T("dlg_title") }),
-          el("h2", { id: "trip-dlg-title", text: pick(plan.title, lang) })),
-        el("button", { type: "button", class: "trip-x", "aria-label": T("cancel"), text: "×", onclick: close })),
+          el("h2", { id: "trip-dlg-title", text: T("dlg_title") }),
+          el("p", { class: "trip-dlg-sub", text: pick(plan.title, lang) })),
+        el("button", { type: "button", class: "trip-x", "aria-label": T("cancel"), onclick: close }, icon("x", 20))),
       el("div", { class: "trip-form" },
         el("div", { class: "trip-field" }, el("label", { for: "trip-start", text: T("start") }), dateIn),
         el("div", { class: "trip-field" },
@@ -430,13 +429,12 @@ async function renderTrip(lang) {
   try { favPkgs = (await api("/api/packages")).filter((p) => favs.has(p.id)); } catch {}
 
   const head = el("section", { class: "trip-head" },
-    el("p", { class: "eyebrow", text: T("eyebrow") }),
     el("h1", { text: T("title") }),
     el("p", { class: "desc", text: T("desc") }));
 
   if (!d.bookings.length && !favPkgs.length) {
     return [head, el("div", { class: "card trip-empty" },
-      el("span", { class: "trip-empty-icon", "aria-hidden": "true", text: "✈" }),
+      el("span", { class: "trip-empty-icon", "aria-hidden": "true" }, icon("trip", 28)),
       el("h2", { text: T("empty_title") }),
       el("p", { class: "desc", text: T("empty_desc") }),
       el("div", { class: "trip-actions center" },
@@ -502,7 +500,7 @@ function tripCard(b, d, lang) {
         el("span", { class: "trip-stamps", "aria-label": T("stamps") },
           TRIP_CATS.filter((c) => p.items.some((i) => i.cat === c)).map((c) =>
             el("span", { class: `trip-stamp theme-${c}${doneCats.has(c) ? " on" : ""}`, title: t(lang, `cat_${c}`),
-              "aria-label": `${t(lang, `cat_${c}`)}${doneCats.has(c) ? ` · ${T("marked")}` : ""}`, text: TRIP_CAT_ICON[c] })))),
+              "aria-label": `${t(lang, `cat_${c}`)}${doneCats.has(c) ? ` · ${T("marked")}` : ""}` }, icon(c, 16))))),
       el("div", { class: "trip-bar", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(total), "aria-valuenow": String(doneN), "aria-label": T("progress", { a: doneN, b: total }) },
         el("span", { style: `width:${Math.round(doneN / total * 100)}%` }))));
   }
@@ -524,7 +522,7 @@ function tripCard(b, d, lang) {
                 bb.done = [...s];
                 tripOpen.add(b.id);
               }) },
-              el("span", { class: "trip-check", "aria-hidden": "true", text: on ? "✓" : "" }),
+              el("span", { class: "trip-check", "aria-hidden": "true" }, on ? icon("check", 14) : null),
               el("span", { class: "trip-item-text" },
                 el("strong", { text: pick(it.name, lang) }),
                 el("small", { text: `${pick(it.biz, lang)} · ${t(lang, `cat_${it.cat}`)}` })),
@@ -563,10 +561,9 @@ function tripCert(b, lang, charId) {
   return el("section", { class: "trip-cert", "aria-label": T("cert_eyebrow") },
     el("div", { class: "trip-cert-art", "aria-hidden": "true" }, el("span", { text: emblem })),
     el("div", { class: "trip-cert-body" },
-      el("p", { class: "eyebrow", text: T("cert_eyebrow") }),
       el("h3", { text: T("cert_title", { name: pick(p.title, lang) }) }),
       el("p", { class: "trip-cert-sub", text: `${tripCharName(charId, lang)} · ${T("cert_sub", { a: tripDate(b.start, lang), b: tripDate(end, lang), n: p.items.length })}` }),
-      el("div", { class: "trip-cert-kinds" }, cats.map((c) => el("span", { class: `badge theme-badge theme-${c}`, text: `${TRIP_CAT_ICON[c]} ${t(lang, `cat_${c}`)}` }))),
+      el("div", { class: "trip-cert-kinds" }, cats.map((c) => el("span", { class: `badge theme-badge theme-${c}` }, icon(c, 14), t(lang, `cat_${c}`)))),
       el("p", { class: "trip-cert-no", text: `No. ${b.id} · ${T("cert_note")}` }),
       el("button", { type: "button", class: "btn-ghost", text: T("cert_save"), onclick: () => tripCertImage(b, lang, charId) })));
 }
@@ -615,7 +612,7 @@ async function tripCertImage(b, lang, charId) {
   cats.forEach((cc, k) => {
     const x = startX + k * (chipW + gap);
     g.fillStyle = "#e6f2eb"; rr(x, y0 + 50, chipW, 64, 32); g.fill();
-    g.fillStyle = "#185a3a"; g.font = `700 28px ${font}`; g.fillText(`${TRIP_CAT_ICON[cc]} ${t(lang, `cat_${cc}`)}`, x + chipW / 2, y0 + 92);
+    g.fillStyle = "#185a3a"; g.font = `700 28px ${font}`; g.fillText(t(lang, `cat_${cc}`), x + chipW / 2, y0 + 92);
   });
   // 내가 쓴 후기가 있으면 카드에 함께 (이 기기에서 만든 이미지에만 들어간다)
   const rv = tripLoad().reviews[b.id];

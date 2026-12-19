@@ -340,8 +340,8 @@ function moodBanner(lang) {
       el("p", { text: mt(lang, "banner_desc") })),
     el("a", { class: "btn-accent", href: "#mood", text: mt(lang, "start"),
       onclick: moodReset }),
-    el("button", { type: "button", class: "mood-close", "aria-label": mt(lang, "close"), text: "×",
-      onclick: () => { try { sessionStorage.setItem("moodBannerClosed", "1"); } catch {} box.remove(); } }),
+    el("button", { type: "button", class: "mood-close", "aria-label": mt(lang, "close"),
+      onclick: () => { try { sessionStorage.setItem("moodBannerClosed", "1"); } catch {} box.remove(); } }, icon("x", 20)), // [F-13] 글자 × 대신 아이콘
   );
   return box;
 }
